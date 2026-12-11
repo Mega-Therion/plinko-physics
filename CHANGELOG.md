@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.6 — A verdict names one claim
+
+- The board shows a static verdict for one claim id and one statement.
+- Every catalog claim stays unbound. No catalog theory has a bound Lean statement.
+- The page does not call a prover. The note does not mark a disk proved.
+
+## 0.5.5 — The connector marks every row
+
+- The dashed connector has a waypoint on each of the eleven peg rows, plus the two anchors.
+- The selected row's note restates that row's existing role: an anchor, a crossing between the anchors, or a row outside that span.
+- The note is a drawing stop. It is not a force and it is not a new fusion link.
+
+## 0.5.4 — Catalog buttons point, they do not hide
+
+- Physics boxes, math boxes, and the fusion map stay on screen together.
+- The three controls are lenses. A lens outlines one catalog and scrolls it into view.
+- A typed fusion curve draws when both of its members are on the board. The lens does not turn that curve off.
+
 ## 0.5.3 — A disk stops where a demanded leg is missing
 
 - From row 2 on, a row demands a math leg, a physics leg, and a data receipt. A disk stops on the first row that demands a leg it does not have.
