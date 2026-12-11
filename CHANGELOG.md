@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.9 — A view camera, lanes, a relationship graph, and a spectrum ring
+
+- Drag empty board space to pan. The wheel and a two-finger pinch zoom around the cursor. The simulation keeps its own coordinates, and a click is mapped back through the camera.
+- The drifting dots and the color wash follow a smaller share of that same camera.
+- The lab cards can be reordered by their handles. The physics boxes, the math boxes, and the fusion map stay on screen.
+- A theory chip dropped on lane A or lane B selects that drawing anchor. The note says the lane does not settle a disk.
+- The graph draws the four relationships already listed. Choosing a node selects a catalog theory when the name is already in the catalog.
+- The ring places the selected theories by spectrum. Dragging it rotates the drawing. The note says it is not a sky and it is not a force.
+
 ## 0.5.8 — Ambient dots, a color wash, and a row count
 
 - Small gold and cyan dots drift on the canvas. A pointer nudges them. They are not disks and they do not enter the physics.
