@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#06080d" />
+  <meta name="description" content="A natural-language-controlled Plinko laboratory with real-time 2D rigid-body physics." />
+  <title>Spectral Plinko Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#06080d;--surface:#0b1019;--panel:#101827;--panel2:#131e30;--line:rgba(148,163,184,.15);--muted:#8492a7;--text:#e9eff8;--cyan:#67e8f9;--green:#6ee7b7;--amber:#fbbf24;--radius:14px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+    body{display:flex;min-height:0}
+    button,input{font:inherit}
+    button{color:inherit;cursor:pointer}
+    .workspace{position:relative;display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;background:radial-gradient(ellipse at 48% 46%,rgba(19,34,55,.48),transparent 62%),var(--bg)}
+    .topbar{z-index:2;padding:16px 20px 10px;background:linear-gradient(180deg,rgba(6,8,13,.98),rgba(6,8,13,.84),transparent)}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .brand-mark{width:9px;height:9px;border-radius:50%;background:#67e8f9;box-shadow:0 0 15px #22d3ee;flex:none}
+    .brand h1{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin:0;white-space:nowrap}
+    .brand small{font-weight:400;color:#8290a5;letter-spacing:.08em}
+    .controls{display:flex;gap:7px;flex:none}
+    .control{border:1px solid var(--line);background:rgba(16,24,39,.84);border-radius:8px;padding:7px 10px;font:11px 'JetBrains Mono',monospace;letter-spacing:.05em;color:#bdc9d9;transition:.15s}
+    .control:hover{border-color:rgba(103,232,249,.45);color:#fff;background:#152235}
+    .control.warn:hover{border-color:rgba(251,113,133,.45);color:#fda4af}
+    .spectral-wrap{position:relative;padding:1px 1px 0}
+    .spectral{height:15px;width:100%;border-radius:999px;cursor:crosshair;position:relative;background:linear-gradient(90deg,hsl(0 92% 58%),hsl(35 95% 56%) 12%,hsl(60 92% 52%) 24%,hsl(135 85% 48%) 40%,hsl(188 92% 50%) 55%,hsl(225 92% 60%) 70%,hsl(272 90% 64%) 85%,hsl(325 92% 60%));box-shadow:0 0 22px rgba(56,189,248,.15);outline:1px solid rgba(255,255,255,.13)}
+    .spectral-cursor{position:absolute;top:50%;left:0;width:19px;height:19px;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;box-shadow:0 0 12px #fff;pointer-events:none;display:none}
+    .spectral-tooltip{position:absolute;top:25px;left:50%;transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#101827;box-shadow:0 8px 24px #0008;white-space:nowrap;font:10px 'JetBrains Mono',monospace;color:#cbd5e1;pointer-events:none}
+    .swatch{width:9px;height:9px;border-radius:50%}
+    .spectral-labels{display:flex;justify-content:space-between;margin:7px 2px 0;color:#718096;font:9px 'JetBrains Mono',monospace;letter-spacing:.025em}
+    .board-area{position:relative;flex:1;min-height:180px;width:100%;overflow:hidden}
+    #board{display:block;width:100%;height:100%}
+    .empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .25s}
+    .empty-hint span{font-size:11px;color:#8998ad;border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:rgba(16,24,39,.72);backdrop-filter:blur(8px);text-align:center;margin:0 14px}
+    .board-footer{z-index:2;display:flex;align-items:center;gap:10px;min-height:57px;padding:8px 18px 12px;border-top:1px solid rgba(148,163,184,.07);background:linear-gradient(0deg,#06080d 50%,rgba(6,8,13,.86),transparent)}
+    .footer-label{font:9px 'JetBrains Mono',monospace;color:#68788f;white-space:nowrap;letter-spacing:.1em}
+    .preset-dock{display:flex;align-items:center;gap:7px;min-width:0;overflow-x:auto;padding:1px 0 4px;scrollbar-width:thin;scrollbar-color:#28364a transparent}
+    .preset{display:flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:#101827;padding:7px 10px;font-size:10px;color:#cbd5e1;transition:.15s}
+    .preset:hover{background:#19263a;border-color:rgba(103,232,249,.4);transform:translateY(-1px)}
+    .preset-dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor}
+    .preset-tier{font:9px 'JetBrains Mono',monospace;color:#718096}
+    .sidebar{width:410px;flex:none;display:flex;flex-direction:column;min-height:0;background:var(--surface);border-left:1px solid var(--line)}
+    .side-head{display:flex;align-items:center;justify-content:space-between;padding:15px 17px;border-bottom:1px solid var(--line);gap:10px}
+    .copilot-title{display:flex;align-items:center;gap:9px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:#dce7f4}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}
+    .counter{font:10px 'JetBrains Mono',monospace;color:#8b9ab0}
+    .bridge-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(148,163,184,.16);border-radius:999px;padding:5px 8px;font:9px 'JetBrains Mono',monospace;letter-spacing:.035em;color:#94a3b8;white-space:nowrap}
+    .bridge-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:#64748b}
+    .bridge-pill.online{border-color:rgba(52,211,153,.25);color:#86efac}
+    .bridge-pill.online::before{background:#34d399;box-shadow:0 0 8px #34d399}
+    .bridge-pill.offline{border-color:rgba(251,191,36,.22);color:#fcd34d}
+    .bridge-pill.offline::before{background:#fbbf24}
+    .telemetry{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 13px;border-bottom:1px solid rgba(148,163,184,.08)}
+    .collab-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 13px;border-bottom:1px solid rgba(148,163,184,.08);background:rgba(9,15,25,.55);min-height:39px}
+    .collab-meta{display:flex;align-items:center;gap:8px;min-width:0;font:9px 'JetBrains Mono',monospace;color:#7f90a8;letter-spacing:.045em;white-space:nowrap}
+    .room-tag{color:#a5f3fc;border:1px solid rgba(103,232,249,.18);border-radius:5px;padding:3px 6px;background:rgba(8,145,178,.08)}
+    .experiment-tag{overflow:hidden;text-overflow:ellipsis;max-width:155px;color:#fcd34d}
+    .collab-members{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;overflow:hidden}
+    .agent-chip{border:1px solid rgba(52,211,153,.19);border-radius:999px;padding:3px 7px;background:rgba(16,185,129,.07);color:#a7f3d0;font:9px 'JetBrains Mono',monospace;white-space:nowrap}
+    .agent-empty{color:#66768c;font:9px 'JetBrains Mono',monospace;white-space:nowrap}
+    .metric{padding:8px 9px;border:1px solid rgba(148,163,184,.09);border-radius:9px;background:rgba(16,24,39,.55)}
+    .metric small{display:block;color:#73849b;font:9px 'JetBrains Mono',monospace;letter-spacing:.07em;margin-bottom:4px}
+    .metric strong{font:600 15px 'JetBrains Mono',monospace;color:#e2eaf5}
+    .chat-log{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 18px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#273449 transparent}
+    .message{max-width:100%;padding:11px 12px;border-radius:12px;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+    .message.assistant{align-self:stretch;background:rgba(16,24,39,.82);border:1px solid var(--line);color:#c7d2e1}
+    .message.user{align-self:flex-end;max-width:88%;background:rgba(8,54,70,.48);border:1px solid rgba(34,211,238,.18);color:#e3fbff}
+    .message .subtle{color:#8b9ab0;font-size:10px}
+    .quick-prompts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .quick{border:1px solid rgba(103,232,249,.2);background:rgba(8,145,178,.08);color:#8ceafa;border-radius:7px;padding:6px 8px;font-size:10px;text-align:left}
+    .quick:hover{background:rgba(8,145,178,.17)}
+    .chat-form{padding:12px;border-top:1px solid var(--line);background:rgba(6,8,13,.65)}
+    .input-row{display:flex;align-items:center;gap:7px}
+    .chat-input{flex:1;min-width:0;border:1px solid rgba(148,163,184,.17);border-radius:10px;padding:11px 12px;background:#111a29;color:#f1f5f9;outline:none;font-size:12px}
+    .chat-input:focus{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 2px rgba(34,211,238,.08)}
+    .chat-input::placeholder{color:#718096}
+    .send{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(34,211,238,.22);border-radius:10px;background:rgba(8,145,178,.18);color:#8ceafa;font-size:17px}
+    .send:hover{background:rgba(8,145,178,.3)}
+    .mode-note{margin:8px 2px 0;color:#65758b;font-size:9px;line-height:1.35}
+    .footer-note{padding:0 18px 9px;color:#596a80;font-size:9px;line-height:1.3}
+
+    .math-wrap{position:relative;margin-top:12px}.math-spectrum{height:10px;width:100%;border-radius:999px;cursor:crosshair;background:linear-gradient(90deg,#f59e0b,#f472b6 22%,#a78bfa 45%,#60a5fa 68%,#34d399);outline:1px solid rgba(255,255,255,.12)}
+    .math-labels{display:flex;justify-content:space-between;margin:5px 2px 0;color:#7b8ba1;font:8px 'JetBrains Mono',monospace;letter-spacing:.03em}
+    .lab-panel{padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(8,14,23,.72);max-height:34%;overflow:auto;scrollbar-width:thin;scrollbar-color:#273449 transparent}
+    .layer-tabs{display:flex;gap:5px;margin-bottom:8px}.layer-tab{border:1px solid var(--line);border-radius:7px;background:#111a29;padding:6px 8px;color:#9aabc0;font:9px 'JetBrains Mono',monospace}.layer-tab.active{border-color:#4dd8e9;color:#b9f6ff;background:rgba(8,145,178,.14)}
+    .box-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tax-box{border:1px solid rgba(148,163,184,.14);border-radius:8px;background:rgba(16,24,39,.7);padding:7px;text-align:left;min-width:0}.tax-box:hover{border-color:rgba(103,232,249,.4)}.tax-box strong{display:block;font-size:10px;color:#dbeafe;margin-bottom:3px}.tax-box small{display:block;color:#788aa2;font:8px 'JetBrains Mono',monospace;line-height:1.4}.tax-items{display:none;padding:6px 2px 1px;color:#9aabc0;font-size:9px;line-height:1.7}.tax-box.open .tax-items{display:block}.tax-items button{display:block;border:0;background:transparent;color:#a5eaf5;padding:2px 0;text-align:left;font-size:9px}.tax-items button:hover{text-decoration:underline}
+    .layer-note{font-size:9px;line-height:1.45;color:#78899f;margin:7px 1px 0}.fusion-list{display:grid;gap:5px}.fusion-row{padding:7px;border:1px solid rgba(148,163,184,.12);border-radius:7px;background:rgba(16,24,39,.55);font-size:9px;line-height:1.45;color:#cbd5e1}.fusion-row b{color:#a5f3fc}.inspector{padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(10,18,29,.85);max-height:25%;overflow:auto;display:none}.inspector.show{display:block}.inspect-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.inspect-title{font-size:10px;font-weight:700;color:#e2e8f0}.inspect-meta{font:8px 'JetBrains Mono',monospace;color:#8393a8;margin:4px 0 7px}.inspect-actions{display:flex;gap:5px}.mini-btn{border:1px solid var(--line);background:#111a29;border-radius:6px;padding:4px 6px;color:#a9b9cd;font:8px 'JetBrains Mono',monospace}.history-list{font:8px 'JetBrains Mono',monospace;color:#8798ad;line-height:1.6;white-space:pre-wrap}.toggle-line{display:flex;align-items:center;gap:6px;font:8px 'JetBrains Mono',monospace;color:#90a0b5}.toggle-line input{accent-color:#67e8f9}
+    @media(max-width:850px){.lab-panel{max-height:27%;padding:7px 10px}.inspector{max-height:20%}.box-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tax-box{padding:5px}.tax-box strong{font-size:9px}}
+
+    @media(max-width:850px){body{flex-direction:column}.workspace{flex:1 1 58%;min-height:0}.sidebar{width:100%;height:42%;min-height:190px;border-left:0;border-top:1px solid var(--line)}.topbar{padding:10px 12px 7px}.topline{margin-bottom:10px}.brand h1{font-size:11px}.brand small{display:none}.board-footer{min-height:48px;padding:6px 12px 9px}.footer-label{display:none}.side-head{padding:10px 13px}.telemetry{padding:7px 11px}.collab-bar{padding:7px 11px}.chat-log{padding:10px 11px}.chat-form{padding:9px 11px}}
+    @media(max-width:440px){.brand h1{font-size:10px;letter-spacing:.09em}.control{padding:6px 8px;font-size:10px}.spectral-labels{font-size:7px}.sidebar{height:44%}.metric{padding:6px}.metric strong{font-size:13px}}
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="topline">
+        <div class="brand"><span class="brand-mark"></span><h1>Spectral Plinko <small> / Interactive Mechanics Lab</small></h1></div>
+        <div class="controls">
+          <button class="control" id="pauseBtn" type="button">PAUSE</button>
+          <button class="control warn" id="clearBtn" type="button">CLEAR</button>
+        </div>
+      </div>
+      <div class="spectral-wrap">
+        <div class="spectral" id="spectralBar"><span class="spectral-cursor" id="spectralCursor"></span></div>
+        <div class="spectral-tooltip" id="spectralTooltip"><span class="swatch" id="swatch"></span><span id="hueReadout">SPECTRUM 000,000</span><span style="color:#64748b">·</span><span id="regimeReadout">Classical</span></div>
+        <div class="spectral-labels"><span>0% · CLASSICAL</span><span>50% · FIELD / RELATIVISTIC</span><span>100% · QUANTUM FRONTIER</span></div>
+        <div class="math-wrap"><div class="math-spectrum" id="mathSpectrum" title="Drop a mathematical concept at this spectral position"></div><div class="math-labels"><span>MATHEMATICS · FOUNDATIONS</span><span>STRUCTURES & METHODS</span><span>ABSTRACT / ADVANCED</span></div></div>
+      </div>
+    </header>
+    <section class="board-area" id="boardArea">
+      <canvas id="board" aria-label="Interactive Plinko physics board"></canvas>
+      <div class="empty-hint" id="emptyHint"><span>Choose a preset, click the spectrum, or ask the copilot to drop a disk.</span></div>
+    </section>
+    <footer class="board-footer">
+      <span class="footer-label">PRESETS</span>
+      <div class="preset-dock" id="presetDock"></div>
+    </footer>
+    <div class="footer-note">Rigid-body motion is simulated with Matter.js. The spectrum and theoretical depth tiers are conceptual visualization settings, not scientific rankings.</div>
+  </main>
+  <aside class="sidebar">
+    <div class="side-head"><div class="copilot-title"><span class="live-dot"></span>Board Copilot <span id="controllerMode" style="font-weight:400;color:#73849b">· LOCAL</span></div><div style="display:flex;align-items:center;gap:8px"><span class="bridge-pill" id="bridgeStatus" title="CLI/MCP companion status">STANDALONE</span><div class="counter" id="discCounter">0 DISCS</div></div></div>
+    <div class="telemetry">
+      <div class="metric"><small>ACTIVE</small><strong id="activeCount">0</strong></div>
+      <div class="metric"><small>SETTLED</small><strong id="settledCount">0</strong></div>
+      <div class="metric"><small>GRAVITY</small><strong id="gravityReadout">100%</strong></div>
+    </div>
+    <div class="collab-bar" aria-label="Shared Plinko room and connected agents">
+      <div class="collab-meta"><span class="room-tag" id="roomTag">ROOM · MAIN</span><span class="experiment-tag" id="experimentTag">NO ACTIVE EXPERIMENT</span></div>
+      <div class="collab-members" id="collabMembers"><span class="agent-empty">AWAITING AGENTS</span></div>
+    </div>
+    <section class="lab-panel" aria-label="Physics and mathematics taxonomy">
+      <div class="layer-tabs"><button class="layer-tab active" data-layer="physics">PHYSICS BOXES</button><button class="layer-tab" data-layer="math">MATH SPECTRUM</button><button class="layer-tab" data-layer="fusion">FUSION MAP</button></div>
+      <div id="physicsBoxes" class="box-grid"></div>
+      <div id="mathBoxes" class="box-grid" hidden></div>
+      <div id="fusionMap" class="fusion-list" hidden>
+        <div class="fusion-row"><b>General relativity</b> ← uses → differential geometry, tensor calculus, nonlinear PDEs.</div>
+        <div class="fusion-row"><b>Quantum mechanics</b> ← uses → Hilbert spaces, linear algebra, spectral theory, probability.</div>
+        <div class="fusion-row"><b>Electromagnetism</b> ← uses → vector calculus, differential forms, gauge symmetry.</div>
+        <div class="fusion-row"><b>Classical mechanics</b> ← uses → calculus of variations, symplectic geometry, differential equations.</div>
+        <div class="layer-note">Typed relationships are conceptual links with explicit scope—not physical forces, equivalence claims, or proof of unification. Expand an item to drop its members onto the board.</div>
+      </div>
+      <div class="layer-note" id="layerHelp">Select a physics family to expand it, then drop one theory or the entire family. Categories are organizational, not equivalence classes.</div>
+    </section>
+    <section class="inspector" id="trajectoryInspector" aria-live="polite">
+      <div class="inspect-head"><div class="inspect-title" id="inspectTitle">Trajectory inspector</div><div class="inspect-actions"><button class="mini-btn" id="exportTrace">EXPORT</button><button class="mini-btn" id="closeInspector">CLOSE</button></div></div>
+      <div class="inspect-meta" id="inspectMeta"></div><div class="history-list" id="historyList"></div>
+    </section>
+    <div class="chat-log" id="chatLog" aria-live="polite">
+      <div class="message assistant">The board is ready. Tell me what to drop and I'll run the simulation.
+        <div class="quick-prompts">
+          <button class="quick" data-prompt="Drop Copernicus, Newton, Maxwell, and Einstein">Compare four theorists</button>
+          <button class="quick" data-prompt="Drop Information Tension at 84%">Try a custom 84% drop</button>
+          <button class="quick" data-prompt="Drop 5 random disks">Drop 5 random disks</button>
+        </div>
+        <div class="subtle" style="margin-top:9px">Try: “drop Einstein”, “pause”, “clear the board”, or “increase gravity to 120%”.</div>
+      </div>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <div class="input-row"><input class="chat-input" id="chatInput" autocomplete="off" placeholder="Ask to drop, compare, pause, or reset…" aria-label="Command the Plinko board"/><button class="send" type="submit" title="Send command" aria-label="Send command">➜</button></div>
+      <div class="mode-note">Local commands work without an API key. Start the companion service to let MCP-enabled CLI agents control this board.</div>
+    </form>
+  </aside>
+<script type="module">
+import { createXorshift32 } from './seeded-rng.mjs';
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TIERS = [
+    'Euclidean & heliocentric geometry','Keplerian orbital kinematics','Differential calculus & inverse-square law',
+    'Lagrangian & Hamiltonian action','U(1) gauge & vector calculus','Lorentz invariance & Minkowski metric',
+    'Semi-Riemannian curvature','Hilbert space & canonical quantization','Renormalizable QFT & gauge groups',
+    'Holographic / AdS-CFT duality','Non-perturbative quantum gravity / Planck'
+  ];
+  const PRESETS = [
+    {id:'copernicus',name:'Copernicus',aliases:['copernicus','capernicus'],era:'1543 · Heliocentric model',spectrum:.08,maxTier:2,domain:'classical',summary:'A heliocentric reference-frame preset.'},
+    {id:'newton',name:'Newton',aliases:['newton'],era:'1687 · Classical mechanics',spectrum:.22,maxTier:4,domain:'classical',summary:'A classical mechanics preset.'},
+    {id:'maxwell',name:'Maxwell',aliases:['maxwell'],era:'1865 · Electromagnetism',spectrum:.44,maxTier:6,domain:'field',summary:'An electromagnetic field-theory preset.'},
+    {id:'einstein',name:'Einstein',aliases:['einstein'],era:'1915 · General relativity',spectrum:.62,maxTier:7,domain:'relativistic',summary:'A general-relativity preset.'},
+    {id:'qed',name:'Feynman / QED',aliases:['feynman','qed','quantum electrodynamics'],era:'1948 · Quantum electrodynamics',spectrum:.78,maxTier:9,domain:'quantum',summary:'A quantum-electrodynamics preset.'},
+    {id:'greene',name:'Brian Greene',aliases:['brian greene','greene','string theory'],era:'1999 · String / M-theory',spectrum:.93,maxTier:11,domain:'unification',summary:'A string-theory / M-theory preset.'}
+  ];
+  const PHYSICS_BOXES = [
+    {id:'classical',name:'Classical mechanics',items:[['Newtonian mechanics',.18,3],['Lagrangian mechanics',.28,4],['Hamiltonian mechanics',.34,5],['Celestial mechanics',.22,4]]},
+    {id:'fields',name:'Fields & electromagnetism',items:[['Maxwell equations',.47,6],['Classical field theory',.51,6],['Gauge theory',.58,7]]},
+    {id:'relativity',name:'Relativity & geometry',items:[['Special relativity',.61,6],['General relativity',.67,7],['Differential geometry in GR',.7,7]]},
+    {id:'quantum',name:'Quantum physics',items:[['Quantum mechanics',.77,8],['Quantum field theory',.84,9],['QED',.81,9],['Standard Model',.88,10]]},
+    {id:'unification',name:'Unification research',items:[['String theory',.94,11],['Loop quantum gravity',.97,11],['Other quantum-gravity approaches',.99,11]]}
+  ];
+  const MATH_BOXES = [
+    {id:'foundations',name:'Foundations & core',items:[['Euclidean geometry',.06],['Algebra',.13],['Calculus',.22],['Differential equations',.32]]},
+    {id:'structures',name:'Structures & spaces',items:[['Linear algebra',.42],['Group theory',.51],['Topology',.63],['Differential geometry',.7]]},
+    {id:'advanced',name:'Advanced methods',items:[['Tensor calculus',.77],['Complex analysis',.82],['Probability theory',.88],['Functional analysis',.96],['Information geometry',.99]]}
+  ];
+  const RELATIONSHIPS = [
+    {source:'General relativity',target:'Differential geometry',type:'uses',basis:'Spacetime modeled as a differentiable manifold with metric structure.'},
+    {source:'Quantum mechanics',target:'Hilbert spaces',type:'formulated in',basis:'States represented by vectors/rays; observables by operators.'},
+    {source:'Electromagnetism',target:'Differential forms',type:'can be expressed with',basis:'Maxwell equations admit a compact geometric formulation.'},
+    {source:'Classical mechanics',target:'Symplectic geometry',type:'uses',basis:'Hamiltonian phase spaces carry symplectic structure.'}
+  ];
+  const COLORS = (p) => {const h=Math.round(Math.max(0,Math.min(1,p))*325);return {hue:h,main:`hsl(${h} 92% 58%)`,glow:`hsla(${h} 95% 62% / .46)`,core:`hsl(${h} 100% 83%)`};};
+  const inferTier = (p) => p<.16?2:p<.36?4:p<.55?6:p<.72?7:p<.88?9:11;
+  const regime = (p) => p<.36?'Classical mechanics':p<.55?'Field theory':p<.72?'Relativistic geometry':p<.88?'Quantum field theory':'Quantum frontier';
+  const CAT_PEG=0x0001, CAT_FLOOR=0x20000000, DISK_MASK=0x00001ffe|CAT_PEG|CAT_FLOOR;
+  const state={selectedDisk:null,activeLayer:'physics',showAllTrails:true,stepCount:0,engine:null,runner:false,paused:false,width:0,height:0,dpr:1,staticBodies:[],pegs:new Map(),discs:new Map(),nextId:1,particles:[],pegPulses:new Map(),lastFrame:0,accumulator:0,gravity:100,settled:0,channel:null,experiment:null,seededRandom:null,randomDraws:0,commandActor:null,room:'main',participants:[],lastTeamPull:0,bridge:{enabled:false,cursor:0,lastStatePush:0,failures:0}};
+  const canvas=$('board'),ctx=canvas.getContext('2d');
+  const Engine=Matter.Engine, World=Matter.World, Bodies=Matter.Bodies, Body=Matter.Body, Events=Matter.Events;
+  state.engine=Engine.create({enableSleeping:true});
+  state.engine.gravity.x=0;state.engine.gravity.y=1;state.engine.gravity.scale=.001;
+  state.engine.positionIterations=8;state.engine.velocityIterations=6;state.engine.constraintIterations=2;
+
+  function addStatic(body,kind='other'){state.staticBodies.push(body);if(kind==='peg')state.pegs.set(body.id,true);World.add(state.engine.world,body);return body;}
+  function buildGeometry(){
+    if(state.staticBodies.length)World.remove(state.engine.world,state.staticBodies);
+    state.staticBodies=[];state.pegs.clear();state.pegPulses.clear();
+    const w=state.width,h=state.height,top=53,bottom=30,usable=Math.max(120,h-top-bottom),spacing=usable/12;
+    const side=Math.max(34,w*.075),inner=w-side*2,cols=Math.max(8,Math.min(16,Math.floor(inner/48))),dx=inner/(cols-1);
+    state.rowY={};
+    for(let r=1;r<=11;r++){
+      const y=top+(r-.5)*spacing;state.rowY[r]=y;
+      const count=r%2===0?cols-1:cols,offset=r%2===0?dx*.5:0;
+      for(let c=0;c<count;c++){
+        const x=side+offset+c*dx;
+        addStatic(Bodies.circle(x,y,3.4,{isStatic:true,restitution:.72,friction:.04,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}),'peg');
+      }
+    }
+    addStatic(Bodies.rectangle(-18,h/2,36,h*2,{isStatic:true,restitution:.5,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}));
+    addStatic(Bodies.rectangle(w+18,h/2,36,h*2,{isStatic:true,restitution:.5,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}));
+    for(let r=1;r<=11;r++){
+      const floorY=state.rowY[r]+spacing*.44;
+      addStatic(Bodies.rectangle(w/2,floorY,w+40,12,{isStatic:true,restitution:.26,friction:.25,collisionFilter:{category:CAT_FLOOR,mask:1<<(r+1)}}));
+    }
+    state.side=side;state.spacing=spacing;
+  }
+  function resize(){
+    const rect=$('boardArea').getBoundingClientRect();if(!rect.width||!rect.height)return;
+    const nw=Math.max(320,rect.width),nh=Math.max(240,rect.height),sx=state.width?nw/state.width:1,sy=state.height?nh/state.height:1;
+    if(state.width){for(const d of state.discs.values()){const p=d.body.position,v=d.body.velocity;Body.setPosition(d.body,{x:p.x*sx,y:p.y*sy});Body.setVelocity(d.body,{x:v.x*sx,y:v.y*sy});}}
+    state.width=nw;state.height=nh;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(nw*state.dpr);canvas.height=Math.round(nh*state.dpr);ctx.setTransform(state.dpr,0,0,state.dpr,0,0);buildGeometry();
+  }
+  function colorFor(p){return COLORS(p).main;}
+  function randomUnit(){
+    if(!state.experiment||state.experiment.status!=='active')return Math.random();
+    const value=state.seededRandom.next();state.randomDraws=state.seededRandom.draws;return value;
+  }
+  function beginExperiment(name,seed){
+    if(state.experiment&&state.experiment.status==='active')throw new Error(`Experiment “${state.experiment.name}” is already active.`);
+    const cleanName=String(name||'Untitled experiment').trim().slice(0,100);if(!cleanName)throw new Error('Experiment name is required.');
+    const numericSeed=Number(seed);if(!Number.isInteger(numericSeed)||numericSeed<0||numericSeed>4294967295)throw new Error('Experiment seed must be an unsigned 32-bit integer.');
+    state.seededRandom=createXorshift32(numericSeed);state.randomDraws=0;
+    const now=new Date();const id=`EXP-${now.toISOString().replace(/[-:.TZ]/g,'').slice(0,14)}-${numericSeed.toString(16).padStart(8,'0')}`;
+    state.experiment={id,name:cleanName,seed:numericSeed,startedAt:now.toISOString(),endedAt:null,status:'active',room:state.room,gravityPercent:state.gravity,viewport:{width:Math.round(state.width),height:Math.round(state.height)},engine:'Matter.js 0.20.0',fixedStepHz:60,randomDraws:0};
+    $('experimentTag').textContent=`RUN · ${cleanName}`;$('experimentTag').title=`${id} · seed ${numericSeed}`;addChat(`Experiment started: ${cleanName} · seed ${numericSeed} · ${id}`);return state.experiment;
+  }
+  function endExperiment(){
+    if(!state.experiment||state.experiment.status!=='active')throw new Error('There is no active experiment to stop.');
+    state.experiment.status='completed';state.experiment.endedAt=new Date().toISOString();state.experiment.randomDraws=state.randomDraws;
+    $('experimentTag').textContent=`COMPLETED · ${state.experiment.name}`;addChat(`Experiment completed: ${state.experiment.name} · ${state.randomDraws} seeded random draws.`);return state.experiment;
+  }
+  function renderTeam(data){
+    if(!data)return;state.room=data.room||state.room;state.participants=Array.isArray(data.participants)?data.participants:[];
+    $('roomTag').textContent=`ROOM · ${String(state.room).toUpperCase()}`;
+    const experiment=data.experiment||state.experiment;
+    $('experimentTag').textContent=experiment?(experiment.status==='active'?`RUN · ${experiment.name}`:`COMPLETED · ${experiment.name}`):'NO ACTIVE EXPERIMENT';
+    $('experimentTag').title=experiment?`${experiment.id} · seed ${experiment.seed}`:'';
+    const root=$('collabMembers');root.replaceChildren();
+    for(const person of state.participants.slice(0,5)){const chip=document.createElement('span');chip.className='agent-chip';chip.textContent=person.name;chip.title=`${person.commandCount||0} commands`;root.appendChild(chip);}
+    if(!state.participants.length){const empty=document.createElement('span');empty.className='agent-empty';empty.textContent='AWAITING AGENTS';root.appendChild(empty);}
+  }
+  function spawn(spec){
+    const spectrum=Math.max(.02,Math.min(.98,Number(spec.spectrum??.5))),tier=Math.max(1,Math.min(11,Math.round(spec.maxTier??inferTier(spectrum))));
+    const id=state.nextId++,col=COLORS(spectrum),radius=Math.max(9,Math.min(12.5,state.width*.016));
+    const x=state.side+spectrum*(state.width-state.side*2),category=1<<(tier+1);
+    const body=Bodies.circle(x,24,radius,{restitution:.48,friction:.035,frictionAir:.0015,density:.0012,sleepThreshold:50,collisionFilter:{category,mask:DISK_MASK}});
+    Body.setVelocity(body,{x:(id%2?1:-1)*(.12+(id%5)*.035)+(randomUnit()-.5)*.08,y:.35});
+    const disk={id,uid:`SP-${Date.now().toString(36)}-${id}`,name:String(spec.name||'Custom concept'),era:spec.era||'',spectrum,maxTier:tier,domain:spec.domain||'custom',kind:spec.kind||'physics',category:spec.category||null,summary:spec.summary||'',color:col,body,radius,settleTimer:0,settled:false,trail:[],history:[],collisionCount:0};
+    state.discs.set(id,disk);World.add(state.engine.world,body);updateStats();$('emptyHint').style.opacity='0';return disk;
+  }
+  function clearBoard(){for(const d of state.discs.values())World.remove(state.engine.world,d.body);state.discs.clear();state.particles=[];state.pegPulses.clear();state.settled=0;updateStats();$('emptyHint').style.opacity='1';}
+  function updateStats(){const total=state.discs.size,settled=[...state.discs.values()].filter(d=>d.settled).length;$('discCounter').textContent=`${total} DISC${total===1?'':'S'}`;$('activeCount').textContent=String(total-settled);$('settledCount').textContent=String(settled);$('gravityReadout').textContent=`${state.gravity}%`;}
+  function burst(x,y,color,n=5){for(let i=0;i<n;i++){const a=(Math.PI*2*i/n)+(i%2)*.22,s=25+(i%4)*10;state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,color});}}
+  Events.on(state.engine,'collisionStart',event=>{
+    for(const pair of event.pairs){let peg=null,ball=null;if(state.pegs.has(pair.bodyA.id)){peg=pair.bodyA;ball=pair.bodyB;}else if(state.pegs.has(pair.bodyB.id)){peg=pair.bodyB;ball=pair.bodyA;}
+      if(peg&&ball){const d=[...state.discs.values()].find(item=>item.body.id===ball.id);if(d){state.pegPulses.set(peg.id,1);const p=peg.position;burst(p.x,p.y,d.color.main,3);d.collisionCount++;d.history.push({t:performance.now(),type:'peg-collision',x:+d.body.position.x.toFixed(2),y:+d.body.position.y.toFixed(2),target:`peg-${peg.id}`});}}
+      else {const a=[...state.discs.values()].find(item=>item.body.id===pair.bodyA.id),b=[...state.discs.values()].find(item=>item.body.id===pair.bodyB.id);if(a&&b){for(const [d,other] of [[a,b],[b,a]]){d.collisionCount++;d.history.push({t:performance.now(),type:'disc-interaction',x:+d.body.position.x.toFixed(2),y:+d.body.position.y.toFixed(2),target:other.name,otherId:other.id});}}}
+    }
+  });
+  function step(dt){Engine.update(state.engine,dt*1000);state.stepCount++;for(const d of state.discs.values()){
+    const v=d.body.velocity,speed=Math.hypot(v.x,v.y),floor=state.rowY[d.maxTier]+state.spacing*.44;
+    if(d.body.position.y>floor-d.radius-8&&speed<1.35){d.settleTimer+=dt;if(d.settleTimer>.38&&!d.settled){d.settled=true;burst(d.body.position.x,d.body.position.y,d.color.main,12);updateStats();}}
+    else if(!d.settled)d.settleTimer=0;
+    const p=d.body.position;if(state.stepCount%3===0){const sample={x:+p.x.toFixed(3),y:+p.y.toFixed(3),step:state.stepCount};d.trail.push(sample);if(d.trail.length>12000)d.trail.shift();if(state.stepCount%30===0)d.history.push({t:performance.now(),type:'sample',x:sample.x,y:sample.y,step:sample.step});}
+  }
+  if(state.stepCount%120===0)saveTrajectories();
+  for(const [id,v] of state.pegPulses){const n=v-dt*2.7;if(n<=0)state.pegPulses.delete(id);else state.pegPulses.set(id,n);}
+  for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.life-=dt*1.8;if(p.life<=0)state.particles.splice(i,1);}
+  }
+  function render(){const w=state.width,h=state.height;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.4,10,w*.5,h*.52,w*.78);bg.addColorStop(0,'rgba(20,35,57,.38)');bg.addColorStop(1,'rgba(6,8,13,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+    ctx.font='9px JetBrains Mono,monospace';ctx.textBaseline='middle';
+    for(let r=1;r<=11;r++){const y=state.rowY[r];ctx.strokeStyle='rgba(148,163,184,.075)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(18,y);ctx.lineTo(w-18,y);ctx.stroke();ctx.fillStyle='rgba(148,163,184,.42)';ctx.textAlign='left';ctx.fillText(`R${String(r).padStart(2,'0')} · ${TIERS[r-1].toUpperCase()}`,22,y-10);}
+    for(const b of state.staticBodies){if(!state.pegs.has(b.id))continue;const p=b.position,pulse=state.pegPulses.get(b.id)||0;ctx.beginPath();ctx.arc(p.x,p.y,3.4+pulse*4,0,Math.PI*2);ctx.fillStyle=pulse?`rgba(103,232,249,${.18+pulse*.25})`:'rgba(203,213,225,.34)';ctx.fill();if(pulse){ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,Math.PI*2);ctx.fillStyle='#a5f3fc';ctx.fill();}}
+    for(const p of state.particles){ctx.globalAlpha=Math.max(0,p.life*1.6);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,1.7,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+    if(state.activeLayer==='fusion'){for(const rel of RELATIONSHIPS){const a=[...state.discs.values()].find(d=>d.name.toLowerCase().includes(rel.source.toLowerCase())),b=[...state.discs.values()].find(d=>d.name.toLowerCase().includes(rel.target.toLowerCase()));if(a&&b){const ap=a.body.position,bp=b.body.position;ctx.save();ctx.beginPath();ctx.moveTo(ap.x,ap.y);ctx.quadraticCurveTo((ap.x+bp.x)/2,Math.min(ap.y,bp.y)-28,bp.x,bp.y);ctx.strokeStyle='rgba(103,232,249,.78)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#a5f3fc';ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(rel.type,(ap.x+bp.x)/2,Math.min(ap.y,bp.y)-31);ctx.restore();}}}
+    for(const d of state.discs.values()){const p=d.body.position; if(state.showAllTrails&&d.trail.length>1){ctx.lineCap='round';for(let i=1;i<d.trail.length;i++){ctx.globalAlpha=(state.selectedDisk?.id===d.id)?.72:.48;ctx.strokeStyle=d.color.main;ctx.lineWidth=d.id===state.selectedDisk?.id?2.2:1.35;ctx.beginPath();ctx.moveTo(d.trail[i-1].x,d.trail[i-1].y);ctx.lineTo(d.trail[i].x,d.trail[i].y);ctx.stroke();}ctx.globalAlpha=1;}if(state.selectedDisk?.id===d.id){ctx.beginPath();ctx.arc(p.x,p.y,d.radius+7,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);}
+      const aura=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,d.radius*2.7);aura.addColorStop(0,d.color.glow);aura.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(p.x,p.y,d.radius*2.7,0,Math.PI*2);ctx.fill();
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(d.body.angle);ctx.beginPath();ctx.arc(0,0,d.radius,0,Math.PI*2);ctx.fillStyle=d.color.main;ctx.fill();ctx.lineWidth=d.settled?2:1.2;ctx.strokeStyle=d.settled?'#fff':'rgba(255,255,255,.72)';ctx.stroke();ctx.beginPath();ctx.arc(-d.radius*.24,-d.radius*.27,d.radius*.25,0,Math.PI*2);ctx.fillStyle=d.color.core;ctx.fill();ctx.restore();
+      const label=`${d.name} · ${d.archived?'ARCHIVE':`R${d.maxTier}`}`;ctx.font='600 10px Inter,sans-serif';const tw=ctx.measureText(label).width+14,lw=Math.min(w-16,tw),lx=Math.max(8,Math.min(w-lw-8,p.x-lw/2)),ly=Math.max(18,p.y-d.radius-23);ctx.fillStyle='rgba(8,13,22,.9)';roundRect(ctx,lx,ly,lw,18,5);ctx.fill();ctx.strokeStyle=d.color.main;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#f8fafc';ctx.textAlign='center';ctx.fillText(label,lx+lw/2,ly+9);
+    }
+    if(state.paused){ctx.fillStyle='rgba(6,8,13,.3)';ctx.fillRect(0,0,w,h);ctx.fillStyle='#fbbf24';ctx.font='600 11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('SIMULATION PAUSED',w/2,h/2);}
+  }
+  const TRAJECTORY_STORAGE_KEY='spectral-plinko:trajectories:v1';
+  function saveTrajectories(){try{const disks=[...state.discs.values()].slice(-15).map(d=>({uid:d.uid,name:d.name,era:d.era,kind:d.kind,category:d.category,domain:d.domain,spectrum:d.spectrum,maxTier:d.maxTier,summary:d.summary,collisionCount:d.collisionCount,settled:d.settled,trail:d.trail.slice(-6000),history:d.history.slice(-1000)}));localStorage.setItem(TRAJECTORY_STORAGE_KEY,JSON.stringify({schema:1,savedAt:new Date().toISOString(),viewport:{width:state.width,height:state.height},disks}));}catch(error){console.warn('Trajectory archive could not be saved:',error);}}
+  function restoreTrajectories(){try{const raw=localStorage.getItem(TRAJECTORY_STORAGE_KEY);if(!raw)return;const saved=JSON.parse(raw);if(saved.schema!==1||!Array.isArray(saved.disks))return;const sx=saved.viewport?.width?state.width/saved.viewport.width:1,sy=saved.viewport?.height?state.height/saved.viewport.height:1;for(const item of saved.disks){if(!Array.isArray(item.trail)||!item.trail.length)continue;const d=spawn({...item});d.uid=item.uid||d.uid;d.trail=item.trail.map(pt=>({x:pt.x*sx,y:pt.y*sy,step:pt.step}));d.history=Array.isArray(item.history)?item.history:[];d.collisionCount=Number(item.collisionCount)||0;d.settled=true;d.archived=true;Body.setPosition(d.body,d.trail[d.trail.length-1]);Body.setStatic(d.body,true);d.body.collisionFilter.mask=0;}if(saved.disks.length)addChat(`Restored ${saved.disks.length} archived trajectory record(s) from this browser. Archived paths are visual records and do not re-enter the live simulation.`);}catch(error){console.warn('Trajectory archive could not be restored:',error);}}
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function frame(now){if(!state.lastFrame)state.lastFrame=now;const elapsed=Math.min(50,now-state.lastFrame);state.lastFrame=now;if(!state.paused){state.accumulator+=elapsed;const tick=1000/60;let loops=0;while(state.accumulator>=tick&&loops<4){step(tick/1000);state.accumulator-=tick;loops++;}}render();requestAnimationFrame(frame);}
+
+  function addChat(text,role='assistant'){const el=document.createElement('div');el.className=`message ${role}`;el.textContent=text;$('chatLog').appendChild(el);$('chatLog').scrollTop=$('chatLog').scrollHeight;return el;}
+  function getMatches(raw){const lower=raw.toLowerCase(),matches=[];for(const preset of PRESETS){let idx=Infinity;for(const alias of preset.aliases){const i=lower.indexOf(alias);if(i>=0&&i<idx)idx=i;}if(idx!==Infinity)matches.push({idx,preset});}return matches.sort((a,b)=>a.idx-b.idx);}
+  function setPaused(value){state.paused=value;$('pauseBtn').textContent=value?'RESUME':'PAUSE';$('pauseBtn').style.color=value?'#fbbf24':'';}
+  function command(raw){const prompt=String(raw||'').trim();if(!prompt)return 'Type a command to operate the board.';const q=prompt.toLowerCase();
+    if(/\b(clear|reset|wipe|empty)\b/.test(q)){clearBoard();return 'Board cleared. All disks and particle trails have been removed.';}
+    if(/\b(pause|freeze|hold)\b/.test(q)){setPaused(true);return 'Simulation paused. Say “resume” to continue.';}
+    if(/\b(resume|unpause|continue)\b/.test(q)){setPaused(false);return 'Simulation resumed.';}
+    const start=q.match(/\bstart\s+experiment(?:\s+(?:named\s+)?(.+?))?(?:\s+seed\s+(\d+))?$/i);
+    if(start){const name=(start[1]||'Plinko experiment').trim().replace(/[.!?]+$/,'');const seed=start[2]===undefined?1:Number(start[2]);const exp=beginExperiment(name,seed);return `Started ${exp.name} with seed ${exp.seed} (${exp.id}).`}
+    if(/\b(stop|end)\s+experiment\b/.test(q)){const exp=endExperiment();return `Completed ${exp.name} (${exp.id}).`}
+    const gravity=q.match(/(?:gravity|gravitation)\s+(?:to\s+)?(\d{2,3})\s*%/);if(gravity){state.gravity=Math.max(25,Math.min(200,Number(gravity[1])));state.engine.gravity.scale=.001*state.gravity/100;updateStats();return `Gravity scale set to ${state.gravity}% of the board's baseline setting.`;}
+    const custom=prompt.match(/(?:drop|launch|spawn|create)\s+(?:["']([^"']+)["']|(.+?))\s+(?:at|@)\s*(\d{1,3})\s*%/i);
+    if(custom){const name=(custom[1]||custom[2]||'Custom concept').trim().replace(/[,.!?]+$/,'');const spectrum=Math.max(1,Math.min(99,Number(custom[3])))/100,tier=inferTier(spectrum);const d=spawn({name,spectrum,maxTier:tier});return `Dropped ${d.name} at ${Math.round(spectrum*100)}% spectrum. It is using tier R${tier} as a conceptual stopping level.`;}
+    if(/\b(drop|launch|spawn)\s+(math|mathematics)\b/.test(q)){const names=['Euclidean geometry','Algebra','Calculus','Linear algebra','Group theory','Differential geometry','Topology','Tensor calculus'];for(let i=0;i<names.length;i++)spawn({name:names[i],spectrum:.06+i*.12,maxTier:Math.min(11,2+i),kind:'math',category:'Mathematics'});return 'Dropped a mathematical concept set across the independent mathematics spectrum.';}
+    const matches=getMatches(prompt);if(matches.length){const dropped=[];for(const m of matches){const d=spawn(m.preset);dropped.push(`${d.name} (R${d.maxTier})`);}return `Dropped ${dropped.join(', ')}. The disks are now moving under the rigid-body simulation.`;}
+    const random=q.match(/(?:drop|launch|spawn|add)?\s*(\d{1,2})\s*(?:random\s*)?(?:disks?|balls?|tokens?)/)||q.match(/(?:drop|launch|spawn)\s+(\d{1,2})\s+random/i);
+    if(random){const n=Math.max(1,Math.min(20,Number(random[1])));for(let i=0;i<n;i++){const s=.08+randomUnit()*.84;spawn({name:`Random ${i+1}`,spectrum:s,maxTier:inferTier(s)});}return `Dropped ${n} disks across the spectrum. Each disk has its own collision path.`;}
+    if(/\b(random|surprise me)\b/.test(q)){const s=.08+randomUnit()*.84;const d=spawn({name:'Random concept',spectrum:s,maxTier:inferTier(s)});return `Dropped one random disk at ${Math.round(s*100)}% spectrum (R${d.maxTier}).`;}
+    if(/\b(how|what|help|commands|can you)\b/.test(q)){return 'I can operate the board with local commands: drop Copernicus, Newton, Maxwell, Einstein, Feynman/QED, or Brian Greene; drop a named concept at a percentage; drop 5 random disks; pause; resume; clear; or set gravity to 120%. This first release interprets commands locally rather than calling a language model.';}
+    return 'I could not map that request to a board action. Try “drop Einstein”, “drop Information Tension at 84%”, “drop 5 random disks”, “pause”, “resume”, or “clear”.';
+  }
+  function handlePrompt(text){const prompt=String(text||'').trim();if(!prompt)return;addChat(prompt,'user');const response=command(prompt);addChat(response,'assistant');}
+  function setGravity(value){state.gravity=Math.max(25,Math.min(200,Number(value)));state.engine.gravity.scale=.001*state.gravity/100;updateStats();}
+  function apiState(){return {at:new Date().toISOString(),room:state.room,paused:state.paused,gravityPercent:state.gravity,physics:{engine:'Matter.js 0.20.0',fixedStepHz:60,viewport:{width:Math.round(state.width),height:Math.round(state.height)}},experiment:state.experiment?{...state.experiment,randomDraws:state.randomDraws}:null,total:state.discs.size,settled:[...state.discs.values()].filter(d=>d.settled).length,disks:[...state.discs.values()].map(d=>({id:d.id,name:d.name,spectrum:d.spectrum,maxTier:d.maxTier,domain:d.domain,x:Number(d.body.position.x.toFixed(3)),y:Number(d.body.position.y.toFixed(3)),velocity:{x:Number(d.body.velocity.x.toFixed(4)),y:Number(d.body.velocity.y.toFixed(4))},settled:d.settled,archived:!!d.archived,kind:d.kind,uid:d.uid,collisionCount:d.collisionCount,history:d.history,trail:d.trail.slice(-12000).map(p=>({x:p.x,y:p.y,step:p.step}))}))};}
+  function executeBridgeCommand(message){
+    const previousActor=state.commandActor;state.commandActor=String(message.actor||'CLI agent').slice(0,40);
+    try{
+      if(message.type==='text'){
+        const prompt=String(message.text||'').trim();if(!prompt)throw new Error('Empty text command.');
+        addChat(`[${state.commandActor}] ${prompt}`,'user');const result=command(prompt);addChat(result,'assistant');return result;
+      }
+      if(message.type!=='action')throw new Error('Unsupported bridge message type.');
+      let result='';
+      switch(message.action){
+        case 'drop': {const d=spawn(message.spec);result=`Dropped ${d.name} at ${(d.spectrum*100).toFixed(1)}% spectrum (R${d.maxTier}).`;break;}
+        case 'drop_many': {const disks=message.specs.map(spec=>spawn(spec));result=`Dropped ${disks.length} disks: ${disks.map(d=>`${d.name} (R${d.maxTier})`).join(', ')}.`;break;}
+        case 'pause': setPaused(true);result='Simulation paused.';break;
+        case 'resume': setPaused(false);result='Simulation resumed.';break;
+        case 'clear': clearBoard();result='Board cleared.';break;
+        case 'set_gravity': setGravity(message.percent);result=`Gravity set to ${state.gravity}%.`;break;
+        case 'start_experiment': {const exp=beginExperiment(message.name,message.seed);result=`Started experiment ${exp.name} with seed ${exp.seed} (${exp.id}).`;break;}
+        case 'stop_experiment': {const exp=endExperiment();result=`Completed experiment ${exp.name} (${exp.id}).`;break;}
+        default: throw new Error(`Unsupported board action: ${String(message.action)}`);
+      }
+      addChat(`[${state.commandActor}] ${result}`,'assistant');return result;
+    } finally {state.commandActor=previousActor;}
+  }
+  async function startLocalAgentBridge(){
+    const status=$('bridgeStatus');
+    if(!['127.0.0.1','localhost'].includes(location.hostname)){status.textContent='CLOUD · SOLO';status.title='Hosted standalone board. Open the board from the local companion to enable shared CLI/MCP control.';$('controllerMode').textContent='· HOSTED DEMO';$('roomTag').textContent='HOSTED · SOLO';$('experimentTag').textContent='LOCAL EXPERIMENTS ONLY';$('collabMembers').textContent='LOCAL MCP AGENTS ONLY';return;}
+    const tick=async()=>{
+      if(!state.bridge.enabled)return;
+      try{
+        const response=await fetch('/api/commands?after='+state.bridge.cursor,{cache:'no-store'});
+        if(!response.ok)throw new Error(`Bridge request failed (${response.status}).`);
+        const batch=await response.json();state.bridge.failures=0;status.textContent='AGENT BRIDGE ONLINE';status.className='bridge-pill online';status.title='Local companion is connected; MCP agents can control this board.';
+        for(const item of batch.commands||[]){
+          state.bridge.cursor=Math.max(state.bridge.cursor,item.id);
+          let ack;
+          try{const output=executeBridgeCommand(item);ack={id:item.id,status:'ok',result:output};}
+          catch(error){ack={id:item.id,status:'error',result:error?.message||String(error)};addChat(`[AGENT COMMAND ERROR] ${ack.result}`,'assistant');}
+          await fetch('/api/ack',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...ack,state:apiState()})});
+        }
+        if(Date.now()-state.lastTeamPull>1500){state.lastTeamPull=Date.now();const teamResponse=await fetch('/api/team',{cache:'no-store'});if(teamResponse.ok)renderTeam(await teamResponse.json());}
+        if(Date.now()-state.bridge.lastStatePush>450){
+          state.bridge.lastStatePush=Date.now();
+          await fetch('/api/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(apiState())});
+        }
+      }catch(error){
+        state.bridge.failures++;
+        if(state.bridge.failures>2){status.textContent='BRIDGE OFFLINE';status.className='bridge-pill offline';status.title=error?.message||'Local companion is not responding.';}
+      }
+      window.setTimeout(tick,state.bridge.failures?1800:220);
+    };
+    try{
+      const health=await fetch('/api/health',{cache:'no-store'});
+      if(!health.ok)throw new Error('Local companion not found.');const healthData=await health.json();state.room=healthData.room||'main';
+      const first=await fetch('/api/commands?latest=1',{cache:'no-store'});
+      if(!first.ok)throw new Error('Local companion could not initialize its command queue.');
+      const initial=await first.json();state.bridge.cursor=Number(initial.latestId)||0;state.bridge.enabled=true;await tick();
+    }catch(error){status.textContent='BRIDGE OFFLINE';status.className='bridge-pill offline';status.title='Run the local companion with npm start, then reload this page.';}
+  }
+  function directDrop(spec){if(typeof spec==='string'){const p=PRESETS.find(x=>x.id===spec.toLowerCase()||x.name.toLowerCase()===spec.toLowerCase());return spawn(p||{name:spec,spectrum:.5,maxTier:6});}return spawn(spec||{});}
+  function renderTaxonomy(){
+    const physics=$('physicsBoxes'),math=$('mathBoxes');physics.replaceChildren();math.replaceChildren();
+    for(const box of PHYSICS_BOXES){const el=document.createElement('div');el.className='tax-box';const head=document.createElement('button');head.className='tax-box';head.style.width='100%';head.innerHTML=`<strong>${box.name}</strong><small>${box.items.length} theories · expand</small>`;head.addEventListener('click',()=>el.classList.toggle('open'));const items=document.createElement('div');items.className='tax-items';for(const item of box.items){const b=document.createElement('button');b.textContent=`＋ ${item[0]}`;b.addEventListener('click',()=>{const d=spawn({name:item[0],spectrum:item[1],maxTier:item[2],kind:'physics',category:box.name,domain:box.id,summary:`Theory grouped under ${box.name}.`});addChat(`Dropped ${d.name} from ${box.name}.`);});items.appendChild(b);}const all=document.createElement('button');all.textContent=`DROP ENTIRE FAMILY (${box.items.length})`;all.addEventListener('click',()=>{for(const item of box.items)spawn({name:item[0],spectrum:item[1],maxTier:item[2],kind:'physics',category:box.name,domain:box.id});addChat(`Dropped all ${box.items.length} entries in ${box.name}.`);});items.appendChild(all);el.append(head,items);physics.appendChild(el);}
+    for(const box of MATH_BOXES){const el=document.createElement('div');el.className='tax-box';const head=document.createElement('button');head.className='tax-box';head.style.width='100%';head.innerHTML=`<strong>${box.name}</strong><small>${box.items.length} concepts · expand</small>`;head.addEventListener('click',()=>el.classList.toggle('open'));const items=document.createElement('div');items.className='tax-items';for(const item of box.items){const b=document.createElement('button');b.textContent=`＋ ${item[0]}`;b.addEventListener('click',()=>{const d=spawn({name:item[0],spectrum:item[1],maxTier:Math.max(2,Math.round(item[1]*10)+1),kind:'math',category:box.name,domain:'mathematics',summary:`Mathematical concept grouped under ${box.name}.`});addChat(`Dropped mathematical concept ${d.name}.`);});items.appendChild(b);}const all=document.createElement('button');all.textContent=`DROP ALL (${box.items.length})`;all.addEventListener('click',()=>{for(const item of box.items)spawn({name:item[0],spectrum:item[1],maxTier:Math.max(2,Math.round(item[1]*10)+1),kind:'math',category:box.name,domain:'mathematics'});addChat(`Dropped ${box.items.length} mathematical concepts from ${box.name}.`);});items.appendChild(all);el.append(head,items);math.appendChild(el);}
+  }
+  function showInspector(d){state.selectedDisk=d;$('trajectoryInspector').classList.add('show');$('inspectTitle').textContent=`${d.name} · ${d.uid}`;$('inspectMeta').textContent=`${d.kind.toUpperCase()} · ${d.category||d.domain} · ${d.trail.length} coordinate samples · ${d.collisionCount} collisions · ${d.archived?'ARCHIVED':d.settled?'SETTLED':'IN MOTION'}`;const events=d.history.slice(-14).map((e,i)=>`${String(i+1).padStart(2,'0')}  ${e.type.padEnd(18)} x=${e.x} y=${e.y}${e.target?' → '+e.target:''}${e.step?' · step '+e.step:''}`).join('\n');$('historyList').textContent=(events||'No recorded interactions yet.')+`\n\nFull path retained: ${d.trail.length} samples. Pause the simulation to inspect a stable state.`;}
+  function setLayer(name){state.activeLayer=name;document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('active',b.dataset.layer===name));$('physicsBoxes').hidden=name!=='physics';$('mathBoxes').hidden=name!=='math';$('fusionMap').hidden=name!=='fusion';$('layerHelp').textContent=name==='physics'?'Select a physics family to expand it, then drop one theory or the entire family. Categories are organizational, not equivalence classes.':name==='math'?'Drop mathematical concepts independently. Their positions are visualization coordinates, not a hierarchy of mathematical worth.':'Typed relationships show where mathematical structures support physical formulations; shared mathematics does not make two theories equivalent.';}
+  function exportSelected(){const d=state.selectedDisk;if(!d)return;const payload={schema:'spectral-plinko-trajectory/v1',exportedAt:new Date().toISOString(),physics:{engine:'Matter.js 0.20.0',fixedStepHz:60},disk:{id:d.id,uid:d.uid,name:d.name,kind:d.kind,category:d.category,spectrum:d.spectrum,domain:d.domain,collisionCount:d.collisionCount,settled:d.settled},coordinates:d.trail,events:d.history};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${d.uid}-trajectory.json`;a.click();URL.revokeObjectURL(url);}
+  function boot(){
+    renderTaxonomy();document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));$('closeInspector').addEventListener('click',()=>{$('trajectoryInspector').classList.remove('show');state.selectedDisk=null;});$('exportTrace').addEventListener('click',exportSelected);
+    $('board').addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*state.width/r.width,y=(e.clientY-r.top)*state.height/r.height;let best=null,dist=Infinity;for(const d of state.discs.values()){const p=d.body.position,dd=Math.hypot(p.x-x,p.y-y);if(dd<Math.max(22,d.radius+10)&&dd<dist){best=d;dist=dd;}}if(best)showInspector(best);});
+    $('mathSpectrum').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),v=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),names=['Euclidean geometry','Algebra','Calculus','Differential equations','Linear algebra','Group theory','Topology','Differential geometry','Tensor calculus','Complex analysis','Probability theory','Functional analysis','Information geometry'];const name=names[Math.min(names.length-1,Math.floor(v*names.length))];const d=spawn({name,spectrum:v,maxTier:Math.max(2,Math.round(v*10)+1),kind:'math',category:'Custom mathematical drop',domain:'mathematics'});addChat(`Dropped ${d.name} on the independent mathematics spectrum at ${Math.round(v*100)}%.`);});
+    $('presetDock').replaceChildren();for(const preset of PRESETS){const b=document.createElement('button');b.className='preset';const dot=document.createElement('span');dot.className='preset-dot';dot.style.background=colorFor(preset.spectrum);dot.style.color=colorFor(preset.spectrum);const name=document.createElement('span');name.textContent=preset.name;const tier=document.createElement('span');tier.className='preset-tier';tier.textContent=`R${preset.maxTier}`;b.append(dot,name,tier);b.addEventListener('click',()=>{const d=spawn({...preset,kind:'physics',category:preset.domain});addChat(`Quick drop: ${d.name} (R${d.maxTier}).`);});$('presetDock').appendChild(b);}
+    $('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput');const value=input.value.trim();if(value){input.value='';handlePrompt(value);}});
+    document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>handlePrompt(b.dataset.prompt)));
+    $('pauseBtn').addEventListener('click',()=>setPaused(!state.paused));$('clearBtn').addEventListener('click',()=>{clearBoard();addChat('Board cleared.');});
+    const bar=$('spectralBar'),cursor=$('spectralCursor'),tip=$('spectralTooltip');function barPos(e){const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));}
+    bar.addEventListener('pointermove',e=>{const p=barPos(e),c=COLORS(p),tier=inferTier(p);cursor.style.display='block';cursor.style.left=`${p*100}%`;cursor.style.background=c.main;tip.style.display='flex';tip.style.left=`${Math.max(12,Math.min(88,p*100))}%`;$('swatch').style.background=c.main;$('hueReadout').textContent=`SPECTRUM ${String(Math.round(p*1000000)).padStart(6,'0')}`;$('regimeReadout').textContent=`${regime(p)} · R${tier}`;});
+    bar.addEventListener('pointerleave',()=>{cursor.style.display='none';tip.style.display='none';});bar.addEventListener('click',e=>{const p=barPos(e),d=spawn({name:'Custom physics concept',spectrum:p,maxTier:inferTier(p),kind:'physics'});addChat(`Dropped a custom disk at ${Math.round(p*100)}% spectrum (R${d.maxTier}).`);});
+    window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe($('boardArea'));resize();restoreTrajectories();window.addEventListener('beforeunload',saveTrajectories);requestAnimationFrame(frame);
+    window.spectralPlinko={command:handlePrompt,drop:directDrop,clear:clearBoard,pause:()=>setPaused(true),resume:()=>setPaused(false),setGravity,startExperiment:beginExperiment,stopExperiment:endExperiment,getState:apiState};
+    window.addEventListener('spectral-plinko:command',e=>{if(typeof e.detail?.text==='string')handlePrompt(e.detail.text);});
+    if('BroadcastChannel'in window){try{state.channel=new BroadcastChannel('spectral-plinko:v1');state.channel.onmessage=e=>{const m=e.data||{};if(m.type==='command'&&typeof m.text==='string'){handlePrompt(m.text);state.channel.postMessage({type:'ack',requestId:m.requestId??null,state:apiState()});}};}catch(_){}}
+    startLocalAgentBridge();
+  }
+  if(window.Matter)boot();else{addChat('The physics library did not load. Check the network connection and reload; the board needs Matter.js 0.20.0.');$('pauseBtn').disabled=true;}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Changelog
+
+## 0.4.0 — Physics + Mathematics Spectral Workspace
+
+- Replaced short-lived ten-point visual tails with retained coordinate histories sampled from the live Matter.js simulation.
+- Recorded peg impacts and disk-to-disk interactions as timestamped trajectory events.
+- Added disk selection, trajectory inspection, collision counts, stable identities, and JSON trajectory export.
+- Added expandable physics family boxes with individual theory drops and whole-family drops.
+- Added an independent mathematics spectrum and expandable mathematical concept families.
+- Added a fusion view with explicitly typed mathematical/physical relationships and a visual connector overlay when matching nodes are on the board.
+- Preserved the Phase 3 local companion, authenticated loopback API, shared agent room, seeded experiments, event ledger, and MCP tools.
+
+## Scientific boundary
+
+Board coordinates and spectrum positions are visualization metadata. They are not rankings, physical forces, evidence of equivalence, or proofs of unification. Fusion links are typed explanatory relationships; each requires its own source and justification before being treated as validated research evidence.
+
+# Changelog
+
+## 0.3.0 — Shared agent room and experiment ledger
+
+- Added visible agent identity for MCP connections.
+- Added one shared local room with a FIFO multi-agent command queue.
+- Added active participant reporting to the board UI and MCP tools.
+- Added persistent JSONL event history with incremental cursor reads.
+- Recorded queue/execution events, disk changes, gravity/pause changes, and experiment lifecycle events.
+- Added named experiments with 32-bit xorshift seeds for repeatable placement and launch-jitter choices.
+- Added experiment export with run metadata, current board state, and retained matching events.
+- Added reconnect handling for unacknowledged queued commands.
+- Added standalone/hosted UI labels to distinguish the hosted demo from the local-only MCP room.
+- Added tests for multi-agent FIFO attribution, event persistence, queue recovery, and seeded setup reproducibility.
+
+## 0.2.0 — Local agent bridge
+
+- Added a loopback-only companion service, bearer-protected command API, browser execution acknowledgements, and initial MCP tools.
+
+## 0.1.0 — Interactive physics board
+
+- Added Matter.js rigid-body Plinko simulation, spectral drop input, theorist presets, and local deterministic text commands.

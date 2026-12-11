@@ -1,0 +1,172 @@
+# Spectral Plinko Lab — Phase 4
+
+A browser-based physics + mathematics spectral workspace with persistent trajectories, expandable theory families, an independent mathematics spectrum, a typed fusion view, a local companion, an MCP server for CLI agents, shared-room activity history, and seeded experiments.
+
+
+## Phase 4 workspace features
+
+- **Persistent trajectory traces:** every disk retains sampled coordinates from the actual Matter.js simulation; traces remain visible after settling.
+- **Interaction history:** peg impacts and disk-to-disk collisions are recorded with coordinates and targets. Select a disk on the board to inspect its identity, sample count, collisions, and recent events.
+- **Trajectory persistence:** recent trajectory records are saved in browser-local storage and restored as non-interactive archived paths after reload; the inspector also exports a JSON record containing disk metadata, coordinate samples, and event history. Clear removes the local archive.
+- **Physics family boxes:** expandable groups cover classical mechanics, fields/electromagnetism, relativity/geometry, quantum physics, and unification research. Drop one theory or an entire family.
+- **Independent mathematics spectrum:** drop Euclidean geometry, algebra, calculus, differential equations, linear algebra, group theory, topology, differential geometry, tensor calculus, complex analysis, probability, functional analysis, and information geometry.
+- **Fusion view:** typed relationships connect mathematical structures to physical formulations. When related nodes are on the board, the fusion layer draws connectors between them.
+
+**Scientific boundary:** spectrum placement is visualization metadata, not a scientific ranking. Relationship links describe typed uses/formulations, not equivalence or proof of unification. Mathematical links are not simulated as forces.
+
+## What the shared room does
+
+- One local browser board is the shared physical simulation.
+- Every MCP connection can identify itself as an agent (for example, `Safa`, `Muse`, `OmegA`, or `Chyren`).
+- All connected agents use the same room and one FIFO command queue. A single open board tab executes commands in queue order and returns execution acknowledgements.
+- The sidebar shows recently active collaborators and the room name.
+- The companion keeps an append-only JSONL event ledger with actor, room, timestamp, command queue/execution, disk changes, gravity/pause changes, and experiment lifecycle events.
+- Agents can read the participant list and event history, including a cursor for incremental reads.
+- Named experiments record a seed, start/end time, physics-engine label, fixed-step setting, viewport, gravity, and random draw count.
+
+This is multi-agent coordination on one local machine. It is not a multi-user internet service: the companion deliberately binds to `127.0.0.1`, and no LAN or public endpoint is opened. A separate companion process has a separate local room and board.
+
+## Architecture
+
+- `public/index.html` is the local board UI. Matter.js runs the simulation and animation in the browser.
+- `bridge.mjs` serves the board at `http://127.0.0.1:8787` and exposes the loopback-only command, state, participant, and event APIs.
+- `mcp-server.mjs` exposes the APIs to MCP-compatible CLI agents over stdio.
+- `test/bridge.test.mjs` exercises auth boundaries, agent identity, queue/ack flow, event persistence, experiment validation, and the room UI endpoint.
+- The hosted Vercel page remains a standalone demonstration. For local CLI/MCP collaboration, open the board from the local companion URL, not the Vercel URL.
+
+## Requirements
+
+- Node.js 20 or later
+- npm
+- A modern browser with internet access to load Matter.js 0.20.0 and Google Fonts from their public CDNs
+
+## Start the shared local board
+
+From this directory, run the included verification/setup script (it installs dependencies, executes the tests, and prints the MCP config for the named agent):
+
+```bash
+SPECTRAL_PLINKO_AGENT_NAME=Safa bash scripts/install-local.sh
+```
+
+Then start the local companion in a terminal:
+
+```bash
+npm start
+```
+
+Open `http://127.0.0.1:8787` in your browser and leave the companion terminal running. The first run creates a 256-bit random control token at:
+
+```text
+~/.config/spectral-plinko-lab/token
+```
+
+The event ledger is stored at:
+
+```text
+~/.local/share/spectral-plinko-lab/events.jsonl
+```
+
+The config directory and token are created with owner-only permissions. The data directory is private to the local account. Do not publish or share the token or event ledger if it contains sensitive experiment notes.
+
+## Connect multiple CLI agents
+
+Add the same MCP server command to each agent's MCP configuration, but give each process a distinct identity. Example for Safa:
+
+```json
+{
+  "mcpServers": {
+    "spectral-plinko": {
+      "command": "node",
+      "args": ["/absolute/path/to/spectral-plinko-lab-phase3/mcp-server.mjs"],
+      "env": {
+        "SPECTRAL_PLINKO_AGENT_NAME": "Safa"
+      }
+    }
+  }
+}
+```
+
+Use the same absolute `mcp-server.mjs` path for Muse, OmegA, Chyren, and other agents, changing only `SPECTRAL_PLINKO_AGENT_NAME`. Alternatively, an agent can call `plinko_identify_agent` after it connects. The MCP server reads the companion token file automatically; no token needs to be copied into agent config.
+
+The browser must remain open while agents operate the board. Restart the MCP host after adding or changing server configuration.
+
+To print a ready-to-copy MCP configuration for a named agent:
+
+```bash
+SPECTRAL_PLINKO_AGENT_NAME=Safa npm run mcp-config
+```
+
+For a non-default port, set `PORT` when starting the companion and `SPECTRAL_PLINKO_URL` in the MCP server environment to the same loopback URL. If you set `SPECTRAL_PLINKO_TOKEN` manually, pass the same value to the MCP process.
+
+## MCP tools
+
+| Tool | Purpose |
+|---|---|
+| `plinko_identify_agent` | Set the visible identity for this MCP connection |
+| `plinko_get_state` | Read the current board, positions, velocities, trails, room and experiment metadata |
+| `plinko_get_participants` | List recently active agents in the shared room |
+| `plinko_get_events` | Read the persistent event ledger with cursor pagination |
+| `plinko_command` | Send a supported natural-language board command |
+| `plinko_drop_disk` | Drop one named disk at a normalized spectrum coordinate |
+| `plinko_drop_batch` | Drop 1–20 specified disks in one board update |
+| `plinko_set_gravity` | Adjust gravity from 25% to 200% |
+| `plinko_pause` / `plinko_resume` | Pause or resume the simulation |
+| `plinko_clear` | Clear all disks |
+| `plinko_start_experiment` | Start a named, seeded experiment |
+| `plinko_stop_experiment` | Mark the active experiment complete |
+| `plinko_export_experiment` | Export experiment metadata, current state, and retained matching events as JSON |
+
+## Example shared workflow
+
+1. Safa calls `plinko_identify_agent` with `Safa`.
+2. Muse calls `plinko_identify_agent` with `Muse`.
+3. One agent starts an experiment: `plinko_start_experiment({"name":"Information tension comparison","seed":20261211})`.
+4. Agents drop disks or set simulation parameters. Their actions run in FIFO order on the same board.
+5. Either agent inspects `plinko_get_state`, `plinko_get_participants`, and `plinko_get_events`.
+6. Stop the run with `plinko_stop_experiment`, then call `plinko_export_experiment` to capture its metadata and event history.
+
+All agents share the same local control token and have the same command permissions. Agent names are self-declared display labels, not cryptographically verified identities. The command queue serializes operations; it does not resolve scientific disagreements or provide role-based approval. Coordinate before destructive actions such as `plinko_clear`.
+
+## Reproducibility boundary
+
+A seed controls the local pseudorandom choices used for random drop placement and launch jitter during an active experiment. The run also records the viewport, gravity, fixed-step frequency, and Matter.js version label. This makes experiment setup inspectable and much more repeatable, but it does **not** promise bit-identical trajectories across browsers, machines, frame scheduling, or engine versions. The event ledger records observed actions and state changes; it is not a complete per-frame deterministic replay file.
+
+## Local HTTP API
+
+All routes are on `127.0.0.1:8787` by default.
+
+Browser-only routes are same-origin restricted:
+
+- `GET /api/health` — local companion health and room.
+- `GET /api/team` — recently active collaborators and experiment metadata for the UI.
+- `GET /api/commands?latest=1` and `GET /api/commands?after=<id>` — browser command queue.
+- `POST /api/state` — browser state heartbeat.
+- `POST /api/ack` — browser command acknowledgement and state update.
+
+Agent routes require the local bearer token:
+
+- `POST /api/command` — enqueue a validated command.
+- `GET /api/state` — inspect the live board state.
+- `GET /api/command/<id>` — poll execution acknowledgement.
+- `GET /api/participants` — list recently active named agents.
+- `GET /api/events?after=<id>&limit=<1..200>` — query the append-only event ledger; responses include `oldestId` and `latestId` so clients can detect retention gaps.
+
+The API intentionally has no CORS allowance and never binds to a public interface. Do not reverse-proxy or expose the companion to the internet. The bearer token is a local machine credential.
+
+## Scientific boundaries
+
+Matter.js simulates 2D rigid-body motion and collisions. Spectral coordinates and the 11 conceptual tier ceilings are visualization metadata; they are not empirical rankings of scientific theories or evidence that a theory has achieved unification. The natural-language parser is deterministic and local, not an LLM. An LLM-backed copilot can be added without moving physics frames through an AI service.
+
+## Tests and MCP inspection
+
+```bash
+npm test
+```
+
+To inspect the MCP server with the official MCP Inspector after dependencies are installed:
+
+```bash
+npx @modelcontextprotocol/inspector node ./mcp-server.mjs
+```
+
+The MCP server uses the official TypeScript server SDK v2 package and stdio factory entry point.
