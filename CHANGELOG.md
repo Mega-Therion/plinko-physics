@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8 — Ambient dots, a color wash, and a row count
+
+- Small gold and cyan dots drift on the canvas. A pointer nudges them. They are not disks and they do not enter the physics.
+- A slow color wash sits behind the board. Reduced motion turns the drift off.
+- The lab shows how many settled disks sit on each row. The tallest bar is the highest count. The line says it is a count, not a likelihood.
+
 ## 0.5.7 — A spotter, a row demand, and a workshop preview
 
 - The bridge spotter compares legs on disks that have already settled. It names a partner that holds a missing leg. It does not call a model, drop a disk, grant a data receipt, or add a fusion link.
