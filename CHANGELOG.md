@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 — A disk stops where a demanded leg is missing
+
+- From row 2 on, a row demands a math leg, a physics leg, and a data receipt. A disk stops on the first row that demands a leg it does not have.
+- A pure-math disk stops on row 2. A physics disk with no data receipt stops on row 2. A disk with all three legs may reach the bottom floor.
+- No catalog disk carries a data receipt. Stopping here is the missing receipt. It is not a measured score.
+
 ## 0.5.2 — Disks fall through all eleven rows
 
 - Removed the per-tier floors. Every live disk can pass all eleven peg rows. One floor under row 11 catches them, and they settle there. The R label stays a conceptual tier. It is not a physical stop.
