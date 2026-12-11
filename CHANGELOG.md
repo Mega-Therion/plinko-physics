@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — Local physics and math libraries, and a calmer interface
+
+- Matter.js 0.20.0 and math.js 14 are installed from npm and served from `/vendor/`, so the board runs without a CDN and versions stay pinned.
+- The sidebar shows live kinetic energy (Σ ½mv²) and the settled-row mean and standard deviation, both computed with math.js.
+- The interface gets one consistent focus ring, calmer card surfaces, readable micro-copy, and a layout that stacks the copilot under the board on small screens.
+- The multi-tenant account layer is removed; the lab is a self-contained open project again.
+
 ## 0.6.1 — A direction of travel
 
 - Faint lines run from the top corners of the board to one mark at the center bottom. The mark is unclaimed.
