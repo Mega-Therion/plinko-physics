@@ -6,9 +6,12 @@
 - Add regression tests for asset provenance, version, local loading, and root/public parity.
 - Add a GitHub Actions workflow that installs dependencies and runs the existing test suite plus server syntax and mirrored-file checks on pull requests and pushes to master.
 
+## 0.7.0 — Local physics and math libraries, phase 1 legibility, and a calmer interface
 
-## 0.7.0 — Phase 1 state legibility, onboarding, and the engine boundary
-
+- Matter.js 0.20.0 and math.js 14 are installed from npm and served from `/vendor/`, so the board runs without a CDN and versions stay pinned.
+- The sidebar shows live kinetic energy (Σ ½mv²) and the settled-row mean and standard deviation, both computed with math.js.
+- The interface gets one consistent focus ring, calmer card surfaces, readable micro-copy, and a layout that stacks the copilot under the board on small screens.
+- The multi-tenant account layer is removed; the lab is a self-contained open project again.
 - Matter.js 0.20.0 is the selected standard video-game physics engine. Removed the centerward bounce-bias velocity logic; motion and bounce belong to the engine. The level rows and V guide lines remain drawings, and the bottom mark stays unclaimed.
 - Added a persistent simulation status bar with the exact active/settled/archived count format and a visible text legend. Archived paths count only as archived.
 - Archived paths render muted and dashed, can be hidden without deletion, and open a read-only `ARCHIVED · VIEW ONLY` inspector with recorded values only. Keyboard-accessible archived-path buttons provide inspection without relying on canvas color or pointer input.
