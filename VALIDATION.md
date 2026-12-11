@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-- `node --test test/*.test.mjs`: **25/25 passed** (2026-12-11, includes the theory-bridge filter and zoom-ladder tests).
+- `node --test test/*.test.mjs`: **26/26 passed** (2026-12-11, includes the one combined view and the zoom ladder).
 - `node --check bridge.mjs`: passed.
 - `node --check mcp-server.mjs`: passed.
 - Inline browser module extracted from `index.html` and checked with `node --check`: passed.
@@ -16,7 +16,7 @@ The added regression tests verify that the physics, mathematics, and fusion laye
 
 ## Verification boundary
 
-The automated suite exercises the local companion API and static UI architecture. On 2026-12-11 a headless Chrome run against the local companion checked the three filters, the four zoom stops, a row microscope selection, and a disk moving from y=24. That run was not against the deployed Vercel origin. Matter.js and fonts are still loaded from public CDNs.
+The automated suite exercises the local companion API and static UI architecture. On 2026-12-11 a headless Chrome run against the local companion checked the one combined view: the math line, the physics line, and the combined line were visible together, and the page had no filter buttons. The ontology stop and row R07 were active. A Brian Greene disk settled on its R11 floor (y about 579 of a 680-tall board) and the export button was visible for that selected disk. At 390×844 the three readings, the row pips, and Drop pair sat inside the screen. That run was not against the deployed Vercel origin. Matter.js and fonts are still loaded from public CDNs.
 
 ## Scientific boundary
 
