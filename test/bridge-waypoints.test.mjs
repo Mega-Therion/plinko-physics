@@ -13,6 +13,10 @@ test('the connector has a waypoint on every peg row', () => {
   assert.equal(points[7].x, 100 + (400 - 100) * (7 / 12));
   assert.equal(points[12].x, 400);
   assert.equal(points[12].y, 500);
+  const map = Object.fromEntries(rowY.map((y, row) => [row, y]).filter(([row]) => row > 0));
+  const fromMap = bridgeWaypoints(100, map, 400, 18, 500);
+  assert.equal(fromMap[7].y, 280);
+  assert.throws(() => bridgeWaypoints(100, { 1: 40 }, 400, 18, 500), /rows 1 through 11/);
 });
 
 test('a waypoint explanation restates the row role and adds no link', () => {

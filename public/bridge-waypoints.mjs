@@ -2,13 +2,14 @@
 // It is not a force, a ranking, or a new fusion link.
 
 export function bridgeWaypoints(xA, rowY, xB, yTop, yBottom) {
-  if (!Array.isArray(rowY) || rowY.length < 12) throw new Error('rowY must include rows 1 through 11');
   const points = [{ row: 0, x: xA, y: yTop }];
   for (let row = 1; row <= 11; row += 1) {
+    const y = rowY?.[row];
+    if (typeof y !== 'number') throw new Error('rowY must include rows 1 through 11');
     points.push({
       row,
       x: xA + (xB - xA) * (row / 12),
-      y: rowY[row],
+      y,
     });
   }
   points.push({ row: 12, x: xB, y: yBottom });
