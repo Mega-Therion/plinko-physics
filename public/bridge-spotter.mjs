@@ -122,3 +122,34 @@ export function spotterLine(settledDisks, dismissedKeys = []) {
   }
   return EMPTY;
 }
+
+// Named catalog pairs only. A proposal does not drop a disk or add a link.
+const normName = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+export function suggestBridges(catalog, relationships, { limit = 5 } = {}) {
+  if (!Array.isArray(catalog) || !Array.isArray(relationships)) {
+    throw new TypeError('Catalog and relationships are required.');
+  }
+  const proposals = [];
+  for (const rel of relationships) {
+    const source = catalog.find((item) => normName(item.name) === normName(rel.source));
+    const target = catalog.find((item) => normName(item.name) === normName(rel.target));
+    if (!source || !target || source.kind === target.kind) continue;
+    proposals.push({
+      aId: source.id,
+      bId: target.id,
+      source: source.name,
+      target: target.name,
+      type: rel.type,
+      score: 1,
+      reasons: [
+        `Named catalog relationship: ${rel.type}.`,
+        String(rel.basis || 'Relationship basis not supplied.'),
+      ],
+      proposalOnly: true,
+    });
+  }
+  return proposals
+    .sort((a, b) => b.score - a.score || a.source.localeCompare(b.source))
+    .slice(0, Math.max(0, limit));
+}

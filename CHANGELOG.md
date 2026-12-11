@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — Exports, a composer, teaching questions, proposals, and a prediction register
+
+- Selected-disk and all-disk export writes simulation-space coordinates, events, missing legs, and the stop reason. The coordinates stay board pixels.
+- The composer drops one disk through the same fall rule. A checked data receipt is the viewer saying they have one. It is not an independent dataset.
+- Each row keeps its demand line and adds a teaching question. The question says no source-backed measurement is attached.
+- Catalog proposals name a relationship only when both names are already in the catalog and their kinds differ. Inspecting a proposal selects those anchors. It does not drop a disk or add a link.
+- A prediction records a claim, a test, an expected result, and a later outcome. Recording the outcome can focus a row. It does not move a disk.
+- A future verifier payload must match the requested claim. A proved status needs an inspectable proof artifact. The page does not call a prover, and every catalog claim stays unbound.
+
 ## 0.5.9 — A view camera, lanes, a relationship graph, and a spectrum ring
 
 - Drag empty board space to pan. The wheel and a two-finger pinch zoom around the cursor. The simulation keeps its own coordinates, and a click is mapped back through the camera.

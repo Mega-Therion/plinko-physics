@@ -9,12 +9,15 @@ test('physics and mathematics layers are independently navigable', () => {
   assert.match(html, /data-layer="math"/);
   assert.match(html, /data-layer="fusion"/);
 });
-test('trajectory history uses simulation coordinates and records interactions', () => {
+test('trajectory history uses simulation coordinates and records interactions', async () => {
   assert.match(html, /trail:\[\]/);
   assert.match(html, /peg-collision/);
   assert.match(html, /disc-interaction/);
   assert.match(html, /id="trajectoryInspector"/);
-  assert.match(html, /spectral-plinko-trajectory\/v1/);
+  const exporter = await readFile(new URL('../public/trajectory-export.mjs', import.meta.url), 'utf8');
+  assert.match(exporter, /spectral-plinko-trajectories\/v2/);
+  assert.match(exporter, /board-canvas-pixels/);
+  assert.match(html, /trajectoryExport\(/);
   assert.match(html, /spectral-plinko:trajectories:v1/);
   assert.match(html, /restoreTrajectories/);
 });
