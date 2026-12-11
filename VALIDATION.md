@@ -4,8 +4,9 @@
 
 - Added a locally served Matter.js 0.20.0 build and retained its upstream MIT license in both hosted and companion asset trees.
 - Added regression coverage for the pinned version, license notice, local script path, and byte-identical root/public copies.
-- Added a GitHub Actions workflow for `npm test`, server syntax checks, and mirrored-file parity. Its first run is pending the branch update.
+- Added a GitHub Actions workflow for `npm test`, server syntax checks, and mirrored-file parity. Run #2 passed: **89/89 tests**, `node --check bridge.mjs`, `node --check mcp-server.mjs`, and all HTML/engine/license parity checks.
 - The protected Vercel preview could not be inspected anonymously during this pass: the live request redirected to Vercel login. No deployment-protection setting was changed.
+- Vercel auto-builds for this branch are currently rejected by the team's build-rate limit. The last successful branch preview predates the self-hosted asset commit; the 0.7.1 preview is therefore **not yet deployed or browser-verified**.
 
 ## Automated checks
 
