@@ -52,6 +52,7 @@ This is multi-agent coordination on one local machine. It is not a multi-user in
 - `public/index.html` is the local board UI. Matter.js runs the simulation and animation in the browser.
 - `bridge.mjs` serves the board at `http://127.0.0.1:8787` and exposes the loopback-only command, state, participant, and event APIs.
 - `mcp-server.mjs` exposes the APIs to MCP-compatible CLI agents over stdio.
+- `vendor/matter.min.js` and `public/vendor/matter.min.js` are mirrored copies of the MIT-licensed Matter.js 0.20.0 release. The hosted board and local companion load the engine locally instead of depending on a third-party script CDN.
 - `test/bridge.test.mjs` exercises auth boundaries, agent identity, queue/ack flow, event persistence, experiment validation, and the room UI endpoint.
 - The hosted Vercel page remains a standalone demonstration. For local CLI/MCP collaboration, open the board from the local companion URL, not the Vercel URL.
 
@@ -59,7 +60,7 @@ This is multi-agent coordination on one local machine. It is not a multi-user in
 
 - Node.js 20 or later
 - npm
-- A modern browser with internet access to load Matter.js 0.20.0 and Google Fonts from their public CDNs
+- A modern browser. Matter.js 0.20.0 is served from the repository; Google Fonts is optional and falls back to system fonts when offline.
 
 ## Start the shared local board
 
