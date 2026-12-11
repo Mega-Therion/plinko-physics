@@ -12,13 +12,73 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="./vendor/matter.min.js"></script>
   <style>
-    :root{color-scheme:dark;--bg:#06080d;--surface:#0b1019;--panel:#101827;--panel2:#131e30;--line:rgba(148,163,184,.15);--muted:#8492a7;--text:#e9eff8;--cyan:#67e8f9;--green:#6ee7b7;--amber:#fbbf24;--radius:14px}
+    :root{color-scheme:dark;
+      /* Phase 2 design tokens (spec 04). Values adapt to the existing dark neon theme where it already has a color; spec defaults apply where a token is missing. */
+      --color-canvas:#06080d;--color-surface:#0b1019;--color-surface-raised:#182235;
+      --color-text-primary:#e9eff8;--color-text-secondary:#B8C3D9;
+      --color-neon-cyan:#67e8f9;--color-neon-magenta:#F064E8;
+      --color-success:#6ee7b7;--color-warning:#fbbf24;--color-error:#FF7185;
+      --color-border:#39465D;--color-focus:#FFFFFF;
+      --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;
+      --radius-control:8px;--radius-panel:12px;
+      --bg:var(--color-canvas);--surface:var(--color-surface);--panel:#101827;--panel2:#131e30;--line:rgba(148,163,184,.15);--muted:#8492a7;--text:var(--color-text-primary);--cyan:var(--color-neon-cyan);--green:var(--color-success);--amber:var(--color-warning);--radius:14px}
+    :focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+    /* Phase 2 panels: School, Workshop proposals, Board history. Semantic tokens only. */
+    .phase2-panel{padding:var(--space-4) var(--space-4);border-bottom:1px solid var(--color-border);background:var(--color-surface);min-width:0}
+    .phase2-panel h2{margin:0 0 var(--space-2);font-size:var(--type-heading);line-height:1.5;color:var(--color-text-primary);letter-spacing:.06em;text-transform:uppercase}
+    .phase2-panel h3{margin:var(--space-3) 0 var(--space-1);font-size:14px;line-height:1.45;color:var(--color-text-primary)}
+    .phase2-note{margin:var(--space-2) 0;font-size:14px;line-height:1.45;color:var(--color-text-secondary);overflow-wrap:anywhere}
+    .phase2-panel button{min-height:32px}
+    .phase2-btn{border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface-raised);color:var(--color-text-primary);padding:var(--space-2) var(--space-3);font-size:12px}
+    .phase2-btn:hover{border-color:var(--color-neon-cyan)}
+    .phase2-btn:disabled{opacity:.55;cursor:not-allowed}
+    .phase2-btn.primary{min-height:44px;padding:var(--space-3) var(--space-4)}
+    .phase2-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin:var(--space-2) 0}
+    .proposal-status{display:inline-block;border:1px solid var(--color-warning);border-radius:999px;padding:2px 7px;color:var(--color-warning);font:11px 'JetBrains Mono',monospace;margin:0 0 var(--space-2)}
+    .earned-definition{border:1px solid var(--color-border);border-radius:var(--radius-panel);background:var(--color-surface-raised);padding:var(--space-3);margin:var(--space-2) 0;font-size:14px;line-height:1.45;color:var(--color-text-primary)}
+    .earned-definition[hidden]{display:none}
+    .school-list,.history-list{list-style:none;margin:var(--space-2) 0;padding:0;display:grid;gap:var(--space-2)}
+    .school-entry,.history-item{border:1px solid var(--color-border);border-radius:var(--radius-panel);background:var(--color-surface-raised);padding:var(--space-3);min-width:0}
+    .school-question{font-size:14px;line-height:1.45;color:var(--color-text-primary);overflow-wrap:anywhere}
+    .school-meta{margin:var(--space-1) 0 var(--space-2);font-size:14px;line-height:1.45;color:var(--color-text-secondary)}
+    .history-item .history-meta{font-size:12px;line-height:1.45;color:var(--color-text-secondary);overflow-wrap:anywhere}
+    .history-item .history-state{display:inline-block;border:1px solid var(--color-border);border-radius:999px;padding:2px 7px;font:11px 'JetBrains Mono',monospace;color:var(--color-text-primary);margin:var(--space-1) 0}
+    .history-item .history-state.archived{border-style:dashed;color:var(--color-text-secondary)}
+    .history-item .history-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-2)}
+    .frontier-block{border:1px solid rgba(251,191,36,.4);border-radius:var(--radius-panel);background:var(--color-surface-raised);padding:var(--space-3);margin-top:var(--space-3)}
+    .frontier-block .prize-status{color:var(--color-warning);font-weight:700}
+    .proposal-flow{border:1px solid var(--color-border);border-radius:var(--radius-panel);background:var(--color-surface-raised);padding:var(--space-3);margin-top:var(--space-2)}
+    .proposal-flow .flow-step{font:11px 'JetBrains Mono',monospace;color:var(--color-text-secondary);letter-spacing:.06em}
+    .proposal-flow h3{margin:var(--space-1) 0}
+    .proposal-flow label{display:block;font-size:12px;color:var(--color-text-secondary);margin:var(--space-2) 0 var(--space-1)}
+    .proposal-flow input,.proposal-flow select{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface);color:var(--color-text-primary);padding:var(--space-2);font-size:14px}
+    .proposal-flow .flow-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
+    .proposal-flow .flow-error{color:var(--color-error);font-size:14px;line-height:1.45}
+    .proposal-flow .flow-note{color:var(--color-text-secondary);font-size:14px;line-height:1.45}
+    .proposal-flow dl{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr);gap:4px 8px;margin:var(--space-2) 0;font-size:14px;line-height:1.45}
+    .proposal-flow dt{color:var(--color-text-secondary)}
+    .proposal-flow dd{margin:0;color:var(--color-text-primary);overflow-wrap:anywhere}
+    .lesson-dialog{width:min(520px,calc(100vw - 32px));border:1px solid var(--color-neon-cyan);border-radius:var(--radius-panel);background:var(--color-surface-raised);color:var(--color-text-primary);padding:var(--space-4)}
+    .lesson-dialog::backdrop{background:rgba(6,8,13,.7)}
+    .lesson-dialog h2{margin:0 0 var(--space-2);font-size:16px;line-height:1.5}
+    .lesson-dialog h3{margin:var(--space-3) 0 var(--space-1);font-size:14px;color:var(--color-neon-cyan)}
+    .lesson-dialog p{margin:var(--space-1) 0;font-size:14px;line-height:1.45;color:var(--color-text-primary);overflow-wrap:anywhere}
+    .lesson-dialog .lesson-note{color:var(--color-text-secondary)}
+    .lesson-dialog .lesson-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
+    .replay-layer{position:absolute;inset:0;z-index:6;pointer-events:none}
+    .replay-layer[hidden]{display:none}
+    .replay-layer svg{position:absolute;inset:0;width:100%;height:100%}
+    .replay-banner{position:absolute;left:14px;top:14px;pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--color-neon-cyan);border-radius:var(--radius-panel);background:rgba(8,13,22,.92);padding:var(--space-2) var(--space-3);font-size:12px;color:var(--color-text-primary)}
+    /* Minimal view: hide the draggable lab-card grid (the 0.6.0 panels). Board, status bar, presets, copilot, and Phase 2 panels stay. */
+    body.minimal-view .lab-panel{display:none}
+    @media(max-width:767px){.phase2-panel{padding:var(--space-3) var(--space-3)}.lesson-dialog{width:calc(100vw - 20px)}}
+    @media(max-width:320px){.phase2-panel{padding:var(--space-2)}.phase2-btn{width:100%}}
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
     body{display:flex;min-height:0}
     button,input{font:inherit}
     button{color:inherit;cursor:pointer}
-    .workspace{position:relative;display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;background:radial-gradient(ellipse at 48% 46%,rgba(19,34,55,.48),transparent 62%),var(--bg)}.aurora{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.aurora::before,.aurora::after{content:'';position:absolute;width:62%;height:58%;border-radius:50%;filter:blur(42px);opacity:.5}.aurora::before{left:-10%;top:6%;background:radial-gradient(circle,rgba(103,232,249,.34),transparent 68%);animation:aurora-drift 28s ease-in-out infinite}.aurora::after{right:-12%;bottom:4%;background:radial-gradient(circle,rgba(251,191,36,.26),transparent 70%);animation:aurora-drift 34s ease-in-out infinite reverse}@keyframes aurora-drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(5%,3%,0)}}@media(prefers-reduced-motion:reduce){.aurora::before,.aurora::after{animation:none}}
+    .workspace{position:relative;display:flex;flex:1;min-width:0;min-height:0;flex-direction:column;background:radial-gradient(ellipse at 48% 46%,rgba(19,34,55,.48),transparent 62%),var(--bg)}.aurora{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.aurora::before,.aurora::after{content:'';position:absolute;width:62%;height:58%;border-radius:50%;filter:blur(42px);opacity:.5}.aurora::before{left:-10%;top:6%;background:radial-gradient(circle,rgba(103,232,249,.34),transparent 68%);animation:aurora-drift 28s ease-in-out infinite}.aurora::after{right:-12%;bottom:4%;background:radial-gradient(circle,rgba(251,191,36,.26),transparent 70%);animation:aurora-drift 34s ease-in-out infinite reverse}@keyframes aurora-drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(5%,3%,0)}}@media(prefers-reduced-motion:reduce){.aurora::before,.aurora::after{animation:none}*{animation:none!important;transition:none!important}}
     .topbar{z-index:2;padding:16px 20px 10px;background:linear-gradient(180deg,rgba(6,8,13,.98),rgba(6,8,13,.84),transparent)}
     .topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
     .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -131,6 +191,7 @@
       <div class="topline">
         <div class="brand"><span class="brand-mark"></span><h1>Spectral Plinko <small> / Interactive Mechanics Lab</small></h1></div>
         <div class="controls">
+          <button class="control" id="minimalViewBtn" type="button" aria-pressed="false">MINIMAL</button>
           <button class="control" id="pauseBtn" type="button">PAUSE</button>
           <button class="control warn" id="clearBtn" type="button">CLEAR</button>
         </div>
@@ -184,6 +245,10 @@
         <p class="outcome-note" id="lessonNote">R02 remains the source row for this lesson unless the R07-vs-R02 reconciliation changes that decision.</p>
         <div class="coach-actions"><button class="mini-btn" id="lessonPrimary" type="button">Open R02</button><button class="mini-btn" id="lessonBack" type="button">Back</button><button class="mini-btn" id="lessonContinue" type="button">Continue</button><button class="mini-btn" id="lessonExit" type="button">Exit lesson</button></div>
       </aside>
+      <div class="replay-layer" id="replayLayer" hidden>
+        <svg id="replaySvg" role="img" aria-label="Recorded path replay"></svg>
+        <div class="replay-banner"><span id="replayStatus">Replay — recorded path; simulation unchanged.</span><button class="mini-btn" id="returnToLive" type="button">Return to live board</button></div>
+      </div>
     </section>
     <footer class="board-footer">
       <span class="footer-label">PRESETS</span>
@@ -353,6 +418,39 @@
       </div>
       <div class="layer-note" id="layerHelp">Typed relationships show where mathematical structures support physical formulations; shared mathematics does not make two theories equivalent.</div>
     </section>
+    <section class="phase2-panel" id="schoolPanel" aria-labelledby="schoolHeading">
+      <h2 id="schoolHeading">School — one lesson per row</h2>
+      <p class="phase2-note">One short lesson for each row. A fresh drop shows one recorded run; it does not count as a complete theory.</p>
+      <ol class="school-list" id="schoolList"></ol>
+      <p class="phase2-note">R07 readings come from archived or older board state. Their relationship to R02 is still an open question, so they are not used as lesson examples.</p>
+    </section>
+    <section class="phase2-panel" id="workshopProposalsPanel" aria-labelledby="workshopProposalsHeading">
+      <h2 id="workshopProposalsHeading">Workshop</h2>
+      <p><span class="proposal-status">Proposal only — not an earned disk or bridge.</span></p>
+      <div class="phase2-actions"><button class="phase2-btn" id="earnedHelpBtn" type="button" aria-expanded="false" aria-controls="earnedDefinition">What counts as earned?</button></div>
+      <div class="earned-definition" id="earnedDefinition" hidden>
+        <p><strong>What “earned” means</strong></p>
+        <p>A disk is earned only when the existing Ryan-approved rule says it is earned and the recorded run meets that rule using its row data and the existing gate/fall rule. A proposal, a visual landing, or a replay by itself does not make a disk earned. If the rule or the run record is missing, the disk is not marked earned.</p>
+        <p class="phase2-note">Earned rule not configured. Ask Ryan before marking a disk earned.</p>
+      </div>
+      <div class="phase2-actions">
+        <button class="phase2-btn" id="proposeDiskBtn" type="button">Propose a disk</button>
+        <button class="phase2-btn" id="proposeBridgeBtn" type="button">Propose a bridge</button>
+      </div>
+      <div class="proposal-flow" id="proposalFlow" hidden></div>
+    </section>
+    <section class="phase2-panel" id="historyPanel" aria-labelledby="historyHeading">
+      <h2 id="historyHeading">Board history</h2>
+      <p class="phase2-note">Review recorded paths in the order they happened.</p>
+      <div id="sharedDropBanner" hidden></div>
+      <ol class="history-list" id="boardHistoryList"></ol>
+      <div class="frontier-block" id="frontierBlock">
+        <h3>Frontier to the prize</h3>
+        <p class="phase2-note">The bottom holds one unclaimed prize. No drop has claimed it.</p>
+        <p><span class="prize-status">Prize: unclaimed</span></p>
+        <p class="phase2-note" id="frontierContext">No drops have settled yet.</p>
+      </div>
+    </section>
     <section class="inspector" id="trajectoryInspector" aria-live="polite">
       <div class="inspect-head"><div class="inspect-title" id="inspectTitle">Trajectory inspector</div><div class="inspect-actions"><button class="mini-btn" id="exportTrace">EXPORT</button><button class="mini-btn" id="exportAllTrace">EXPORT ALL</button><button class="mini-btn" id="closeInspector">CLOSE</button></div></div>
       <div class="archived-badge" id="archivedBadge" hidden><span><span aria-hidden="true">▣ </span>ARCHIVED · VIEW ONLY</span><button class="mini-btn" id="hideArchivedInspector" type="button">Hide archived</button></div>
@@ -380,6 +478,14 @@
       <div class="mode-note">Local commands work without an API key. Start the companion service to let MCP-enabled CLI agents control this board.</div>
     </form>
   </aside>
+  <dialog class="lesson-dialog" id="schoolLessonDialog" aria-labelledby="schoolLessonTitle">
+    <h2 id="schoolLessonTitle">Row lesson</h2>
+    <div id="schoolLessonBody"></div>
+    <div class="lesson-actions">
+      <button class="phase2-btn primary" id="schoolLessonReview" type="button">Review this row</button>
+      <button class="phase2-btn" id="schoolLessonClose" type="button">Close lesson</button>
+    </div>
+  </dialog>
 <script type="module">
 import { createXorshift32 } from './seeded-rng.mjs';
 import { buildCatalog, theoriesForFilter, defaultPair, partnerFor, combinedView, rowRole } from './theory-bridge.mjs';
@@ -401,6 +507,10 @@ import { travelMark } from './travel-v.mjs';
 import { matchingFusion } from './theory-bridge.mjs';
 import { pathCounts, formatSimulationCounts } from './path-state.mjs';
 import { EINSTEIN_R02_LESSON } from './einstein-lesson.mjs';
+import { MINIMAL_VIEW_STORAGE_KEY, MINIMAL_VIEW_CLASS, minimalViewFromStored, minimalViewStoredValue } from './design-system.mjs';
+import { SCHOOL_COPY, canonicalRows, lessonForRow } from './school-curriculum.mjs';
+import { WORKSHOP_COPY, DISK_PROPOSAL_FIELDS, BRIDGE_PROPOSAL_FIELDS, proposalSubmission, createProposalFlow, advanceProposalFlow, retreatProposalFlow } from './workshop-proposals.mjs';
+import { HISTORY_COPY, timelineRecords, replayPath, shareDrop, sharedDropView, prizeFrontier } from './board-history.mjs';
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -442,7 +552,7 @@ import { EINSTEIN_R02_LESSON } from './einstein-lesson.mjs';
   const CATALOG = buildCatalog(PHYSICS_BOXES, MATH_BOXES);
   const PREDICTION_STORAGE_KEY='spectral-plinko:predictions:v1';
   const CAT_PEG=0x0001, CAT_FLOOR=0x20000000, DISK_MASK=0x00001ffe|CAT_PEG|CAT_FLOOR;
-  const state={selectedDisk:null,activeLayer:'physics',showAllTrails:true,showArchived:true,stepCount:0,engine:null,runner:false,paused:false,width:0,height:0,dpr:1,staticBodies:[],pegs:new Map(),discs:new Map(),nextId:1,particles:[],pegPulses:new Map(),lastFrame:0,accumulator:0,gravity:100,settled:0,channel:null,experiment:null,seededRandom:null,randomDraws:0,commandActor:null,room:'main',participants:[],lastTeamPull:0,bridge:{enabled:false,cursor:0,lastStatePush:0,failures:0},theoryView:{filter:'combined',zoom:'ontology',row:7,aId:'math:Differential geometry',bId:'physics:General relativity'},dismissedSpotter:new Set(),spotter:null,predictions:[],camera:{x:0,y:0,scale:1},ringTurn:0,workshopOpen:true,outcomeDiskId:null,inspectorTab:'path',firstRunStep:0,lessonStep:0,lessonDiskId:null,lessonComplete:false,cardOrder:['readings','pair','zoom','rows','waypoint','claim','evidence','counts','stall','spotter','lesson','proposals','predictions','drop','lanes','graph','ring','workshop','composer']};
+  const state={selectedDisk:null,activeLayer:'physics',showAllTrails:true,showArchived:true,stepCount:0,engine:null,runner:false,paused:false,width:0,height:0,dpr:1,staticBodies:[],pegs:new Map(),discs:new Map(),nextId:1,particles:[],pegPulses:new Map(),lastFrame:0,accumulator:0,gravity:100,settled:0,channel:null,experiment:null,seededRandom:null,randomDraws:0,commandActor:null,room:'main',participants:[],lastTeamPull:0,bridge:{enabled:false,cursor:0,lastStatePush:0,failures:0},theoryView:{filter:'combined',zoom:'ontology',row:7,aId:'math:Differential geometry',bId:'physics:General relativity'},dismissedSpotter:new Set(),spotter:null,predictions:[],camera:{x:0,y:0,scale:1},ringTurn:0,workshopOpen:true,outcomeDiskId:null,inspectorTab:'path',firstRunStep:0,lessonStep:0,lessonDiskId:null,lessonComplete:false,proposalFlow:null,replayDiskId:null,cardOrder:['readings','pair','zoom','rows','waypoint','claim','evidence','counts','stall','spotter','lesson','proposals','predictions','drop','lanes','graph','ring','workshop','composer']};
   const canvas=$('board'),ctx=canvas.getContext('2d');
   const Engine=Matter.Engine, World=Matter.World, Bodies=Matter.Bodies, Body=Matter.Body, Events=Matter.Events;
   state.engine=Engine.create({enableSleeping:false});
@@ -519,7 +629,7 @@ import { EINSTEIN_R02_LESSON } from './einstein-lesson.mjs';
     state.discs.set(id,disk);World.add(state.engine.world,body);updateStats();$('emptyHint').style.opacity='0';return disk;
   }
   function syncEmptyHint(){const bridgeOn=!!(state.theoryView&&state.theoryView.aId&&state.theoryView.bId);$('emptyHint').style.opacity=state.discs.size||bridgeOn?'0':'1';}
-  function clearBoard(){for(const d of state.discs.values())World.remove(state.engine.world,d.body);state.discs.clear();state.particles=[];state.pegPulses.clear();state.settled=0;updateStats();syncEmptyHint();}
+  function clearBoard(){for(const d of state.discs.values())World.remove(state.engine.world,d.body);state.discs.clear();state.particles=[];state.pegPulses.clear();state.settled=0;updateStats();syncEmptyHint();renderPhase2();}
   function paintArchivedPathList(){const root=$('archivedPathList');if(!root)return;root.replaceChildren();if(!state.showArchived)return;for(const d of [...state.discs.values()].filter(item=>item.archived)){const button=document.createElement('button');button.type='button';button.className='archived-path-button';button.textContent=`▣ ${d.name} · ${rowLabel(d.settleRow)}`;button.title=`Inspect archived path ${d.name}`;button.addEventListener('click',()=>showInspector(d));root.appendChild(button);}}
   function updateStats(){const disks=[...state.discs.values()],counts=pathCounts(disks),total=disks.length;$('discCounter').textContent=`${total} DISC${total===1?'':'S'}`;$('activeCount').textContent=String(counts.active);$('settledCount').textContent=String(counts.settled);$('gravityReadout').textContent=`${state.gravity}%`;$('simulationStatusCounts').textContent=formatSimulationCounts(counts);paintArchivedPathList();paintBoardNotes();}
   function burst(x,y,color,n=5){for(let i=0;i<n;i++){const a=(Math.PI*2*i/n)+(i%2)*.22,s=25+(i%4)*10;state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,color});}}
@@ -986,7 +1096,7 @@ function initDrawings() {
   function initWorkshopToggle(){$('toggleWorkshop')?.addEventListener('click',()=>setWorkshopOpen(!state.workshopOpen));document.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.workshopOpen){setWorkshopOpen(false);$('toggleWorkshop')?.focus();}});setWorkshopOpen(state.workshopOpen);}
   function setArchivedVisibility(show){state.showArchived=Boolean(show);const checkbox=$('showArchived');if(checkbox)checkbox.checked=state.showArchived;if(!state.showArchived&&state.selectedDisk?.archived)closeInspector();updateStats();}
   function initArchivedControls(){$('showArchived')?.addEventListener('change',event=>setArchivedVisibility(event.currentTarget.checked));for(const id of ['hideArchived','hideArchivedInspector'])$(id)?.addEventListener('click',()=>setArchivedVisibility(false));setArchivedVisibility(state.showArchived);}
-  function showOutcomeCard(d){if(!d)return;state.outcomeDiskId=d.id;const outcome=outcomeDescription(d);$('outcomeState').textContent=d.archived?'Archived':d.settled?'Settled':'Active';$('outcomeValue').textContent=outcome.value;$('outcomeMeaning').textContent='This outcome describes this drop and the data recorded for it.';$('outcomeCard').hidden=false;}
+  function showOutcomeCard(d){if(!d)return;state.outcomeDiskId=d.id;const outcome=outcomeDescription(d);$('outcomeState').textContent=d.archived?'Archived':d.settled?'Settled':'Active';$('outcomeValue').textContent=outcome.value;$('outcomeMeaning').textContent='This outcome describes this drop and the data recorded for it.';$('outcomeCard').hidden=false;renderPhase2();}
   function initOutcomeCard(){$('dismissOutcome')?.addEventListener('click',()=>{$('outcomeCard').hidden=true;});$('openOutcomeInspector')?.addEventListener('click',()=>{const d=state.discs.get(state.outcomeDiskId);if(d){showInspector(d);selectInspectorTab('outcome');}});}
   const FIRST_RUN_STORAGE_KEY='spectral-plinko:first-run-complete:v1';
   const FIRST_RUN_STEPS=[
@@ -1012,8 +1122,344 @@ function initDrawings() {
   }
   function runSpotter(){const proposals=suggestBridges(CATALOG,RELATIONSHIPS);const root=$('spotterResults');root.replaceChildren();if(!proposals.length){root.textContent='No cross-domain typed relationship could be resolved against the current catalog.';return;}for(const proposal of proposals){const card=document.createElement('div');card.className='proposal-card';const detail=document.createElement('div');detail.textContent=`${proposal.source} ${proposal.type} ${proposal.target}. Named catalog match. ${proposal.reasons.join(' ')} This is a proposal only. It does not create a link, grant a data receipt, or mark a claim proved.`;const button=document.createElement('button');button.type='button';button.textContent='INSPECT PROPOSAL';button.addEventListener('click',()=>{state.theoryView.aId=proposal.aId;state.theoryView.bId=proposal.bId;refreshTheoryBridge();addChat(`Spotter proposed ${proposal.source} ${proposal.type} ${proposal.target}. This is a catalog relationship proposal only. No merge was created.`);});card.append(detail,button);root.appendChild(card);}}
 
+  // --- Phase 2: minimal view, school, workshop proposals, living board ---
+  function applyMinimalView(enabled){
+    document.body.classList.toggle(MINIMAL_VIEW_CLASS, enabled);
+    const btn = $('minimalViewBtn');
+    if (btn) { btn.setAttribute('aria-pressed', String(enabled)); btn.textContent = enabled ? 'FULL VIEW' : 'MINIMAL'; }
+    try { localStorage.setItem(MINIMAL_VIEW_STORAGE_KEY, minimalViewStoredValue(enabled)); } catch {}
+  }
+  function initMinimalView(){
+    let stored = null;
+    try { stored = localStorage.getItem(MINIMAL_VIEW_STORAGE_KEY); } catch {}
+    applyMinimalView(minimalViewFromStored(stored));
+    $('minimalViewBtn')?.addEventListener('click', () => applyMinimalView(!document.body.classList.contains(MINIMAL_VIEW_CLASS)));
+  }
+  function renderSchool(){
+    const root = $('schoolList');
+    if (!root) return;
+    root.replaceChildren();
+    const disks = [...state.discs.values()];
+    for (const row of canonicalRows()) {
+      const lesson = lessonForRow(row.row, disks);
+      const li = document.createElement('li');
+      li.className = 'school-entry';
+      const q = document.createElement('div');
+      q.className = 'school-question';
+      q.textContent = `${row.rowId}: ${row.questionText || SCHOOL_COPY.missingQuestion}`;
+      const meta = document.createElement('div');
+      meta.className = 'school-meta';
+      meta.textContent = lesson.state === 'ready' ? 'Fresh drop recorded' : lesson.state === 'r02-unavailable' ? 'Fresh-drop record unavailable' : 'No fresh drop recorded yet';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'phase2-btn';
+      btn.textContent = SCHOOL_COPY.explainAction;
+      btn.disabled = !row.questionText;
+      if (!row.questionText) btn.title = 'Question not recorded for this row.';
+      btn.addEventListener('click', () => openSchoolLesson(row.row));
+      li.append(q, meta, btn);
+      root.appendChild(li);
+    }
+  }
+  let schoolLessonRow = null;
+  function openSchoolLesson(row){
+    const lesson = lessonForRow(row, [...state.discs.values()]);
+    schoolLessonRow = row;
+    const dialog = $('schoolLessonDialog');
+    const body = $('schoolLessonBody');
+    $('schoolLessonTitle').textContent = lesson.questionText ? SCHOOL_COPY.lessonTitle(lesson.rowId, lesson.questionText) : `Row ${lesson.rowId}: ${SCHOOL_COPY.missingQuestion}`;
+    body.replaceChildren();
+    const add = (tag, text, className) => { const el = document.createElement(tag); el.textContent = text; if (className) el.className = className; body.appendChild(el); return el; };
+    if (lesson.state === 'r02-unavailable') {
+      add('p', lesson.message);
+      add('p', SCHOOL_COPY.r02SourceNote, 'lesson-note');
+      $('schoolLessonReview').hidden = true;
+    } else {
+      add('h3', SCHOOL_COPY.questionLabel);
+      add('p', lesson.questionText || SCHOOL_COPY.missingQuestion);
+      add('h3', SCHOOL_COPY.freshDropHeading);
+      add('p', SCHOOL_COPY.freshDropExplanation);
+      if (lesson.state === 'ready' && lesson.evidence) {
+        add('p', `Disk: ${lesson.evidence.diskName}`);
+        add('p', `Path: ${lesson.evidence.path}`);
+        add('p', `Data: math leg ${lesson.evidence.data.mathLeg}; physics leg ${lesson.evidence.data.physicsLeg}; data receipt ${lesson.evidence.data.dataReceipt}; spectrum ${lesson.evidence.data.spectrum}`);
+        add('p', `Outcome: ${lesson.evidence.outcome}`);
+      } else {
+        add('p', SCHOOL_COPY.missingRun);
+      }
+      add('h3', SCHOOL_COPY.limitsHeading);
+      add('p', SCHOOL_COPY.limitsCopy);
+      if (lesson.sourceNote) add('p', lesson.sourceNote, 'lesson-note');
+      add('p', SCHOOL_COPY.completion, 'lesson-note');
+      $('schoolLessonReview').hidden = false;
+    }
+    dialog.showModal();
+    $('schoolLessonClose').focus();
+  }
+  function initSchoolLessonDialog(){
+    $('schoolLessonClose')?.addEventListener('click', () => $('schoolLessonDialog').close());
+    $('schoolLessonReview')?.addEventListener('click', () => {
+      if (schoolLessonRow == null) return;
+      $('schoolLessonDialog').close();
+      state.theoryView.row = schoolLessonRow;
+      paintBridgeReadout();
+      showRowEvidence(schoolLessonRow);
+      const lesson = lessonForRow(schoolLessonRow, [...state.discs.values()]);
+      if (lesson.record) showInspector(lesson.record);
+    });
+  }
+  function proposalFieldInputs(type, values){
+    const fields = type === 'bridge' ? BRIDGE_PROPOSAL_FIELDS : DISK_PROPOSAL_FIELDS;
+    const wrap = document.createElement('div');
+    for (const field of fields) {
+      const label = document.createElement('label');
+      label.textContent = field.label + (field.required ? ' *' : '');
+      label.htmlFor = `proposal-${type}-${field.key}`;
+      let input;
+      if (field.kind === 'select') {
+        input = document.createElement('select');
+        for (const option of field.options) { const o = document.createElement('option'); o.value = option; o.textContent = option; input.appendChild(o); }
+      } else if (field.kind === 'checkbox') {
+        input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = Boolean(values?.[field.key]);
+      } else {
+        input = document.createElement('input');
+        input.type = field.kind === 'number' ? 'number' : 'text';
+        if (field.kind === 'number') { input.min = '0'; input.max = '100'; }
+        input.value = values?.[field.key] ?? '';
+      }
+      input.id = `proposal-${type}-${field.key}`;
+      input.dataset.fieldKey = field.key;
+      input.dataset.fieldKind = field.kind;
+      wrap.append(label, input);
+    }
+    return wrap;
+  }
+  function readProposalInputs(container){
+    const values = {};
+    for (const input of container.querySelectorAll('[data-field-key]')) {
+      values[input.dataset.fieldKey] = input.dataset.fieldKind === 'checkbox' ? input.checked : input.dataset.fieldKind === 'number' ? Number(input.value) : input.value;
+    }
+    return values;
+  }
+  function renderProposalFlow(){
+    const root = $('proposalFlow');
+    if (!root) return;
+    const flow = state.proposalFlow;
+    if (!flow) { root.hidden = true; root.replaceChildren(); return; }
+    root.hidden = false;
+    root.replaceChildren();
+    const copy = WORKSHOP_COPY[flow.type];
+    const step = document.createElement('p');
+    step.className = 'flow-step';
+    step.textContent = flow.stepLabel;
+    const title = document.createElement('h3');
+    title.textContent = flow.title;
+    const helper = document.createElement('p');
+    helper.className = 'flow-note';
+    helper.textContent = flow.helper;
+    root.append(step, title, helper);
+    if (flow.validationError) {
+      const err = document.createElement('p');
+      err.className = 'flow-error';
+      err.textContent = flow.validationError;
+      root.appendChild(err);
+    }
+    if (flow.step === 1) {
+      const defaults = flow.type === 'disk'
+        ? { name: $('diskName')?.value || '', kind: $('diskKind')?.value || 'physics', spectrum: Number($('diskSpectrum')?.value || 50), category: $('diskCategory')?.value || '', mathLeg: $('diskMathLeg')?.checked || false, physicsLeg: $('diskPhysicsLeg')?.checked || false, dataLeg: $('diskDataLeg')?.checked || false }
+        : {};
+      const values = { ...defaults, ...(flow.values || {}) };
+      root.appendChild(proposalFieldInputs(flow.type, values));
+      const actions = document.createElement('div');
+      actions.className = 'flow-actions';
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'phase2-btn primary';
+      next.textContent = 'Continue to review';
+      next.addEventListener('click', () => { state.proposalFlow = advanceProposalFlow(flow, readProposalInputs(root)); renderProposalFlow(); });
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'phase2-btn';
+      cancel.textContent = WORKSHOP_COPY.cancelAction;
+      cancel.addEventListener('click', () => { state.proposalFlow = null; renderProposalFlow(); });
+      actions.append(next, cancel);
+      root.appendChild(actions);
+    } else {
+      const list = document.createElement('dl');
+      const fields = flow.type === 'bridge' ? BRIDGE_PROPOSAL_FIELDS : DISK_PROPOSAL_FIELDS;
+      for (const field of fields) {
+        const dt = document.createElement('dt');
+        dt.textContent = field.label;
+        const dd = document.createElement('dd');
+        const value = flow.values?.[field.key];
+        dd.textContent = value === undefined || value === '' ? 'Not recorded' : String(value);
+        list.append(dt, dd);
+      }
+      root.appendChild(list);
+      const status = document.createElement('p');
+      status.className = 'flow-note';
+      status.textContent = WORKSHOP_COPY.proposalOnly;
+      root.appendChild(status);
+      const actions = document.createElement('div');
+      actions.className = 'flow-actions';
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'phase2-btn';
+      back.textContent = 'Back';
+      back.addEventListener('click', () => { state.proposalFlow = retreatProposalFlow(flow); renderProposalFlow(); });
+      const submit = document.createElement('button');
+      submit.type = 'button';
+      submit.className = 'phase2-btn primary';
+      submit.textContent = copy.submitAction;
+      submit.disabled = true;
+      submit.title = WORKSHOP_COPY.notConfigured;
+      actions.append(back, submit);
+      root.appendChild(actions);
+      const note = document.createElement('p');
+      note.className = 'flow-note';
+      note.textContent = WORKSHOP_COPY.notConfigured;
+      root.appendChild(note);
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'phase2-btn';
+      cancel.textContent = WORKSHOP_COPY.cancelAction;
+      cancel.addEventListener('click', () => { state.proposalFlow = null; renderProposalFlow(); });
+      root.appendChild(cancel);
+    }
+  }
+  function initWorkshopProposals(){
+    const def = $('earnedDefinition');
+    const helpBtn = $('earnedHelpBtn');
+    helpBtn?.addEventListener('click', () => {
+      const open = def.hidden;
+      def.hidden = !open;
+      helpBtn.setAttribute('aria-expanded', String(open));
+    });
+    $('proposeDiskBtn')?.addEventListener('click', () => { state.proposalFlow = createProposalFlow('disk'); renderProposalFlow(); $('proposalFlow').scrollIntoView({ block: 'nearest' }); });
+    $('proposeBridgeBtn')?.addEventListener('click', () => { state.proposalFlow = createProposalFlow('bridge'); renderProposalFlow(); $('proposalFlow').scrollIntoView({ block: 'nearest' }); });
+  }
+  function renderHistory(){
+    const root = $('boardHistoryList');
+    if (!root) return;
+    root.replaceChildren();
+    const disks = [...state.discs.values()];
+    const records = timelineRecords(disks);
+    if (!records.length) {
+      const li = document.createElement('li');
+      li.className = 'history-item';
+      li.textContent = HISTORY_COPY.noHistory;
+      root.appendChild(li);
+    }
+    for (const record of records) {
+      const li = document.createElement('li');
+      li.className = 'history-item';
+      const name = document.createElement('div');
+      name.className = 'school-question';
+      name.textContent = record.name;
+      const meta = document.createElement('div');
+      meta.className = 'history-meta';
+      meta.textContent = `${record.rowId} · ${record.timeLabel}${record.outcome ? ` · ${record.outcome}` : ''}`;
+      const stateLabel = document.createElement('span');
+      stateLabel.className = `history-state${record.state === 'archived' ? ' archived' : ''}`;
+      stateLabel.textContent = record.state === 'archived' ? HISTORY_COPY.archivedLabel : record.state === 'settled' ? 'Settled' : 'Active';
+      const actions = document.createElement('div');
+      actions.className = 'history-actions';
+      const replayBtn = document.createElement('button');
+      replayBtn.type = 'button';
+      replayBtn.className = 'phase2-btn';
+      replayBtn.textContent = HISTORY_COPY.replayAction;
+      replayBtn.disabled = record.pathSamples === 0;
+      if (record.pathSamples === 0) replayBtn.title = HISTORY_COPY.replayUnavailable;
+      replayBtn.addEventListener('click', () => startReplay(record.id));
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'phase2-btn';
+      shareBtn.textContent = HISTORY_COPY.shareAction;
+      const share = shareDrop();
+      shareBtn.disabled = !share.available;
+      shareBtn.title = share.reason;
+      actions.append(replayBtn, shareBtn);
+      li.append(name, meta, stateLabel, actions);
+      root.appendChild(li);
+    }
+    const frontier = prizeFrontier(disks);
+    const context = $('frontierContext');
+    if (context) context.textContent = frontier.deepestRow ? `Deepest settled row: ${frontier.deepestRow}. ${frontier.settledCount} settled drop(s) recorded.` : 'No drops have settled yet.';
+  }
+  function startReplay(diskId){
+    const disk = state.discs.get(diskId);
+    const replay = replayPath(disk);
+    if (!replay.available) { addChat(replay.message); return; }
+    const layer = $('replayLayer');
+    const svg = $('replaySvg');
+    const ns = 'http://www.w3.org/2000/svg';
+    svg.setAttribute('viewBox', `0 0 ${state.width} ${state.height}`);
+    svg.replaceChildren();
+    const poly = document.createElementNS(ns, 'polyline');
+    poly.setAttribute('points', replay.points.map((p) => `${p.x},${p.y}`).join(' '));
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', disk?.archived ? 'rgba(183,165,255,.9)' : 'rgba(103,232,249,.9)');
+    poly.setAttribute('stroke-width', '2');
+    if (disk?.archived) poly.setAttribute('stroke-dasharray', '6 5');
+    svg.appendChild(poly);
+    const start = replay.points[0];
+    const end = replay.points[replay.points.length - 1];
+    for (const [point, label] of [[start, 'START'], [end, 'END']]) {
+      const dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', point.x);
+      dot.setAttribute('cy', point.y);
+      dot.setAttribute('r', '5');
+      dot.setAttribute('fill', '#67e8f9');
+      svg.appendChild(dot);
+      const text = document.createElementNS(ns, 'text');
+      text.setAttribute('x', point.x + 8);
+      text.setAttribute('y', point.y - 8);
+      text.setAttribute('fill', '#e2e8f0');
+      text.setAttribute('font-size', '11');
+      text.textContent = label;
+      svg.appendChild(text);
+    }
+    $('replayStatus').textContent = replay.message + (disk?.archived ? ' Archived · view only.' : '');
+    state.replayDiskId = diskId;
+    state.replayOpener = document.activeElement;
+    layer.hidden = false;
+    $('returnToLive').focus();
+  }
+  function stopReplay(){
+    $('replayLayer').hidden = true;
+    state.replayDiskId = null;
+    if (state.replayOpener && typeof state.replayOpener.focus === 'function') state.replayOpener.focus();
+    state.replayOpener = null;
+  }
+  function showSharedDropBanner(){
+    const banner = $('sharedDropBanner');
+    if (!banner) return;
+    const match = /^#shared-drop=(.+)$/.exec(location.hash || '');
+    if (!match) { banner.hidden = true; return; }
+    const uid = decodeURIComponent(match[1]);
+    const disk = [...state.discs.values()].find((d) => d.uid === uid);
+    const view = sharedDropView(disk || null);
+    banner.hidden = false;
+    banner.replaceChildren();
+    const title = document.createElement('h3');
+    title.textContent = view.available ? view.heading : HISTORY_COPY.sharedViewHeading;
+    const helper = document.createElement('p');
+    helper.className = 'phase2-note';
+    helper.textContent = view.available ? view.helper : view.message;
+    banner.append(title, helper);
+    if (view.available) {
+      const detail = document.createElement('p');
+      detail.className = 'phase2-note';
+      detail.textContent = `${view.name} · ${view.rowId} · ${view.state} · Outcome: ${view.outcome}`;
+      banner.appendChild(detail);
+    }
+  }
+  function renderPhase2(){ renderSchool(); renderHistory(); }
+
   function boot(){
-    renderTaxonomy();groupWorkshopSections();initDrawings();initTheoryBridge();setLayer('fusion');initWorkshopToggle();initArchivedControls();initOutcomeCard();initInspectorTabs();initFirstRunGuide();initEinsteinLesson();document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));$('closeInspector').addEventListener('click',closeInspector);$('dismissSpotter').addEventListener('click',()=>{if(state.spotter?.key)state.dismissedSpotter.add(state.spotter.key);paintBoardNotes();});for(const id of ['workshopMath','workshopPhysics','workshopData'])$(id).addEventListener('change',paintWorkshop);$('workshopName').addEventListener('input',paintWorkshop);$('dropWorkshop').addEventListener('click',()=>{const name=$('workshopName').value.trim()||'Workshop disk';const legs={math:$('workshopMath').checked,physics:$('workshopPhysics').checked,data:$('workshopData').checked};const d=spawn({name,spectrum:.5,maxTier:6,kind:'workshop',legs,domain:'workshop',category:'workshop',summary:'A workshop disk. A checked data box is the viewer claim.'});addChat(`Dropped workshop disk ${d.name}. ${d.stopReason}`);});$('exportTrace').addEventListener('click',exportSelected);$('exportAllTrace').addEventListener('click',exportAll);
+    renderTaxonomy();groupWorkshopSections();initDrawings();initTheoryBridge();setLayer('fusion');initWorkshopToggle();initArchivedControls();initOutcomeCard();initInspectorTabs();initFirstRunGuide();initEinsteinLesson();initMinimalView();initSchoolLessonDialog();initWorkshopProposals();renderPhase2();$('returnToLive')?.addEventListener('click',stopReplay);document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));$('closeInspector').addEventListener('click',closeInspector);$('dismissSpotter').addEventListener('click',()=>{if(state.spotter?.key)state.dismissedSpotter.add(state.spotter.key);paintBoardNotes();});for(const id of ['workshopMath','workshopPhysics','workshopData'])$(id).addEventListener('change',paintWorkshop);$('workshopName').addEventListener('input',paintWorkshop);$('dropWorkshop').addEventListener('click',()=>{const name=$('workshopName').value.trim()||'Workshop disk';const legs={math:$('workshopMath').checked,physics:$('workshopPhysics').checked,data:$('workshopData').checked};const d=spawn({name,spectrum:.5,maxTier:6,kind:'workshop',legs,domain:'workshop',category:'workshop',summary:'A workshop disk. A checked data box is the viewer claim.'});addChat(`Dropped workshop disk ${d.name}. ${d.stopReason}`);});$('exportTrace').addEventListener('click',exportSelected);$('exportAllTrace').addEventListener('click',exportAll);
     $('createDisk').addEventListener('click',()=>{const name=$('diskName').value.trim();if(!name){addChat('Give the custom disk a name before dropping it.');return;}const kind=$('diskKind').value;const spectrum=Math.max(0,Math.min(100,Number($('diskSpectrum').value)||0))/100;const legs={math:$('diskMathLeg').checked,physics:$('diskPhysicsLeg').checked,data:$('diskDataLeg').checked};const d=spawn({name,spectrum,maxTier:inferTier(spectrum),kind,category:$('diskCategory').value.trim()||'User-defined',domain:'user-defined',legs,summary:'User-composed entry. A checked data receipt is a user assertion.'});addChat(`Dropped custom ${kind} disk ${d.name}. Fall rule: ${d.stopReason||'all required legs present'}.`);});
     $('runSpotter').addEventListener('click',runSpotter);
     $('savePrediction').addEventListener('click',()=>{try{const pred=createPrediction({id:`P-${Date.now().toString(36)}`,subjectId:$('predictionSubject').value,claim:$('predictionClaim').value,test:$('predictionTest').value,expectedResult:$('predictionExpected').value,targetRow:$('predictionRow').value||null});state.predictions.push(pred);savePredictions();$('predictionClaim').value='';$('predictionTest').value='';$('predictionExpected').value='';renderPredictions();addChat(`Recorded prediction ${pred.id}. It remains pending until a result is entered.`);}catch(error){addChat(error.message);}});
@@ -1035,8 +1481,8 @@ function initDrawings() {
     const bar=$('spectralBar'),cursor=$('spectralCursor'),tip=$('spectralTooltip');function barPos(e){const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));}
     bar.addEventListener('pointermove',e=>{const p=barPos(e),c=COLORS(p),tier=inferTier(p);cursor.style.display='block';cursor.style.left=`${p*100}%`;cursor.style.background=c.main;tip.style.display='flex';tip.style.left=`${Math.max(12,Math.min(88,p*100))}%`;$('swatch').style.background=c.main;$('hueReadout').textContent=`SPECTRUM ${String(Math.round(p*1000000)).padStart(6,'0')}`;$('regimeReadout').textContent=`${regime(p)} · R${tier}`;});
     bar.addEventListener('pointerleave',()=>{cursor.style.display='none';tip.style.display='none';});bar.addEventListener('click',e=>{const p=barPos(e),d=spawn({name:'Custom physics concept',spectrum:p,maxTier:inferTier(p),kind:'physics'});addChat(`Dropped a custom disk at ${Math.round(p*100)}% spectrum (R${d.maxTier}).`);});
-    window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe($('boardArea'));resize();restoreTrajectories();window.addEventListener('beforeunload',saveTrajectories);requestAnimationFrame(frame);
-    window.spectralPlinko={command:handlePrompt,drop:directDrop,clear:clearBoard,pause:()=>setPaused(true),resume:()=>setPaused(false),setGravity,startExperiment:beginExperiment,stopExperiment:endExperiment,getState:apiState,inspect:(id)=>{const disk=state.discs.get(Number(id));if(disk)showInspector(disk);return disk||null;},getUi:()=>({status:$('simulationStatusCounts').textContent,showArchived:state.showArchived,workshopOpen:state.workshopOpen,outcomeVisible:!$('outcomeCard').hidden,lessonVisible:!$('einsteinLesson').hidden,firstRunVisible:!$('firstRunGuide').hidden}),getView:()=>({camera:{x:state.camera.x,y:state.camera.y,scale:state.camera.scale},ringTurn:state.ringTurn,cardOrder:state.cardOrder.slice()})};
+    window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe($('boardArea'));resize();restoreTrajectories();renderPhase2();showSharedDropBanner();window.addEventListener('beforeunload',saveTrajectories);requestAnimationFrame(frame);
+    window.spectralPlinko={command:handlePrompt,drop:directDrop,clear:clearBoard,pause:()=>setPaused(true),resume:()=>setPaused(false),setGravity,startExperiment:beginExperiment,stopExperiment:endExperiment,getState:apiState,inspect:(id)=>{const disk=state.discs.get(Number(id));if(disk)showInspector(disk);return disk||null;},getUi:()=>({status:$('simulationStatusCounts').textContent,showArchived:state.showArchived,workshopOpen:state.workshopOpen,minimalView:document.body.classList.contains(MINIMAL_VIEW_CLASS),outcomeVisible:!$('outcomeCard').hidden,lessonVisible:!$('einsteinLesson').hidden,firstRunVisible:!$('firstRunGuide').hidden}),getView:()=>({camera:{x:state.camera.x,y:state.camera.y,scale:state.camera.scale},ringTurn:state.ringTurn,cardOrder:state.cardOrder.slice()})};
     window.addEventListener('spectral-plinko:command',e=>{if(typeof e.detail?.text==='string')handlePrompt(e.detail.text);});
     if('BroadcastChannel'in window){try{state.channel=new BroadcastChannel('spectral-plinko:v1');state.channel.onmessage=e=>{const m=e.data||{};if(m.type==='command'&&typeof m.text==='string'){handlePrompt(m.text);state.channel.postMessage({type:'ack',requestId:m.requestId??null,state:apiState()});}};}catch(_){}}
     startLocalAgentBridge();
