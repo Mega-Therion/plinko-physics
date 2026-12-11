@@ -11,6 +11,7 @@ A browser-based physics + mathematics spectral workspace with persistent traject
 - **Physics family boxes:** expandable groups cover classical mechanics, fields/electromagnetism, relativity/geometry, quantum physics, and unification research. Drop one theory or an entire family.
 - **Independent mathematics spectrum:** drop Euclidean geometry, algebra, calculus, differential equations, linear algebra, group theory, topology, differential geometry, tensor calculus, complex analysis, probability, functional analysis, and information geometry.
 - **Fusion view:** typed relationships connect mathematical structures to physical formulations. When related nodes are on the board, the fusion layer draws connectors between them.
+- **Theory bridge:** pick Theory A and Theory B. A is drawn at the top and B at the bottom, with a dashed path through rows R01–R11. Three filters read that pair: math alone, physics alone, and the combined overlay. The zoom ladder has four stops, center outward: ontology, branches/topologies, categories, and the full spectrum. Click a row to open the microscope for that level. Drop pair places the two theories on the board as ordinary disks. The path is a drawing, not a force, a ranking, or an equivalence.
 
 **Scientific boundary:** spectrum placement is visualization metadata, not a scientific ranking. Relationship links describe typed uses/formulations, not equivalence or proof of unification. Mathematical links are not simulated as forces.
 

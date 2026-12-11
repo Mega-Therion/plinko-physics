@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-- `node --test test/*.test.mjs`: **16/16 passed**.
+- `node --test test/*.test.mjs`: **25/25 passed** (2026-12-11, includes the theory-bridge filter and zoom-ladder tests).
 - `node --check bridge.mjs`: passed.
 - `node --check mcp-server.mjs`: passed.
 - Inline browser module extracted from `index.html` and checked with `node --check`: passed.
@@ -16,7 +16,7 @@ The added regression tests verify that the physics, mathematics, and fusion laye
 
 ## Verification boundary
 
-The automated suite exercises the local companion API and static UI architecture. A full interactive browser run against the deployed Vercel origin was not completed in this build session. Matter.js and fonts are still loaded from public CDNs. The Vercel production deployment has not been updated by this package build.
+The automated suite exercises the local companion API and static UI architecture. On 2026-12-11 a headless Chrome run against the local companion checked the three filters, the four zoom stops, a row microscope selection, and a disk moving from y=24. That run was not against the deployed Vercel origin. Matter.js and fonts are still loaded from public CDNs.
 
 ## Scientific boundary
 
