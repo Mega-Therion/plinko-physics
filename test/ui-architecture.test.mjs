@@ -26,3 +26,10 @@ test('fusion links are typed and explicitly non-force based', () => {
   assert.match(html, /not equivalence classes/);
   assert.match(html, /not physical forces/);
 });
+test('live disks cannot sleep-freeze and bridge state stays payload bounded', () => {
+  assert.match(html, /enableSleeping:false/);
+  assert.equal(html.includes('sleepThreshold:50'), false);
+  assert.match(html, /STATE_PAYLOAD_TARGET_BYTES=24000/);
+  assert.match(html, /sampleTrail\(d\.trail,sampleLimit\)/);
+  assert.match(html, /moved=!lastSample/);
+});

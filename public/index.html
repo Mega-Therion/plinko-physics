@@ -211,7 +211,7 @@ import { createXorshift32 } from './seeded-rng.mjs';
   const state={selectedDisk:null,activeLayer:'physics',showAllTrails:true,stepCount:0,engine:null,runner:false,paused:false,width:0,height:0,dpr:1,staticBodies:[],pegs:new Map(),discs:new Map(),nextId:1,particles:[],pegPulses:new Map(),lastFrame:0,accumulator:0,gravity:100,settled:0,channel:null,experiment:null,seededRandom:null,randomDraws:0,commandActor:null,room:'main',participants:[],lastTeamPull:0,bridge:{enabled:false,cursor:0,lastStatePush:0,failures:0}};
   const canvas=$('board'),ctx=canvas.getContext('2d');
   const Engine=Matter.Engine, World=Matter.World, Bodies=Matter.Bodies, Body=Matter.Body, Events=Matter.Events;
-  state.engine=Engine.create({enableSleeping:true});
+  state.engine=Engine.create({enableSleeping:false});
   state.engine.gravity.x=0;state.engine.gravity.y=1;state.engine.gravity.scale=.001;
   state.engine.positionIterations=8;state.engine.velocityIterations=6;state.engine.constraintIterations=2;
 
@@ -277,7 +277,7 @@ import { createXorshift32 } from './seeded-rng.mjs';
     const spectrum=Math.max(.02,Math.min(.98,Number(spec.spectrum??.5))),tier=Math.max(1,Math.min(11,Math.round(spec.maxTier??inferTier(spectrum))));
     const id=state.nextId++,col=COLORS(spectrum),radius=Math.max(9,Math.min(12.5,state.width*.016));
     const x=state.side+spectrum*(state.width-state.side*2),category=1<<(tier+1);
-    const body=Bodies.circle(x,24,radius,{restitution:.48,friction:.035,frictionAir:.0015,density:.0012,sleepThreshold:50,collisionFilter:{category,mask:DISK_MASK}});
+    const body=Bodies.circle(x,24,radius,{restitution:.48,friction:.035,frictionAir:.0015,density:.0012,collisionFilter:{category,mask:DISK_MASK}});
     Body.setVelocity(body,{x:(id%2?1:-1)*(.12+(id%5)*.035)+(randomUnit()-.5)*.08,y:.35});
     const disk={id,uid:`SP-${Date.now().toString(36)}-${id}`,name:String(spec.name||'Custom concept'),era:spec.era||'',spectrum,maxTier:tier,domain:spec.domain||'custom',kind:spec.kind||'physics',category:spec.category||null,summary:spec.summary||'',color:col,body,radius,settleTimer:0,settled:false,trail:[],history:[],collisionCount:0};
     state.discs.set(id,disk);World.add(state.engine.world,body);updateStats();$('emptyHint').style.opacity='0';return disk;
@@ -295,7 +295,7 @@ import { createXorshift32 } from './seeded-rng.mjs';
     const v=d.body.velocity,speed=Math.hypot(v.x,v.y),floor=state.rowY[d.maxTier]+state.spacing*.44;
     if(d.body.position.y>floor-d.radius-8&&speed<1.35){d.settleTimer+=dt;if(d.settleTimer>.38&&!d.settled){d.settled=true;burst(d.body.position.x,d.body.position.y,d.color.main,12);updateStats();}}
     else if(!d.settled)d.settleTimer=0;
-    const p=d.body.position;if(state.stepCount%3===0){const sample={x:+p.x.toFixed(3),y:+p.y.toFixed(3),step:state.stepCount};d.trail.push(sample);if(d.trail.length>12000)d.trail.shift();if(state.stepCount%30===0)d.history.push({t:performance.now(),type:'sample',x:sample.x,y:sample.y,step:sample.step});}
+    const p=d.body.position,lastSample=d.trail[d.trail.length-1],moved=!lastSample||Math.hypot(p.x-lastSample.x,p.y-lastSample.y)>.35;if(state.stepCount%3===0&&moved){const sample={x:+p.x.toFixed(3),y:+p.y.toFixed(3),step:state.stepCount};d.trail.push(sample);if(d.trail.length>12000)d.trail.shift();if(state.stepCount%30===0)d.history.push({t:performance.now(),type:'sample',x:sample.x,y:sample.y,step:sample.step});}
   }
   if(state.stepCount%120===0)saveTrajectories();
   for(const [id,v] of state.pegPulses){const n=v-dt*2.7;if(n<=0)state.pegPulses.delete(id);else state.pegPulses.set(id,n);}
@@ -343,7 +343,20 @@ import { createXorshift32 } from './seeded-rng.mjs';
   }
   function handlePrompt(text){const prompt=String(text||'').trim();if(!prompt)return;addChat(prompt,'user');const response=command(prompt);addChat(response,'assistant');}
   function setGravity(value){state.gravity=Math.max(25,Math.min(200,Number(value)));state.engine.gravity.scale=.001*state.gravity/100;updateStats();}
-  function apiState(){return {at:new Date().toISOString(),room:state.room,paused:state.paused,gravityPercent:state.gravity,physics:{engine:'Matter.js 0.20.0',fixedStepHz:60,viewport:{width:Math.round(state.width),height:Math.round(state.height)}},experiment:state.experiment?{...state.experiment,randomDraws:state.randomDraws}:null,total:state.discs.size,settled:[...state.discs.values()].filter(d=>d.settled).length,disks:[...state.discs.values()].map(d=>({id:d.id,name:d.name,spectrum:d.spectrum,maxTier:d.maxTier,domain:d.domain,x:Number(d.body.position.x.toFixed(3)),y:Number(d.body.position.y.toFixed(3)),velocity:{x:Number(d.body.velocity.x.toFixed(4)),y:Number(d.body.velocity.y.toFixed(4))},settled:d.settled,archived:!!d.archived,kind:d.kind,uid:d.uid,collisionCount:d.collisionCount,history:d.history,trail:d.trail.slice(-12000).map(p=>({x:p.x,y:p.y,step:p.step}))}))};}
+  const STATE_PAYLOAD_TARGET_BYTES=24000;
+  function sampleTrail(trail,limit){
+    if(trail.length<=limit)return trail.map(p=>({x:p.x,y:p.y,step:p.step}));
+    const out=[],stride=(trail.length-1)/(limit-1);
+    for(let i=0;i<limit;i++){const p=trail[Math.round(i*stride)];out.push({x:p.x,y:p.y,step:p.step});}
+    return out;
+  }
+  function apiState(){
+    const disks=[...state.discs.values()],diskCount=Math.max(1,disks.length);
+    const make=(sampleLimit,historyLimit)=>({at:new Date().toISOString(),room:state.room,paused:state.paused,gravityPercent:state.gravity,physics:{engine:'Matter.js 0.20.0',fixedStepHz:60,viewport:{width:Math.round(state.width),height:Math.round(state.height)}},experiment:state.experiment?{...state.experiment,randomDraws:state.randomDraws}:null,total:state.discs.size,settled:disks.filter(d=>d.settled).length,disks:disks.map(d=>({id:d.id,name:d.name,spectrum:d.spectrum,maxTier:d.maxTier,domain:d.domain,x:Number(d.body.position.x.toFixed(3)),y:Number(d.body.position.y.toFixed(3)),velocity:{x:Number(d.body.velocity.x.toFixed(4)),y:Number(d.body.velocity.y.toFixed(4))},settled:d.settled,archived:!!d.archived,kind:d.kind,uid:d.uid,collisionCount:d.collisionCount,trajectory:{sampleCount:d.trail.length,returnedSamples:Math.min(d.trail.length,sampleLimit),downsampled:d.trail.length>sampleLimit,historyCount:d.history.length,returnedHistory:Math.min(d.history.length,historyLimit)},history:d.history.slice(-historyLimit),trail:sampleTrail(d.trail,sampleLimit)}))});
+    let sampleLimit=Math.max(24,Math.floor(360/diskCount)),historyLimit=Math.max(8,Math.floor(100/diskCount)),payload=make(sampleLimit,historyLimit);
+    for(let guard=0;guard<6&&JSON.stringify(payload).length>STATE_PAYLOAD_TARGET_BYTES;guard++){sampleLimit=Math.max(8,Math.floor(sampleLimit/2));historyLimit=Math.max(4,Math.floor(historyLimit/2));payload=make(sampleLimit,historyLimit);}
+    return payload;
+  }
   function executeBridgeCommand(message){
     const previousActor=state.commandActor;state.commandActor=String(message.actor||'CLI agent').slice(0,40);
     try{
