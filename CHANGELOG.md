@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.7 — A spotter, a row demand, and a workshop preview
+
+- The bridge spotter compares legs on disks that have already settled. It names a partner that holds a missing leg. It does not call a model, drop a disk, grant a data receipt, or add a fusion link.
+- Putting two disks side by side does not create a data receipt. The pair still stops where that receipt is missing.
+- Each row states the legs it demands and says that no measurement is attached to that row.
+- A selected disk's stop is explained from its missing-leg list. The stop is that missing leg.
+- The workshop form has three checkboxes. They start unchecked. A checked data box is the viewer saying they have a receipt. The preview reads those boxes through the fall rule and does not state a measurement.
+
 ## 0.5.6 — A verdict names one claim
 
 - The board shows a static verdict for one claim id and one statement.
