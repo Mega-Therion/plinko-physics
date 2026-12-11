@@ -22,6 +22,34 @@ A later local run on the same companion checked the 0.6.0 controls with the came
 
 A later local run on the same companion drew faint lines from the top corners to an unclaimed mark at the center bottom. The row lines stayed level. A physics disk dropped at the left settled on row 2 near y 129, and its x moved from about 147 to about 207. A physics disk dropped at the right settled on row 2 near y 129. Across six of those right-side drops, four moved toward the center by about 42 to 59 pixels, and two finished a few pixels farther out. Euclidean geometry settled on row 2 near y 129, and its x moved from about 182 to about 198. A workshop disk carrying math, physics, and a data receipt settled on row 11 near y 569 of a board about 669 tall, and its x moved from about 252 to about 527. The unclaimed mark stayed near y 653. No disk was placed on it. Console errors were empty. That run was not against the deployed Vercel origin.
 
+
+## Phase 1 / 0.7.0 local validation record
+
+### Automated checks
+
+- `npm test`: **86/86 passed** after the final engine, archive, responsive-layout, documentation, and test updates.
+- Inline browser module extracted from `index.html` and checked with `node --check`: exit 0.
+- `git diff --check`: exit 0.
+- `public/index.html` remained byte-identical to the root `index.html` after each synchronized copy.
+
+### Browser-local Phase 1 receipts
+
+A fresh browser origin at `http://127.0.0.1:8792/` started with no stored paths and the exact status `SIMULATION — 0 active · 0 settled · 0 archived`. A fresh Einstein drop changed the exact status to `SIMULATION — 1 active · 0 settled · 0 archived`. After the drop settled, the exact status was `SIMULATION — 0 active · 1 settled · 0 archived`; the recorded stop was `Stops on R02. Missing math, data. No row is earned without the legs it demands.` The outcome card was visible, said the outcome describes this drop, and said one drop does not count as a complete theory.
+
+Reloading that origin restored the settled record as an archived static record at velocity `(0,0)` and produced the exact status `SIMULATION — 0 active · 0 settled · 1 archived`. The archived inspector showed `ARCHIVED · VIEW ONLY` before the recorded details, kept gate row `R02`, preserved the archive timestamp, and exposed no mutation control. The row-count note said `No settled disks` while only the archived path was present, confirming archived paths are excluded from current settled counts.
+
+A second fresh Einstein drop while that archive was visible produced the required exact mixed-state example `SIMULATION — 1 active · 0 settled · 1 archived`. After settling, the exact status was `SIMULATION — 0 active · 1 settled · 1 archived`; the archived disk remained fixed at velocity `(0,0)`, while the live Einstein settled at approximately `x=604.20, y=119.50` on R02 with missing legs `math, data`. The row-count note counted only the live settled disk: `1 settled disks. The highest count is 1 on R02.`
+
+Archive controls were exercised in the live DOM. Clicking the keyboard-accessible archived-path button opened the read-only inspector. Clicking `Hide archived` hid archived rendering, closed the archived inspector, preserved the record count, and left the exact count `SIMULATION — 0 active · 0 settled · 1 archived`; re-enabling `Show archived paths` restored the archived inspection button without deleting the record. Inspector tab keyboard navigation moved from Path to Data with ArrowRight and to Outcome with End.
+
+At 390×844 the document had no horizontal overflow beyond the normal viewport width. The status count, text legend, `Show archived paths`, `Hide archived`, and archived-path buttons remained visible. The mobile layout uses vertical page scrolling so the board keeps a usable height instead of compressing the status strip and board into the upper fraction of the viewport. Desktop collapse of workshop tools reduced the sidebar width from 410 px to 320 px and returned that width to the board; reopening restored 410 px. Console errors were empty after the final reload and interactions.
+
+### Engine-boundary validation
+
+The old `inwardBias`, `bounceKick`, `ROW_KICK`, and `travelQueue` live-motion logic is absent from the app and guide module. The travel guide module now exposes drawing geometry only and states that Matter.js owns disk motion and bounce. The live browser receipt still showed normal rigid-body fall/bounce behavior and the gate-controlled R02 stop. Resizing still scales existing positions and velocities as viewport adaptation; it is not a bounce or scoring rule.
+
+This record was against the local companion, not the deployed Vercel origin. Matter.js and fonts are still loaded from public CDNs, so network loss can prevent the hosted board from booting even though the application itself is static.
+
 ## Scientific boundary
 
-The Matter.js engine simulates the disks and their collisions with board geometry. Spectrum coordinates, category membership, and theory-to-mathematics relationships are curated visualization metadata. They are not rankings, measured physical forces, proofs of equivalence, or evidence of unification. Relationship records need citations and review before being used as research claims.
+Matter.js 0.20.0 is the selected standard video-game physics engine and simulates disk motion and collisions with board geometry; the gate remains the stopping authority. Spectrum coordinates, category membership, and theory-to-mathematics relationships are curated visualization metadata. They are not rankings, measured physical forces, proofs of equivalence, or evidence of unification. Relationship records need citations and review before being used as research claims.
