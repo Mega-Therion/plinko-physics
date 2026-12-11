@@ -59,7 +59,8 @@ test('first-run guidance, outcome scope, and the Einstein R02 lesson are present
 });
 
 test('Matter.js is the selected standard game physics engine and custom bounce ownership is removed', () => {
-  assert.match(html, /matter-js\/0\.20\.0/);
+  assert.match(html, /<script src="\.\/vendor\/matter\.min\.js"><\/script>/);
+  assert.doesNotMatch(html, /cdnjs\.cloudflare\.com\/ajax\/libs\/matter-js/);
   assert.match(html, /Engine\.update\(state\.engine/);
   assert.match(html, /Matter\.js 0\.20\.0 handles motion and bounce/);
   assert.equal(html.includes('inwardBias'), false);
