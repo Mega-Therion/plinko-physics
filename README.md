@@ -15,6 +15,12 @@ A browser-based physics + mathematics spectral workspace with persistent traject
 
 The claim line names one claim id. Every catalog claim stays unbound. The page does not call a prover, and it does not mark a disk proved.
 
+The bridge spotter watches disks that have already settled. When one settled disk holds a leg another lacks, the spotter names that pair. The partner is the settled disk that holds the most of those missing legs. The note is a suggestion. It does not call a model, drop a combined disk, grant a data receipt, or add a fusion link. A viewer can dismiss the suggestion.
+
+Each row states the legs it demands. The line also says that no measurement is attached to that row. Selecting a settled disk explains the stop in plain words from that disk's missing-leg list.
+
+The workshop is a form for one new disk. Three checkboxes start unchecked: math, physics, and a data receipt. The preview runs the same fall rule. Checking the data box means the viewer says they have a receipt. The workshop does not invent one, and it does not state a measurement.
+
 From row 2 on, a row demands a math leg, a physics leg, and a data receipt. A disk stops on the first row that demands a leg it does not have. No catalog disk carries a data receipt, so a pure-math disk and a physics disk both stop on row 2. That stop is the missing receipt. It is not a measured score. A disk with all three legs may reach the bottom floor.
 
 **Scientific boundary:** spectrum placement is visualization metadata, not a scientific ranking. Relationship links describe typed uses/formulations, not equivalence or proof of unification. Mathematical links are not simulated as forces.
