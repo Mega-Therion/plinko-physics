@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#06080d" />
+  <title>Create account · Spectral Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%2367e8f9'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/saas/styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <main class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-head">
+        <a class="brand" href="/" style="justify-content:center"><span class="dot"></span>Spectral Lab</a>
+        <h1>Create your lab</h1>
+        <p class="small muted">Free plan, no card. Three workspaces to start.</p>
+      </div>
+      <form class="card stack" id="signupForm" novalidate>
+        <div class="alert" id="formAlert" role="alert"></div>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input class="input" id="name" name="name" autocomplete="name" required placeholder="Ada Lovelace" />
+        </div>
+        <div class="field">
+          <label for="orgName">Organization <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+          <input class="input" id="orgName" name="orgName" autocomplete="organization" placeholder="Analytical Engine Lab" />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required placeholder="you@lab.example" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" required placeholder="At least 10 characters" />
+          <span class="hint">Minimum 10 characters, with at least one letter and one number.</span>
+        </div>
+        <button class="btn primary block" id="submitBtn" type="submit">Create account</button>
+      </form>
+      <p class="auth-foot">Already have an account? <a class="link" href="/login">Sign in</a></p>
+    </div>
+  </main>
+  <script type="module">
+    import { api, showAlert, setBusy } from '/saas/client.js';
+
+    api('/api/v1/auth/me').then(() => location.replace('/dashboard')).catch(() => {});
+
+    const form = document.getElementById('signupForm');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('submitBtn');
+      setBusy(button, true, 'Creating…');
+      try {
+        await api('/api/v1/auth/signup', {
+          method: 'POST',
+          body: {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+            orgName: document.getElementById('orgName').value || undefined,
+          },
+        });
+        location.replace('/dashboard');
+      } catch (error) {
+        const details = Array.isArray(error.details) ? error.details.map((item) => item.message).join(' ') : '';
+        showAlert('formAlert', details || error.message);
+        setBusy(button, false);
+      }
+    });
+  </script>
+</body>
+</html>

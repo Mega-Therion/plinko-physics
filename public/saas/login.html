@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#06080d" />
+  <title>Sign in · Spectral Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%2367e8f9'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/saas/styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <main class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-head">
+        <a class="brand" href="/" style="justify-content:center"><span class="dot"></span>Spectral Lab</a>
+        <h1>Welcome back</h1>
+        <p class="small muted">Sign in to your workspaces.</p>
+      </div>
+      <form class="card stack" id="loginForm" novalidate>
+        <div class="alert" id="formAlert" role="alert"></div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required placeholder="you@lab.example" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••" />
+        </div>
+        <button class="btn primary block" id="submitBtn" type="submit">Sign in</button>
+      </form>
+      <p class="auth-foot">New here? <a class="link" href="/signup">Create an account</a></p>
+    </div>
+  </main>
+  <script type="module">
+    import { api, showAlert, setBusy } from '/saas/client.js';
+
+    const params = new URLSearchParams(location.search);
+    const nextParam = params.get('next');
+    const next = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/dashboard';
+
+    // Already signed in? Skip the form.
+    api('/api/v1/auth/me').then(() => location.replace(next)).catch(() => {});
+
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('submitBtn');
+      setBusy(button, true, 'Signing in…');
+      try {
+        await api('/api/v1/auth/login', {
+          method: 'POST',
+          body: {
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+          },
+        });
+        location.replace(next);
+      } catch (error) {
+        showAlert('formAlert', error.status === 429 ? error.message : 'Email or password is incorrect.');
+        setBusy(button, false);
+      }
+    });
+  </script>
+</body>
+</html>

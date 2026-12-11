@@ -1,6 +1,49 @@
-# Spectral Plinko Lab — Phase 4
+# Spectral Lab
 
-A browser-based physics + mathematics spectral workspace with persistent trajectories, expandable theory families, an independent mathematics spectrum, a typed fusion view, a local companion, an MCP server for CLI agents, shared-room activity history, and seeded experiments.
+A production multi-tenant SaaS workspace built around a browser-based physics
+and mathematics spectral board: accounts and organizations, saved workspaces
+with revision history, team roles, scoped agent API keys, plan limits, and
+billing hooks. The physics lab itself — persistent trajectories, theory
+families, the mathematics spectrum, the typed fusion view, the theory bridge,
+and seeded experiments — is unchanged.
+
+## Production SaaS surface
+
+- **Accounts** — email/password sign-up and sign-in with scrypt hashing,
+  HTTP-only session cookies, CSRF double-submit tokens, login lockout, and
+  per-IP rate limits.
+- **Organizations and roles** — every account gets an organization; owners,
+  admins, members, and viewers each have explicit permissions.
+- **Workspaces** — the board is saved as a versioned JSON document (drops,
+  gravity, experiment, camera) with optimistic concurrency and restorable
+  revisions, capped by plan.
+- **Agent API** — organization API keys (`sk_live_…`, stored hashed) let MCP
+  agents read workspaces and post experiment events at
+  `/api/v1/agent/workspaces/:id`.
+- **Plans** — Free, Pro, and Team with metered workspaces, seats, revisions,
+  keys, and daily agent events.
+- **Billing** — Stripe Checkout, the customer portal, and a signed webhook
+  handler. Without Stripe keys the free plan still works.
+- **Operations** — JSON request logs with request ids, `/healthz`, `/readyz`,
+  `/metrics`, strict security headers, graceful shutdown, and migrations that
+  run at boot.
+
+Pages: `/` (marketing), `/signup`, `/login`, `/dashboard`, `/lab`,
+`/settings`, `/billing`. API: `/api/v1/*`. See [DEPLOYMENT.md](DEPLOYMENT.md)
+for environment variables and deploy steps.
+
+### Run the SaaS locally
+
+```bash
+npm install
+npm run migrate      # needs DATABASE_URL (PostgreSQL)
+npm start            # http://localhost:8080
+npm test             # board/module suite (no database)
+npm run test:server  # API integration suite (needs a test database)
+```
+
+The original local companion and MCP workflow described below still work
+unchanged via `npm run start:local`.
 
 
 ## Phase 4 workspace features

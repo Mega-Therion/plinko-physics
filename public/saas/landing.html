@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#06080d" />
+  <meta name="description" content="Spectral Lab is a shared research workspace for theory mapping: a real rigid-body physics board, saved trajectories, version history, and agent access for your team." />
+  <title>Spectral Lab — a shared bench for theory maps</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%2367e8f9'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/saas/styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/"><span class="dot"></span>Spectral Lab <small>/ research workspaces</small></a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="/lab">The lab</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn ghost sm" id="navSignIn" href="/login">Sign in</a>
+        <a class="btn primary sm" id="navStart" href="/signup">Start free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="eyebrow"><span class="pill-dot"></span> Production workspaces for the Plinko lab</span>
+        <h1>A shared bench for <em>theory maps</em>.</h1>
+        <p class="lede">Drop theories onto a real rigid-body board, watch where each one settles, and keep every run. Spectral Lab turns the physics lab into a team workspace: saved boards, revision history, roles, and an agent API.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="/signup">Create your workspace</a>
+          <a class="btn" href="/lab">Open the lab</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>11</strong><span>depth rows</span></div>
+          <div><strong>Matter.js</strong><span>rigid-body engine</span></div>
+          <div><strong>Versioned</strong><span>board history</span></div>
+          <div><strong>API keys</strong><span>agent access</span></div>
+        </div>
+      </div>
+      <div class="board-visual" id="boardVisual" aria-hidden="true">
+        <div class="tag" style="left:10%;top:9%">Classical mechanics</div>
+        <div class="tag" style="right:9%;top:26%">Quantum frontier</div>
+        <div class="tag" style="left:14%;bottom:12%">STOP R02 · missing data</div>
+        <div class="disk" style="left:52%;top:34%;background:#67e8f9;color:#67e8f9"></div>
+        <div class="disk" style="left:26%;top:56%;background:#fbbf24;color:#fbbf24;width:30px;height:30px"></div>
+        <div class="disk" style="left:68%;top:63%;background:#a78bfa;color:#a78bfa;width:26px;height:26px"></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <span class="mono">What you get</span>
+        <h2>Everything the local demo lacked</h2>
+        <p>The board is still the board. Around it: accounts, saved work, team roles, and the operational pieces a product needs.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="card feature"><div class="icon">◎</div><h3>Persistent boards</h3><p>Save the exact set of dropped theories, gravity, and experiment state. Reopen a workspace and the board replays its drops.</p></div>
+        <div class="card feature"><div class="icon">⟲</div><h3>Revision history</h3><p>Every save is versioned with optimistic concurrency. Restore any earlier board without losing the current one.</p></div>
+        <div class="card feature"><div class="icon">⌘</div><h3>Team roles</h3><p>Owners, admins, members, and viewers. Invite collaborators into the same organization and keep an audit trail of changes.</p></div>
+        <div class="card feature"><div class="icon">⌁</div><h3>Agent API</h3><p>Scoped API keys let MCP agents read workspaces and post experiment events without a local token file.</p></div>
+        <div class="card feature"><div class="icon">◫</div><h3>Plan limits</h3><p>Workspaces, seats, revisions, and agent events are metered per plan, so usage stays predictable.</p></div>
+        <div class="card feature"><div class="icon">⛨</div><h3>Security baseline</h3><p>Hashed passwords, HTTP-only sessions, CSRF protection, rate limits, strict headers, and per-organization authorization on every route.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="section-head">
+        <span class="mono">Pricing</span>
+        <h2>Start free, upgrade when the lab gets busy</h2>
+        <p>Every plan includes the full physics lab and revision history. Paid plans add seats, workspaces, and agent throughput.</p>
+      </div>
+      <div class="price-grid" id="priceGrid">
+        <div class="card price"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:60%;height:30px"></div><div class="skeleton" style="width:80%"></div></div>
+        <div class="card price"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:60%;height:30px"></div><div class="skeleton" style="width:80%"></div></div>
+        <div class="card price"><div class="skeleton" style="width:40%"></div><div class="skeleton" style="width:60%;height:30px"></div><div class="skeleton" style="width:80%"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Spectral Lab · physics and mathematics workspace</span>
+    <span class="mono">The board is a visualization. Rows are drawing stops, not measurements.</span>
+  </footer>
+
+  <script type="module">
+    import { api, money, escapeHtml } from '/saas/client.js';
+
+    // Decorative peg field for the hero board.
+    const visual = document.getElementById('boardVisual');
+    const frag = document.createDocumentFragment();
+    for (let row = 0; row < 11; row += 1) {
+      const lane = document.createElement('div');
+      lane.className = 'lane';
+      lane.style.top = `${12 + row * 7.6}%`;
+      frag.appendChild(lane);
+      for (let col = 0; col < 9; col += 1) {
+        const peg = document.createElement('div');
+        peg.className = 'peg';
+        peg.style.left = `${12 + col * 9.5 + (row % 2 ? 4.7 : 0)}%`;
+        peg.style.top = `${14 + row * 7.6}%`;
+        frag.appendChild(peg);
+      }
+    }
+    visual.appendChild(frag);
+
+    async function loadPlans() {
+      const grid = document.getElementById('priceGrid');
+      try {
+        const { plans, billingEnabled } = await api('/api/v1/billing/plans');
+        grid.innerHTML = plans.map((plan) => {
+          const features = [
+            `${plan.limits.workspaces} workspaces`,
+            `${plan.limits.members} ${plan.limits.members === 1 ? 'seat' : 'seats'}`,
+            `${plan.limits.revisions} saved revisions per board`,
+            `${plan.limits.apiKeys} API ${plan.limits.apiKeys === 1 ? 'key' : 'keys'}`,
+            `${plan.limits.agentEventsPerDay.toLocaleString()} agent events / day`,
+          ];
+          return `<div class="card price ${plan.id === 'pro' ? 'featured' : ''}">
+            <div class="between"><h3>${escapeHtml(plan.name)}</h3>${plan.id === 'pro' ? '<span class="badge plan">Popular</span>' : ''}</div>
+            <div class="amount">${money(plan.priceMonthly)}${plan.priceMonthly ? '<small> / month</small>' : ''}</div>
+            <p class="small muted">${escapeHtml(plan.tagline)}</p>
+            <ul>${features.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+            <a class="btn ${plan.id === 'pro' ? 'primary' : ''} block" href="/signup">${plan.priceMonthly ? 'Start with ' + escapeHtml(plan.name) : 'Start free'}</a>
+          </div>`;
+        }).join('');
+        if (!billingEnabled) {
+          grid.insertAdjacentHTML('afterend', '<p class="hint" style="margin-top:14px">Paid checkout is not connected on this deployment yet. Free workspaces are fully available.</p>');
+        }
+      } catch {
+        grid.innerHTML = '<div class="empty">Pricing is unavailable right now. You can still create a free workspace.</div>';
+      }
+    }
+
+    async function personaliseNav() {
+      try {
+        const me = await api('/api/v1/auth/me');
+        document.getElementById('navSignIn').textContent = 'Dashboard';
+        document.getElementById('navSignIn').href = '/dashboard';
+        document.getElementById('navStart').textContent = 'Open the lab';
+        document.getElementById('navStart').href = '/lab';
+      } catch { /* signed out */ }
+    }
+
+    loadPlans();
+    personaliseNav();
+  </script>
+</body>
+</html>
