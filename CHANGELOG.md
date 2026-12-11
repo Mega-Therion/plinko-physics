@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 — Self-hosted physics engine and automated checks
+
+- Serve the pinned Matter.js 0.20.0 engine from repository assets for both the Vercel page and local companion; preserve the upstream MIT license with both mirrored copies.
+- Add regression tests for asset provenance, version, local loading, and root/public parity.
+- Add a GitHub Actions workflow that installs dependencies and runs the existing test suite plus server syntax and mirrored-file checks on pull requests and pushes to master.
+
+
 ## 0.7.0 — Phase 1 state legibility, onboarding, and the engine boundary
 
 - Matter.js 0.20.0 is the selected standard video-game physics engine. Removed the centerward bounce-bias velocity logic; motion and bounce belong to the engine. The level rows and V guide lines remain drawings, and the bottom mark stays unclaimed.
