@@ -108,6 +108,43 @@ function rowPrefix(row, tierName, role, a, b) {
   return `${tag}. ${roleLine} `;
 }
 
+function rowTag(row, tierName) {
+  if (!row) return '';
+  return `R${String(row).padStart(2, '0')}${tierName ? ` · ${tierName}` : ''}. `;
+}
+
+function overlayReading(members, filter, zoom, row, tierName, relationships) {
+  if (members.length >= 2) {
+    return bridgeReading({ a: members[0], b: members[1], filter, zoom, row, tierName, relationships });
+  }
+  if (members.length === 1) {
+    const one = members[0];
+    return {
+      headline: one.name,
+      detail: `${rowTag(row, tierName)}${one.name} is the ${filter} member, in ${one.category}. The other end of the pair is on the other overlay. The connector is a drawing, not a physical force.`,
+      role: 'single',
+      cross: false,
+      link: null,
+    };
+  }
+  return {
+    headline: `No ${filter} member`,
+    detail: `${rowTag(row, tierName)}This pair does not include a ${filter} theory. This line stays visible inside the one combined view. The connector is a drawing, not a physical force.`,
+    role: 'empty',
+    cross: false,
+    link: null,
+  };
+}
+
+export function combinedView({ a, b, zoom, row = null, tierName = '', relationships = [] }) {
+  const chosen = [a, b].filter(Boolean);
+  return {
+    math: overlayReading(chosen.filter((theory) => theory.kind === 'math'), 'math', zoom, row, tierName, relationships),
+    physics: overlayReading(chosen.filter((theory) => theory.kind === 'physics'), 'physics', zoom, row, tierName, relationships),
+    combined: bridgeReading({ a, b, filter: 'combined', zoom, row, tierName, relationships }),
+  };
+}
+
 export function bridgeReading({ a, b, filter, zoom, row = null, tierName = '', relationships = [] }) {
   if (!BRIDGE_FILTERS.includes(filter)) throw new Error(`Unknown bridge filter: ${filter}`);
   if (!ZOOM_LADDER.some((stop) => stop.id === zoom)) throw new Error(`Unknown zoom stop: ${zoom}`);

@@ -1,11 +1,15 @@
 # Changelog
 
-## 0.5.0 — Theory bridge, three filters, center-out zoom
+## 0.5.1 — Depth glow
+
+- A disk's neon trail brightens with the deepest point it has reached. A disk that settles early stays dim. A disk that falls far keeps that brighter glow after it settles. The glow is visual only. It is not a force and not a ranking.
+
+## 0.5.0 — Theory bridge, one combined view, center-out zoom
 
 - Added Theory A and Theory B pickers. A is drawn at the top of the board and B at the bottom.
 - Added a dashed connector through rows R01–R11. The connector is a drawing. It does not apply a force.
 - Added the center-out zoom ladder: ontology, branches/topologies, categories, and the full spectrum.
-- Added three filters. Math and physics each read their own overlay. Combined reads across the two overlays and uses the existing typed fusion links.
+- The viewer sees one view. A math line, a physics line, and the combined line stay visible together. The three filters are the mechanism under that view. They are not modes the viewer switches. The combined line uses the existing typed fusion links.
 - Added a per-row microscope. A row pip or a click on a row opens that row.
 - Drop pair places the two selected theories on the board as ordinary disks.
 

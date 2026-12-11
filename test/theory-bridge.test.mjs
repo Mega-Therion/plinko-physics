@@ -9,6 +9,7 @@ import {
   defaultPair,
   partnerFor,
   bridgeReading,
+  combinedView,
   rowRole,
 } from '../public/theory-bridge.mjs';
 
@@ -100,23 +101,43 @@ test('row roles mark anchors, the span between them, and the outside rows', () =
   assert.match(close.detail, /not a scientific ranking/);
 });
 
-test('the board page exposes the three filters, four zoom stops, and both theory pickers', async () => {
+test('the viewer gets one combined reading, with math and physics underneath it', () => {
+  const pair = defaultPair(catalog, 'combined');
+  const view = combinedView({ a: pair.a, b: pair.b, zoom: 'ontology', relationships: RELATIONSHIPS });
+  assert.equal(view.math.headline, 'Differential geometry');
+  assert.equal(view.physics.headline, 'General relativity');
+  assert.equal(view.combined.link.type, 'uses');
+  assert.match(view.math.detail, /math member/);
+  assert.match(view.physics.detail, /physics member/);
+  const physicsOnly = combinedView({
+    a: catalog.find((theory) => theory.name === 'Newtonian mechanics'),
+    b: catalog.find((theory) => theory.name === 'General relativity'),
+    zoom: 'ontology',
+    relationships: RELATIONSHIPS,
+  });
+  assert.equal(physicsOnly.math.headline, 'No math member');
+  assert.equal(physicsOnly.physics.headline, 'Distinct families');
+  assert.equal(physicsOnly.combined.headline, 'Same overlay');
+  assert.equal(physicsOnly.combined.link, null);
+});
+
+test('the board page shows math, physics, and the combination together', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const served = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.equal(served, html);
   for (const marker of [
     'id="theoryA"',
     'id="theoryB"',
-    'data-filter="math"',
-    'data-filter="physics"',
-    'data-filter="combined"',
+    'id="readingMath"',
+    'id="readingPhysics"',
+    'id="readingCombined"',
     'data-zoom="ontology"',
     'data-zoom="branches"',
     'data-zoom="categories"',
     'data-zoom="spectrum"',
-    'id="bridgeReadout"',
     'id="rowPips"',
     'id="dropPair"',
     "from './theory-bridge.mjs'",
   ]) assert.ok(html.includes(marker), marker);
+  assert.equal(html.includes('data-filter='), false);
 });
