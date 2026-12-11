@@ -126,7 +126,7 @@
       <span class="footer-label">PRESETS</span>
       <div class="preset-dock" id="presetDock"></div>
     </footer>
-    <div class="footer-note">Rigid-body motion is simulated with Matter.js. The spectrum and theoretical depth tiers are conceptual visualization settings, not scientific rankings. Drag empty board space to pan the view. The wheel and a pinch zoom the view. The disks stay where the simulation put them.</div>
+    <div class="footer-note">Rigid-body motion is simulated with Matter.js. The spectrum and theoretical depth tiers are conceptual visualization settings, not scientific rankings. Drag empty board space to pan the view. The wheel and a pinch zoom the view. The disks stay where the simulation put them. Faint lines show the direction of travel toward one mark at the center bottom. The rows stay level. That mark is unclaimed.</div>
   </main>
   <aside class="sidebar">
     <div class="side-head"><div class="copilot-title"><span class="live-dot"></span>Board Copilot <span id="controllerMode" style="font-weight:400;color:#73849b">· LOCAL</span></div><div style="display:flex;align-items:center;gap:8px"><span class="bridge-pill" id="bridgeStatus" title="CLI/MCP companion status">STANDALONE</span><div class="counter" id="discCounter">0 DISCS</div></div></div>
@@ -317,6 +317,7 @@ import { fieldParticles } from './field-particles.mjs';
 import { rowCounts } from './row-counts.mjs';
 import { clampCamera, screenToWorld, zoomAt, parallaxOf } from './board-camera.mjs';
 import { assignLane, relationGraph, spectrumRing, moveCard, selectGraphNode, GRAPH_LAYOUT, LANE_NOTE, RING_NOTE } from './board-drawings.mjs';
+import { inwardBias, bounceKick, travelMark } from './travel-v.mjs';
 import { matchingFusion } from './theory-bridge.mjs';
 (() => {
   'use strict';
@@ -366,7 +367,7 @@ import { matchingFusion } from './theory-bridge.mjs';
   state.engine.gravity.x=0;state.engine.gravity.y=1;state.engine.gravity.scale=.001;
   state.engine.positionIterations=8;state.engine.velocityIterations=6;state.engine.constraintIterations=2;
 
-  function addStatic(body,kind='other'){state.staticBodies.push(body);if(kind==='peg')state.pegs.set(body.id,true);World.add(state.engine.world,body);return body;}
+  function addStatic(body,kind='other',row=null){state.staticBodies.push(body);if(kind==='peg')state.pegs.set(body.id,row);World.add(state.engine.world,body);return body;}
   function buildGeometry(){
     if(state.staticBodies.length)World.remove(state.engine.world,state.staticBodies);
     state.staticBodies=[];state.pegs.clear();state.pegPulses.clear();
@@ -378,7 +379,7 @@ import { matchingFusion } from './theory-bridge.mjs';
       const count=r%2===0?cols-1:cols,offset=r%2===0?dx*.5:0;
       for(let c=0;c<count;c++){
         const x=side+offset+c*dx;
-        addStatic(Bodies.circle(x,y,3.4,{isStatic:true,restitution:.72,friction:.04,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}),'peg');
+        addStatic(Bodies.circle(x,y,3.4,{isStatic:true,restitution:.72,friction:.04,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}),'peg',r);
       }
     }
     addStatic(Bodies.rectangle(-18,h/2,36,h*2,{isStatic:true,restitution:.5,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}));
@@ -392,7 +393,7 @@ import { matchingFusion } from './theory-bridge.mjs';
   function resize(){
     const rect=$('boardArea').getBoundingClientRect();if(!rect.width||!rect.height)return;
     const nw=Math.max(320,rect.width),nh=Math.max(240,rect.height),sx=state.width?nw/state.width:1,sy=state.height?nh/state.height:1;
-    if(state.width){for(const d of state.discs.values()){const p=d.body.position,v=d.body.velocity;Body.setPosition(d.body,{x:p.x*sx,y:p.y*sy});Body.setVelocity(d.body,{x:v.x*sx,y:v.y*sy});}}
+    if(state.width){for(const d of state.discs.values()){const p=d.body.position,v=d.body.velocity;Body.setPosition(d.body,{x:p.x*sx,y:p.y*sy});Body.setVelocity(d.body,{x:v.x*sx,y:v.y*sy});d.travelQueue=null;}}
     state.width=nw;state.height=nh;state.camera=clampCamera({x:(state.camera?.x||0)*sx,y:(state.camera?.y||0)*sy,scale:state.camera?.scale||1},nw,nh);state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(nw*state.dpr);canvas.height=Math.round(nh*state.dpr);ctx.setTransform(state.dpr,0,0,state.dpr,0,0);buildGeometry();
   }
   function colorFor(p){return COLORS(p).main;}
@@ -440,11 +441,12 @@ import { matchingFusion } from './theory-bridge.mjs';
   function burst(x,y,color,n=5){for(let i=0;i<n;i++){const a=(Math.PI*2*i/n)+(i%2)*.22,s=25+(i%4)*10;state.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.55,color});}}
   Events.on(state.engine,'collisionStart',event=>{
     for(const pair of event.pairs){let peg=null,ball=null;if(state.pegs.has(pair.bodyA.id)){peg=pair.bodyA;ball=pair.bodyB;}else if(state.pegs.has(pair.bodyB.id)){peg=pair.bodyB;ball=pair.bodyA;}
-      if(peg&&ball){const d=[...state.discs.values()].find(item=>item.body.id===ball.id);if(d){state.pegPulses.set(peg.id,1);const p=peg.position;burst(p.x,p.y,d.color.main,3);d.collisionCount++;d.history.push({t:performance.now(),type:'peg-collision',x:+d.body.position.x.toFixed(2),y:+d.body.position.y.toFixed(2),target:`peg-${peg.id}`});}}
+      if(peg&&ball){const d=[...state.discs.values()].find(item=>item.body.id===ball.id);if(d){state.pegPulses.set(peg.id,1);const p=peg.position;burst(p.x,p.y,d.color.main,3);d.collisionCount++;d.history.push({t:performance.now(),type:'peg-collision',x:+d.body.position.x.toFixed(2),y:+d.body.position.y.toFixed(2),target:`peg-${peg.id}`});if(!d.settled&&!d.archived){const row=state.pegs.get(peg.id);const floor=state.rowY[d.settleRow]+state.spacing*.44;if(typeof row==='number'&&d.body.position.y<floor-d.radius-8){const bias=inwardBias(d.body.position.x,state.width/2,row);if(bias.x){(d.travelQueue||(d.travelQueue=[])).push({biasX:bias.x,x:p.x,y:p.y,at:state.stepCount});}}}}}
       else {const a=[...state.discs.values()].find(item=>item.body.id===pair.bodyA.id),b=[...state.discs.values()].find(item=>item.body.id===pair.bodyB.id);if(a&&b){for(const [d,other] of [[a,b],[b,a]]){d.collisionCount++;d.history.push({t:performance.now(),type:'disc-interaction',x:+d.body.position.x.toFixed(2),y:+d.body.position.y.toFixed(2),target:other.name,otherId:other.id});}}}
     }
   });
   function step(dt){Engine.update(state.engine,dt*1000);state.stepCount++;for(const d of state.discs.values()){
+    if(d.settled)d.travelQueue=null;else if(d.travelQueue&&d.travelQueue.length){let kick=0;d.travelQueue=d.travelQueue.filter(item=>{const dist=Math.hypot(d.body.position.x-item.x,d.body.position.y-item.y);if(state.stepCount-item.at<2||dist<d.radius+8)return true;kick+=bounceKick(d.body.velocity.x,item.biasX);return false;});if(kick){kick=Math.max(-8,Math.min(8,kick));const v0=d.body.velocity;Body.setVelocity(d.body,{x:v0.x+kick,y:v0.y});}}
     const v=d.body.velocity,speed=Math.hypot(v.x,v.y),floor=state.rowY[d.settleRow]+state.spacing*.44;
     if(d.body.position.y>floor-d.radius-8&&speed<1.35){d.settleTimer+=dt;if(d.settleTimer>.38&&!d.settled){d.settled=true;d.history.push({t:performance.now(),type:'settled',x:+d.body.position.x.toFixed(2),y:+d.body.position.y.toFixed(2),row:d.settleRow,missingLegs:[...(d.missingLegs||[])],reason:d.stopReason||''});burst(d.body.position.x,d.body.position.y,d.color.main,12);updateStats();}}
     else if(!d.settled)d.settleTimer=0;
@@ -455,7 +457,8 @@ import { matchingFusion } from './theory-bridge.mjs';
   for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.life-=dt*1.8;if(p.life<=0)state.particles.splice(i,1);}
   }
   function withCamera(camera){const c=clampCamera(camera,state.width,state.height);ctx.save();ctx.translate(state.width/2,state.height/2);ctx.scale(c.scale,c.scale);ctx.translate(-state.width/2+c.x,-state.height/2+c.y);}
-  function render(){const w=state.width,h=state.height;state.bridgePoints=null;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.4,10,w*.5,h*.52,w*.78);bg.addColorStop(0,'rgba(20,35,57,.38)');bg.addColorStop(1,'rgba(6,8,13,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);paintAurora();const parallax=parallaxOf(state.camera,.4);withCamera(parallax);const nudge=state.pointer?screenToWorld(state.pointer.x,state.pointer.y,w,h,parallax):null;for(const dot of fieldParticles(36,w,h,state.fieldTime||0,nudge)){ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);ctx.fillStyle=dot.gold?'rgba(251,191,36,.34)':'rgba(103,232,249,.28)';ctx.fill();}ctx.restore();withCamera(state.camera);
+  function drawTravelV(w,h){const mark=travelMark(w,h);ctx.save();ctx.beginPath();ctx.moveTo(mark.left.x,mark.left.y);ctx.lineTo(mark.prize.x,mark.prize.y);ctx.lineTo(mark.right.x,mark.right.y);ctx.strokeStyle='rgba(251,191,36,.32)';ctx.lineWidth=1.25;ctx.setLineDash([4,7]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(mark.prize.x,mark.prize.y,6,0,Math.PI*2);ctx.strokeStyle='rgba(251,191,36,.8)';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(mark.prize.x,mark.prize.y,1.8,0,Math.PI*2);ctx.fillStyle='rgba(251,191,36,.95)';ctx.fill();ctx.font='9px JetBrains Mono,monospace';ctx.fillStyle='rgba(251,191,36,.72)';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('UNCLAIMED',mark.prize.x,mark.prize.y-10);ctx.restore();}
+  function render(){const w=state.width,h=state.height;state.bridgePoints=null;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.4,10,w*.5,h*.52,w*.78);bg.addColorStop(0,'rgba(20,35,57,.38)');bg.addColorStop(1,'rgba(6,8,13,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);paintAurora();const parallax=parallaxOf(state.camera,.4);withCamera(parallax);const nudge=state.pointer?screenToWorld(state.pointer.x,state.pointer.y,w,h,parallax):null;for(const dot of fieldParticles(36,w,h,state.fieldTime||0,nudge)){ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);ctx.fillStyle=dot.gold?'rgba(251,191,36,.34)':'rgba(103,232,249,.28)';ctx.fill();}ctx.restore();withCamera(state.camera);drawTravelV(w,h);
     ctx.font='9px JetBrains Mono,monospace';ctx.textBaseline='middle';
     for(let r=1;r<=11;r++){const y=state.rowY[r];ctx.strokeStyle='rgba(148,163,184,.075)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(18,y);ctx.lineTo(w-18,y);ctx.stroke();ctx.fillStyle='rgba(148,163,184,.42)';ctx.textAlign='left';ctx.fillText(`R${String(r).padStart(2,'0')} · ${TIERS[r-1].toUpperCase()}`,22,y-10);}
     for(const b of state.staticBodies){if(!state.pegs.has(b.id))continue;const p=b.position,pulse=state.pegPulses.get(b.id)||0;ctx.beginPath();ctx.arc(p.x,p.y,3.4+pulse*4,0,Math.PI*2);ctx.fillStyle=pulse?`rgba(103,232,249,${.18+pulse*.25})`:'rgba(203,213,225,.34)';ctx.fill();if(pulse){ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,Math.PI*2);ctx.fillStyle='#a5f3fc';ctx.fill();}}

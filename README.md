@@ -29,6 +29,8 @@ The inspector exports one disk or every disk as JSON in board coordinates. The c
 
 From row 2 on, a row demands a math leg, a physics leg, and a data receipt. A disk stops on the first row that demands a leg it does not have. No catalog disk carries a data receipt, so a pure-math disk and a physics disk both stop on row 2. That stop is the missing receipt. It is not a measured score. A disk with all three legs may reach the bottom floor.
 
+Faint guide lines run from the top corners to one mark at the center bottom. Each peg bounce adds a small horizontal velocity toward that center line, and a deeper peg adds more. The rows stay level. The mark is unclaimed. No disk is placed on it.
+
 **Scientific boundary:** spectrum placement is visualization metadata, not a scientific ranking. Relationship links describe typed uses/formulations, not equivalence or proof of unification. Mathematical links are not simulated as forces.
 
 ## What the shared room does

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 — A direction of travel
+
+- Faint lines run from the top corners of the board to one mark at the center bottom. The mark is unclaimed.
+- Each peg bounce adds a horizontal velocity toward the center line. A deeper peg adds more. The rows stay level.
+- A disk still stops on the first row that demands a leg it does not have. The mark does not catch a disk.
+
 ## 0.6.0 — Exports, a composer, teaching questions, proposals, and a prediction register
 
 - Selected-disk and all-disk export writes simulation-space coordinates, events, missing legs, and the stop reason. The coordinates stay board pixels.
