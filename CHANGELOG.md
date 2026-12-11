@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 — Disks fall through all eleven rows
+
+- Removed the per-tier floors. Every live disk can pass all eleven peg rows. One floor under row 11 catches them, and they settle there. The R label stays a conceptual tier. It is not a physical stop.
+
 ## 0.5.1 — Depth glow
 
 - A disk's neon trail brightens with the deepest point it has reached. A disk that settles early stays dim. A disk that falls far keeps that brighter glow after it settles. The glow is visual only. It is not a force and not a ranking.

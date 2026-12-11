@@ -13,6 +13,8 @@ A browser-based physics + mathematics spectral workspace with persistent traject
 - **Fusion view:** typed relationships connect mathematical structures to physical formulations. When related nodes are on the board, the fusion layer draws connectors between them.
 - **Theory bridge:** pick Theory A and Theory B. A is drawn at the top and B at the bottom, with a dashed path through rows R01–R11. The viewer sees one view: the math line, the physics line, and the combined line, all at once. The three filters are the mechanism under that view, not modes to switch. The zoom ladder has four stops, center outward: ontology, branches/topologies, categories, and the full spectrum. Click a row to open the microscope for that level. Drop pair places the two theories on the board as ordinary disks. The path is a drawing, not a force, a ranking, or an equivalence.
 
+Live disks fall through all eleven peg rows and settle on the single floor under row 11. The R label is the conceptual tier, not a physical stop.
+
 **Scientific boundary:** spectrum placement is visualization metadata, not a scientific ranking. Relationship links describe typed uses/formulations, not equivalence or proof of unification. Mathematical links are not simulated as forces.
 
 ## What the shared room does

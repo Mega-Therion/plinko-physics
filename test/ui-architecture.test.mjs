@@ -26,6 +26,12 @@ test('fusion links are typed and explicitly non-force based', () => {
   assert.match(html, /not equivalence classes/);
   assert.match(html, /not physical forces/);
 });
+test('live disks pass every peg row and only the bottom floor can catch them', () => {
+  assert.equal(html.includes('mask:1<<(r+1)'), false);
+  assert.match(html, /state\.rowY\[11\]\+spacing\*\.44/);
+  assert.match(html, /category:CAT_FLOOR,mask:0x00001ffe/);
+  assert.match(html, /floor=state\.rowY\[11\]\+state\.spacing\*\.44/);
+});
 test('live disks cannot sleep-freeze and bridge state stays payload bounded', () => {
   assert.match(html, /enableSleeping:false/);
   assert.equal(html.includes('sleepThreshold:50'), false);

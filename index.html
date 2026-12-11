@@ -257,10 +257,8 @@ import { depthFraction, trailBrightness } from './trail-glow.mjs';
     }
     addStatic(Bodies.rectangle(-18,h/2,36,h*2,{isStatic:true,restitution:.5,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}));
     addStatic(Bodies.rectangle(w+18,h/2,36,h*2,{isStatic:true,restitution:.5,collisionFilter:{category:CAT_PEG,mask:DISK_MASK}}));
-    for(let r=1;r<=11;r++){
-      const floorY=state.rowY[r]+spacing*.44;
-      addStatic(Bodies.rectangle(w/2,floorY,w+40,12,{isStatic:true,restitution:.26,friction:.25,collisionFilter:{category:CAT_FLOOR,mask:1<<(r+1)}}));
-    }
+    const floorY=state.rowY[11]+spacing*.44;
+    addStatic(Bodies.rectangle(w/2,floorY,w+40,12,{isStatic:true,restitution:.26,friction:.25,collisionFilter:{category:CAT_FLOOR,mask:0x00001ffe}}));
     state.side=side;state.spacing=spacing;
   }
   function resize(){
@@ -318,7 +316,7 @@ import { depthFraction, trailBrightness } from './trail-glow.mjs';
     }
   });
   function step(dt){Engine.update(state.engine,dt*1000);state.stepCount++;for(const d of state.discs.values()){
-    const v=d.body.velocity,speed=Math.hypot(v.x,v.y),floor=state.rowY[d.maxTier]+state.spacing*.44;
+    const v=d.body.velocity,speed=Math.hypot(v.x,v.y),floor=state.rowY[11]+state.spacing*.44;
     if(d.body.position.y>floor-d.radius-8&&speed<1.35){d.settleTimer+=dt;if(d.settleTimer>.38&&!d.settled){d.settled=true;burst(d.body.position.x,d.body.position.y,d.color.main,12);updateStats();}}
     else if(!d.settled)d.settleTimer=0;
     const p=d.body.position;if(p.y>(d.maxDepthY||0))d.maxDepthY=p.y;const lastSample=d.trail[d.trail.length-1],moved=!lastSample||Math.hypot(p.x-lastSample.x,p.y-lastSample.y)>.35;if(state.stepCount%3===0&&moved){const sample={x:+p.x.toFixed(3),y:+p.y.toFixed(3),step:state.stepCount};d.trail.push(sample);if(d.trail.length>12000)d.trail.shift();if(state.stepCount%30===0)d.history.push({t:performance.now(),type:'sample',x:sample.x,y:sample.y,step:sample.step});}
@@ -343,7 +341,7 @@ import { depthFraction, trailBrightness } from './trail-glow.mjs';
   }
   const TRAJECTORY_STORAGE_KEY='spectral-plinko:trajectories:v1';
   function saveTrajectories(){try{const disks=[...state.discs.values()].slice(-15).map(d=>({uid:d.uid,name:d.name,era:d.era,kind:d.kind,category:d.category,domain:d.domain,spectrum:d.spectrum,maxTier:d.maxTier,summary:d.summary,collisionCount:d.collisionCount,settled:d.settled,maxDepthY:d.maxDepthY||0,trail:d.trail.slice(-6000),history:d.history.slice(-1000)}));localStorage.setItem(TRAJECTORY_STORAGE_KEY,JSON.stringify({schema:1,savedAt:new Date().toISOString(),viewport:{width:state.width,height:state.height},disks}));}catch(error){console.warn('Trajectory archive could not be saved:',error);}}
-  function restoreTrajectories(){try{const raw=localStorage.getItem(TRAJECTORY_STORAGE_KEY);if(!raw)return;const saved=JSON.parse(raw);if(saved.schema!==1||!Array.isArray(saved.disks))return;const sx=saved.viewport?.width?state.width/saved.viewport.width:1,sy=saved.viewport?.height?state.height/saved.viewport.height:1;for(const item of saved.disks){if(!Array.isArray(item.trail)||!item.trail.length)continue;const d=spawn({...item});d.uid=item.uid||d.uid;d.trail=item.trail.map(pt=>({x:pt.x*sx,y:pt.y*sy,step:pt.step}));d.history=Array.isArray(item.history)?item.history:[];d.collisionCount=Number(item.collisionCount)||0;d.settled=true;d.archived=true;d.maxDepthY=Math.max(Number(item.maxDepthY)||0,d.trail.reduce((m,pt)=>Math.max(m,pt.y),0));Body.setPosition(d.body,d.trail[d.trail.length-1]);Body.setStatic(d.body,true);d.body.collisionFilter.mask=0;}if(saved.disks.length)addChat(`Restored ${saved.disks.length} archived trajectory record(s) from this browser. Archived paths are visual records and do not re-enter the live simulation.`);}catch(error){console.warn('Trajectory archive could not be restored:',error);}}
+  function restoreTrajectories(){try{const raw=localStorage.getItem(TRAJECTORY_STORAGE_KEY);if(!raw)return;const saved=JSON.parse(raw);if(saved.schema!==1||!Array.isArray(saved.disks))return;const sx=saved.viewport?.width?state.width/saved.viewport.width:1,sy=saved.viewport?.height?state.height/saved.viewport.height:1;for(const item of saved.disks){if(!Array.isArray(item.trail)||!item.trail.length)continue;const d=spawn({...item});d.uid=item.uid||d.uid;d.trail=item.trail.map(pt=>({x:pt.x*sx,y:pt.y*sy,step:pt.step}));d.history=Array.isArray(item.history)?item.history:[];d.collisionCount=Number(item.collisionCount)||0;d.settled=true;d.archived=true;d.maxDepthY=Math.max(Number(item.maxDepthY)||0,d.trail.reduce((m,pt)=>Math.max(m,pt.y),0));Body.setPosition(d.body,d.trail[d.trail.length-1]);Body.setVelocity(d.body,{x:0,y:0});Body.setStatic(d.body,true);d.body.collisionFilter.mask=0;}if(saved.disks.length)addChat(`Restored ${saved.disks.length} archived trajectory record(s) from this browser. Archived paths are visual records and do not re-enter the live simulation.`);}catch(error){console.warn('Trajectory archive could not be restored:',error);}}
   function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
   function frame(now){if(!state.lastFrame)state.lastFrame=now;const elapsed=Math.min(50,now-state.lastFrame);state.lastFrame=now;if(!state.paused){state.accumulator+=elapsed;const tick=1000/60;let loops=0;while(state.accumulator>=tick&&loops<4){step(tick/1000);state.accumulator-=tick;loops++;}}render();requestAnimationFrame(frame);}
 
@@ -359,7 +357,7 @@ import { depthFraction, trailBrightness } from './trail-glow.mjs';
     if(/\b(stop|end)\s+experiment\b/.test(q)){const exp=endExperiment();return `Completed ${exp.name} (${exp.id}).`}
     const gravity=q.match(/(?:gravity|gravitation)\s+(?:to\s+)?(\d{2,3})\s*%/);if(gravity){state.gravity=Math.max(25,Math.min(200,Number(gravity[1])));state.engine.gravity.scale=.001*state.gravity/100;updateStats();return `Gravity scale set to ${state.gravity}% of the board's baseline setting.`;}
     const custom=prompt.match(/(?:drop|launch|spawn|create)\s+(?:["']([^"']+)["']|(.+?))\s+(?:at|@)\s*(\d{1,3})\s*%/i);
-    if(custom){const name=(custom[1]||custom[2]||'Custom concept').trim().replace(/[,.!?]+$/,'');const spectrum=Math.max(1,Math.min(99,Number(custom[3])))/100,tier=inferTier(spectrum);const d=spawn({name,spectrum,maxTier:tier});return `Dropped ${d.name} at ${Math.round(spectrum*100)}% spectrum. It is using tier R${tier} as a conceptual stopping level.`;}
+    if(custom){const name=(custom[1]||custom[2]||'Custom concept').trim().replace(/[,.!?]+$/,'');const spectrum=Math.max(1,Math.min(99,Number(custom[3])))/100,tier=inferTier(spectrum);const d=spawn({name,spectrum,maxTier:tier});return `Dropped ${d.name} at ${Math.round(spectrum*100)}% spectrum. R${tier} is its conceptual tier label. The disk still falls through every peg row.`;}
     if(/\b(drop|launch|spawn)\s+(math|mathematics)\b/.test(q)){const names=['Euclidean geometry','Algebra','Calculus','Linear algebra','Group theory','Differential geometry','Topology','Tensor calculus'];for(let i=0;i<names.length;i++)spawn({name:names[i],spectrum:.06+i*.12,maxTier:Math.min(11,2+i),kind:'math',category:'Mathematics'});return 'Dropped a mathematical concept set across the independent mathematics spectrum.';}
     const matches=getMatches(prompt);if(matches.length){const dropped=[];for(const m of matches){const d=spawn(m.preset);dropped.push(`${d.name} (R${d.maxTier})`);}return `Dropped ${dropped.join(', ')}. The disks are now moving under the rigid-body simulation.`;}
     const random=q.match(/(?:drop|launch|spawn|add)?\s*(\d{1,2})\s*(?:random\s*)?(?:disks?|balls?|tokens?)/)||q.match(/(?:drop|launch|spawn)\s+(\d{1,2})\s+random/i);
