@@ -1,19 +1,5 @@
 # Changelog
 
-## 0.5.8 — Ambient dots, a color wash, and a row count
-
-- Small gold and cyan dots drift on the canvas. A pointer nudges them. They are not disks and they do not enter the physics.
-- A slow color wash sits behind the board. Reduced motion turns the drift off.
-- The lab shows how many settled disks sit on each row. The tallest bar is the highest count. The line says it is a count, not a likelihood.
-
-## 0.5.7 — A spotter, a row demand, and a workshop preview
-
-- The bridge spotter compares legs on disks that have already settled. It names a partner that holds a missing leg. It does not call a model, drop a disk, grant a data receipt, or add a fusion link.
-- Putting two disks side by side does not create a data receipt. The pair still stops where that receipt is missing.
-- Each row states the legs it demands and says that no measurement is attached to that row.
-- A selected disk's stop is explained from its missing-leg list. The stop is that missing leg.
-- The workshop form has three checkboxes. They start unchecked. A checked data box is the viewer saying they have a receipt. The preview reads those boxes through the fall rule and does not state a measurement.
-
 ## 0.5.6 — A verdict names one claim
 
 - The board shows a static verdict for one claim id and one statement.
@@ -91,3 +77,14 @@ Board coordinates and spectrum positions are visualization metadata. They are no
 ## 0.1.0 — Interactive physics board
 
 - Added Matter.js rigid-body Plinko simulation, spectral drop input, theorist presets, and local deterministic text commands.
+
+## 0.6.0 — 2026-12-11
+
+- Added versioned all-disk and selected-disk trajectory JSON export with sampled coordinates, interaction/settlement events, stop reasons, missing legs, and simulation metadata.
+- Added a custom disk composer; the existing fall rule remains the sole authority for the stopping row. A checked data receipt is explicitly a user assertion, not independent verification.
+- Connected physics and mathematics catalog tabs to the theory selector lens and made fusion-map relationships actionable through linked-pair drops and visible dashed connectors.
+- Added a deterministic local bridge spotter. Suggestions are inspectable proposals only and never merge records or create proofs.
+- Added row-specific teaching questions and an evidence panel that explicitly reports the absence of source-backed experimental records in this repository.
+- Added claim-scoped, version-bound verification response validation, including proved/derived/open/killed/unbound/error/timeout states. The browser still has no Lean service; all catalog claims remain unbound.
+- Added a local prediction register with test/result capture and optional row-microscope focus. Results do not alter disk physics or fall rules.
+- Added regression coverage for the new contracts and controls.

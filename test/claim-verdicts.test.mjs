@@ -37,3 +37,15 @@ test('the page shows the mock and does not run a prover', async () => {
   assert.equal(html.includes("status:'proved'"), false);
   assert.equal(html.includes('proved:true'), false);
 });
+
+import { normalizeVerifierResponse } from '../public/claim-verdicts.mjs';
+
+test('verifier contract binds subject, claim version, system, artifact, and failure states', () => {
+  const request = {subject_id:'physics:GR',claim_id:'claim:physics:GR',claim_version:'2',formal_system:'Lean'};
+  const base = {...request, checked_revision:'abc123', checked_at:'2026-01-01T00:00:00Z'};
+  assert.equal(normalizeVerifierResponse(request,{...base,status:'proved',proof_artifact:'proofs/gr.lean'}).status,'proved');
+  assert.equal(normalizeVerifierResponse(request,{...base,status:'proved'}).status,'error');
+  assert.equal(normalizeVerifierResponse(request,{...base,claim_version:'1',status:'open'}).status,'error');
+  assert.equal(normalizeVerifierResponse(request,{...base,status:'timeout'}).retryable,true);
+  assert.equal(normalizeVerifierResponse(request,{...base,status:'killed'}).status,'killed');
+});

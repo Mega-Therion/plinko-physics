@@ -1,9 +1,9 @@
 {
   "name": "spectral-plinko-lab",
-  "version": "0.5.8",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
-  "description": "Physics and mathematics spectral workspace with persistent trajectories, taxonomy layers, fusion visualization, and local MCP collaboration",
+  "description": "Physics and mathematics spectral workspace with traceable trajectories, theory-family lenses, inspectable fusion proposals, claim contracts, and prediction records",
   "engines": {
     "node": ">=20"
   },
