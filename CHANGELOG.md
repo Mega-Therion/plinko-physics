@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6 — A verdict names one claim
+
+- The board shows a static verdict for one claim id and one statement.
+- Every catalog claim stays unbound. No catalog theory has a bound Lean statement.
+- The page does not call a prover. The note does not mark a disk proved.
+
 ## 0.5.5 — The connector marks every row
 
 - The dashed connector has a waypoint on each of the eleven peg rows, plus the two anchors.
