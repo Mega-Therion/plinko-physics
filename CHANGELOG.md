@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5 — The connector marks every row
+
+- The dashed connector has a waypoint on each of the eleven peg rows, plus the two anchors.
+- The selected row's note restates that row's existing role: an anchor, a crossing between the anchors, or a row outside that span.
+- The note is a drawing stop. It is not a force and it is not a new fusion link.
+
 ## 0.5.4 — Catalog buttons point, they do not hide
 
 - Physics boxes, math boxes, and the fusion map stay on screen together.

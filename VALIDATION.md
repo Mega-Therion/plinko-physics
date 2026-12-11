@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-- `node --test test/*.test.mjs`: **34/34 passed** (2026-12-11, includes the one combined view, the depth-glow curve, the three-leg fall rule, and the catalog lenses that leave all three panels visible).
+- `node --test test/*.test.mjs`: **37/37 passed** (2026-12-11, includes the one combined view, the depth-glow curve, the three-leg fall rule, the catalog lenses, and a waypoint on every peg row).
 - `node --check bridge.mjs`: passed.
 - `node --check mcp-server.mjs`: passed.
 - Inline browser module extracted from `index.html` and checked with `node --check`: passed.
