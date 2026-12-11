@@ -271,8 +271,8 @@ async function serveStatic(req, res, pathname) {
       if (req.method === 'HEAD') res.end(); else res.end(data);
       return;
     } catch (error) {
-      if (error.code === 'ENOENT') return sendJson(res, 404, { error: 'Vendor asset missing. Run npm install.' });
-      throw error;
+      if (error.code !== 'ENOENT') throw error;
+      // Fall through to the repository's mirrored asset when the package is not installed.
     }
   }
   let decoded;
