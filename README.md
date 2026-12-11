@@ -5,7 +5,7 @@ A browser-based physics + mathematics spectral workspace with persistent traject
 
 ## Phase 4 workspace features
 
-- **Persistent trajectory traces:** every disk retains sampled coordinates from the actual Matter.js simulation; traces remain visible after settling.
+- **Persistent trajectory traces:** every disk retains sampled coordinates from the actual Matter.js simulation; traces remain visible after settling. The neon trail brightens with the deepest point that disk has reached. An early settle stays dim, and a far fall keeps its brighter glow. Brightness is visual only.
 - **Interaction history:** peg impacts and disk-to-disk collisions are recorded with coordinates and targets. Select a disk on the board to inspect its identity, sample count, collisions, and recent events.
 - **Trajectory persistence:** recent trajectory records are saved in browser-local storage and restored as non-interactive archived paths after reload; the inspector also exports a JSON record containing disk metadata, coordinate samples, and event history. Clear removes the local archive.
 - **Physics family boxes:** expandable groups cover classical mechanics, fields/electromagnetism, relativity/geometry, quantum physics, and unification research. Drop one theory or an entire family.

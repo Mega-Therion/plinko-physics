@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — Depth glow
+
+- A disk's neon trail brightens with the deepest point it has reached. A disk that settles early stays dim. A disk that falls far keeps that brighter glow after it settles. The glow is visual only. It is not a force and not a ranking.
+
 ## 0.5.0 — Theory bridge, one combined view, center-out zoom
 
 - Added Theory A and Theory B pickers. A is drawn at the top of the board and B at the bottom.
