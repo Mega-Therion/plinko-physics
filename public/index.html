@@ -36,7 +36,7 @@
     .swatch{width:9px;height:9px;border-radius:50%}
     .spectral-labels{display:flex;justify-content:space-between;margin:7px 2px 0;color:#718096;font:9px 'JetBrains Mono',monospace;letter-spacing:.025em}
     .board-area{position:relative;flex:1;min-height:180px;width:100%;overflow:hidden}
-    #board{display:block;width:100%;height:100%}
+    #board{display:block;width:100%;height:100%;touch-action:none}
     .empty-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .25s}
     .empty-hint span{font-size:11px;color:#8998ad;border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:rgba(16,24,39,.72);backdrop-filter:blur(8px);text-align:center;margin:0 14px}
     .board-footer{z-index:2;display:flex;align-items:center;gap:10px;min-height:57px;padding:8px 18px 12px;border-top:1px solid rgba(148,163,184,.07);background:linear-gradient(0deg,#06080d 50%,rgba(6,8,13,.86),transparent)}
@@ -92,7 +92,7 @@
     .layer-tabs{display:flex;gap:5px;margin-bottom:8px}.layer-tab{border:1px solid var(--line);border-radius:7px;background:#111a29;padding:6px 8px;color:#9aabc0;font:9px 'JetBrains Mono',monospace}.layer-tab.active{border-color:#4dd8e9;color:#b9f6ff;background:rgba(8,145,178,.14)}
     .box-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tax-box{border:1px solid rgba(148,163,184,.14);border-radius:8px;background:rgba(16,24,39,.7);padding:7px;text-align:left;min-width:0}.tax-box:hover{border-color:rgba(103,232,249,.4)}.tax-box strong{display:block;font-size:10px;color:#dbeafe;margin-bottom:3px}.tax-box small{display:block;color:#788aa2;font:8px 'JetBrains Mono',monospace;line-height:1.4}.tax-items{display:none;padding:6px 2px 1px;color:#9aabc0;font-size:9px;line-height:1.7}.tax-box.open .tax-items{display:block}.tax-items button{display:block;border:0;background:transparent;color:#a5eaf5;padding:2px 0;text-align:left;font-size:9px}.tax-items button:hover{text-decoration:underline}
     .layer-note{font-size:9px;line-height:1.45;color:#78899f;margin:7px 1px 0}.fusion-list{display:grid;gap:5px}.lens-focus{outline:1px solid rgba(77,216,233,.55);outline-offset:2px;border-radius:8px}.fusion-row{padding:7px;border:1px solid rgba(148,163,184,.12);border-radius:7px;background:rgba(16,24,39,.55);font-size:9px;line-height:1.45;color:#cbd5e1}.fusion-row b{color:#a5f3fc}.inspector{padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(10,18,29,.85);max-height:25%;overflow:auto;display:none}.inspector.show{display:block}.inspect-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.inspect-title{font-size:10px;font-weight:700;color:#e2e8f0}.inspect-meta{font:8px 'JetBrains Mono',monospace;color:#8393a8;margin:4px 0 7px}.inspect-actions{display:flex;gap:5px}.mini-btn{border:1px solid var(--line);background:#111a29;border-radius:6px;padding:4px 6px;color:#a9b9cd;font:8px 'JetBrains Mono',monospace}.history-list{font:8px 'JetBrains Mono',monospace;color:#8798ad;line-height:1.6;white-space:pre-wrap}.toggle-line{display:flex;align-items:center;gap:6px;font:8px 'JetBrains Mono',monospace;color:#90a0b5}.toggle-line input{accent-color:#67e8f9}
-    .theory-bridge{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.bridge-filters,.zoom-ladder,.row-pips{display:flex;flex-wrap:wrap;gap:4px}.bridge-pair{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 6px;align-items:center}.bridge-pair span{font:8px 'JetBrains Mono',monospace;color:#7f90a8}.bridge-pair select{width:100%;min-width:0;border:1px solid var(--line);background:#111a29;color:#e2e8f0;border-radius:7px;padding:5px 6px;font:9px 'JetBrains Mono',monospace}.filter-tab,.zoom-tab,.row-pip{border:1px solid var(--line);border-radius:7px;background:#111a29;padding:5px 7px;color:#9aabc0;font:8px 'JetBrains Mono',monospace}.filter-tab.active,.zoom-tab.active,.row-pip.active{border-color:#4dd8e9;color:#b9f6ff;background:rgba(8,145,178,.14)}.bridge-stack{display:flex;flex-direction:column;gap:4px}.bridge-line{margin:0;padding:6px 7px;border:1px solid rgba(148,163,184,.12);border-radius:7px;background:rgba(16,24,39,.55);font-size:9px;line-height:1.4;color:#c5d4e6}.bridge-line b{display:block;margin-bottom:2px;font:8px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#8ecae6}.bridge-line.combined{border-color:rgba(251,191,36,.4)}.bridge-line.combined b{color:#fcd34d}.bridge-actions{display:flex;justify-content:flex-end}.workshop{display:flex;flex-direction:column;gap:4px;margin-top:6px}.workshop-checks{display:flex;flex-wrap:wrap;gap:8px 12px}.workshop-name{width:100%;min-width:0;border:1px solid var(--line);background:#111a29;color:#e2e8f0;border-radius:7px;padding:5px 6px;font:9px 'JetBrains Mono',monospace}.row-counts{display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:4px}.row-counts span{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:rgba(103,232,249,.4)}.row-counts span.peak{background:rgba(251,191,36,.85)}
+    .theory-bridge{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.bridge-filters,.zoom-ladder,.row-pips{display:flex;flex-wrap:wrap;gap:4px}.bridge-pair{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 6px;align-items:center}.bridge-pair span{font:8px 'JetBrains Mono',monospace;color:#7f90a8}.bridge-pair select{width:100%;min-width:0;border:1px solid var(--line);background:#111a29;color:#e2e8f0;border-radius:7px;padding:5px 6px;font:9px 'JetBrains Mono',monospace}.filter-tab,.zoom-tab,.row-pip{border:1px solid var(--line);border-radius:7px;background:#111a29;padding:5px 7px;color:#9aabc0;font:8px 'JetBrains Mono',monospace}.filter-tab.active,.zoom-tab.active,.row-pip.active{border-color:#4dd8e9;color:#b9f6ff;background:rgba(8,145,178,.14)}.bridge-stack{display:flex;flex-direction:column;gap:4px}.bridge-line{margin:0;padding:6px 7px;border:1px solid rgba(148,163,184,.12);border-radius:7px;background:rgba(16,24,39,.55);font-size:9px;line-height:1.4;color:#c5d4e6}.bridge-line b{display:block;margin-bottom:2px;font:8px 'JetBrains Mono',monospace;letter-spacing:.08em;color:#8ecae6}.bridge-line.combined{border-color:rgba(251,191,36,.4)}.bridge-line.combined b{color:#fcd34d}.bridge-actions{display:flex;justify-content:flex-end}.workshop{display:flex;flex-direction:column;gap:4px;margin-top:6px}.workshop-checks{display:flex;flex-wrap:wrap;gap:8px 12px}.workshop-name{width:100%;min-width:0;border:1px solid var(--line);background:#111a29;color:#e2e8f0;border-radius:7px;padding:5px 6px;font:9px 'JetBrains Mono',monospace}.row-counts{display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:4px}.row-counts span{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:rgba(103,232,249,.4)}.row-counts span.peak{background:rgba(251,191,36,.85)}.lab-card{position:relative;padding-right:28px}.drag-handle{position:absolute;top:2px;right:0;z-index:1;cursor:grab;border:1px solid var(--line);border-radius:5px;background:#111a29;color:#94a3b8;font:10px 'JetBrains Mono',monospace;line-height:1;padding:3px 4px;touch-action:none}.lane-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.lane{min-height:64px;border:1px dashed rgba(148,163,184,.4);border-radius:8px;padding:6px;background:rgba(8,13,22,.35);min-width:0}.lane strong{display:block;font:8px 'JetBrains Mono',monospace;color:#8ecae6;margin-bottom:3px}.lane span{display:block;color:#e2e8f0;font-size:10px;overflow-wrap:anywhere}.chip-tray{display:flex;flex-wrap:wrap;gap:4px;max-height:76px;overflow:auto;margin-top:6px}.theory-chip{border:1px solid var(--line);border-radius:999px;background:#111a29;color:#dbeafe;font:8px 'JetBrains Mono',monospace;padding:3px 7px;cursor:grab;max-width:100%}.drawing-svg{width:100%;height:168px;display:block;background:rgba(8,13,22,.35);border:1px solid rgba(148,163,184,.15);border-radius:8px;touch-action:none}.drawing-note{margin:4px 0 0;color:#78899f;font-size:8px;line-height:1.35}
     @media(max-width:850px){.lab-panel{max-height:42%;padding:7px 10px}.inspector{max-height:20%}.box-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tax-box{padding:5px}.tax-box strong{font-size:9px}}
 
     @media(max-width:850px){body{flex-direction:column}.workspace{flex:1 1 48%;min-height:0}.sidebar{width:100%;height:52%;min-height:280px;border-left:0;border-top:1px solid var(--line);overflow:auto}.lab-panel{max-height:none;flex-shrink:0}.chat-log{min-height:120px;flex:none}.topbar{padding:10px 12px 7px}.topline{margin-bottom:10px}.brand h1{font-size:11px}.brand small{display:none}.board-footer{min-height:48px;padding:6px 12px 9px}.footer-label{display:none}.side-head{padding:10px 13px}.telemetry{padding:7px 11px}.collab-bar{padding:7px 11px}.chat-log{padding:10px 11px}.chat-form{padding:9px 11px}}
@@ -125,7 +125,7 @@
       <span class="footer-label">PRESETS</span>
       <div class="preset-dock" id="presetDock"></div>
     </footer>
-    <div class="footer-note">Rigid-body motion is simulated with Matter.js. The spectrum and theoretical depth tiers are conceptual visualization settings, not scientific rankings.</div>
+    <div class="footer-note">Rigid-body motion is simulated with Matter.js. The spectrum and theoretical depth tiers are conceptual visualization settings, not scientific rankings. Drag empty board space to pan the view. The wheel and a pinch zoom the view. The disks stay where the simulation put them.</div>
   </main>
   <aside class="sidebar">
     <div class="side-head"><div class="copilot-title"><span class="live-dot"></span>Board Copilot <span id="controllerMode" style="font-weight:400;color:#73849b">· LOCAL</span></div><div style="display:flex;align-items:center;gap:8px"><span class="bridge-pill" id="bridgeStatus" title="CLI/MCP companion status">STANDALONE</span><div class="counter" id="discCounter">0 DISCS</div></div></div>
@@ -140,31 +140,50 @@
     </div>
     <section class="lab-panel" aria-label="Physics and mathematics taxonomy">
       <div class="theory-bridge" id="theoryBridge">
-        <div class="bridge-stack" id="bridgeStack">
-          <p class="bridge-line"><b>MATH</b><span id="readingMath"></span></p>
-          <p class="bridge-line"><b>PHYSICS</b><span id="readingPhysics"></span></p>
-          <p class="bridge-line combined"><b>COMBINED</b><span id="readingCombined"></span></p>
+        <div class="lab-card" data-card="readings">
+          <button class="drag-handle" type="button" data-drag="readings" aria-label="Drag readings card">⋮⋮</button>
+          <div class="bridge-stack" id="bridgeStack">
+            <p class="bridge-line"><b>MATH</b><span id="readingMath"></span></p>
+            <p class="bridge-line"><b>PHYSICS</b><span id="readingPhysics"></span></p>
+            <p class="bridge-line combined"><b>COMBINED</b><span id="readingCombined"></span></p>
+          </div>
         </div>
-        <div class="bridge-pair">
-          <span>A</span><select id="theoryA" aria-label="Theory A, top of the board"></select>
-          <span>B</span><select id="theoryB" aria-label="Theory B, bottom of the board"></select>
+        <div class="lab-card" data-card="pair">
+          <button class="drag-handle" type="button" data-drag="pair" aria-label="Drag pair card">⋮⋮</button>
+          <div class="bridge-pair">
+            <span>A</span><select id="theoryA" aria-label="Theory A, top of the board"></select>
+            <span>B</span><select id="theoryB" aria-label="Theory B, bottom of the board"></select>
+          </div>
         </div>
-        <div class="zoom-ladder" role="tablist" aria-label="Center-out zoom ladder">
-          <button class="zoom-tab active" type="button" data-zoom="ontology">ONTOLOGY</button>
-          <button class="zoom-tab" type="button" data-zoom="branches">BRANCHES</button>
-          <button class="zoom-tab" type="button" data-zoom="categories">CATEGORIES</button>
-          <button class="zoom-tab" type="button" data-zoom="spectrum">SPECTRUM</button>
+        <div class="lab-card" data-card="zoom">
+          <button class="drag-handle" type="button" data-drag="zoom" aria-label="Drag zoom card">⋮⋮</button>
+          <div class="zoom-ladder" role="tablist" aria-label="Center-out zoom ladder">
+            <button class="zoom-tab active" type="button" data-zoom="ontology">ONTOLOGY</button>
+            <button class="zoom-tab" type="button" data-zoom="branches">BRANCHES</button>
+            <button class="zoom-tab" type="button" data-zoom="categories">CATEGORIES</button>
+            <button class="zoom-tab" type="button" data-zoom="spectrum">SPECTRUM</button>
+          </div>
         </div>
-        <div class="row-pips" id="rowPips" aria-label="Row microscope"></div>
-        <p class="bridge-line" id="waypointNote"><b>WAYPOINT</b><span id="waypointText"></span></p>
-        <p class="bridge-line" id="claimVerdict"><b>CLAIM</b><span id="claimVerdictText"></span></p>
-        <p class="bridge-line" id="rowEvidence"><b>EVIDENCE</b><span id="rowEvidenceText"></span></p>
-        <p class="bridge-line" id="rowCountNote"><b>ROW COUNTS</b><span id="rowCountText"></span></p>
-        <div class="row-counts" id="rowCountBars"></div>
-        <p class="bridge-line" id="stallLesson"><b>WHY IT STOPPED</b><span id="stallLessonText"></span></p>
-        <p class="bridge-line" id="spotterNote"><b>BRIDGE SPOTTER</b><span id="spotterText"></span></p>
-        <div class="bridge-actions"><button class="mini-btn" id="dismissSpotter" type="button" hidden>DISMISS SUGGESTION</button></div>
-        <div class="workshop" id="workshop">
+        <div class="lab-card" data-card="rows">
+          <button class="drag-handle" type="button" data-drag="rows" aria-label="Drag rows card">⋮⋮</button>
+          <div class="row-pips" id="rowPips" aria-label="Row microscope"></div>
+        </div>
+        <div class="lab-card" data-card="waypoint"><button class="drag-handle" type="button" data-drag="waypoint" aria-label="Drag waypoint card">⋮⋮</button><p class="bridge-line" id="waypointNote"><b>WAYPOINT</b><span id="waypointText"></span></p></div>
+        <div class="lab-card" data-card="claim"><button class="drag-handle" type="button" data-drag="claim" aria-label="Drag claim card">⋮⋮</button><p class="bridge-line" id="claimVerdict"><b>CLAIM</b><span id="claimVerdictText"></span></p></div>
+        <div class="lab-card" data-card="evidence"><button class="drag-handle" type="button" data-drag="evidence" aria-label="Drag evidence card">⋮⋮</button><p class="bridge-line" id="rowEvidence"><b>EVIDENCE</b><span id="rowEvidenceText"></span></p></div>
+        <div class="lab-card" data-card="counts">
+          <button class="drag-handle" type="button" data-drag="counts" aria-label="Drag counts card">⋮⋮</button>
+          <p class="bridge-line" id="rowCountNote"><b>ROW COUNTS</b><span id="rowCountText"></span></p>
+          <div class="row-counts" id="rowCountBars"></div>
+        </div>
+        <div class="lab-card" data-card="stall"><button class="drag-handle" type="button" data-drag="stall" aria-label="Drag stop card">⋮⋮</button><p class="bridge-line" id="stallLesson"><b>WHY IT STOPPED</b><span id="stallLessonText"></span></p></div>
+        <div class="lab-card" data-card="spotter">
+          <button class="drag-handle" type="button" data-drag="spotter" aria-label="Drag spotter card">⋮⋮</button>
+          <p class="bridge-line" id="spotterNote"><b>BRIDGE SPOTTER</b><span id="spotterText"></span></p>
+          <div class="bridge-actions"><button class="mini-btn" id="dismissSpotter" type="button" hidden>DISMISS SUGGESTION</button></div>
+        </div>
+        <div class="lab-card workshop" id="workshop" data-card="workshop">
+          <button class="drag-handle" type="button" data-drag="workshop" aria-label="Drag workshop card">⋮⋮</button>
           <p class="bridge-line" id="workshopPreview"><b>WORKSHOP</b><span id="workshopPreviewText"></span></p>
           <input class="workshop-name" id="workshopName" type="text" placeholder="Workshop disk" aria-label="Workshop disk name" />
           <div class="workshop-checks">
@@ -174,7 +193,29 @@
           </div>
           <div class="bridge-actions"><button class="mini-btn" id="dropWorkshop" type="button">DROP WORKSHOP DISK</button></div>
         </div>
-        <div class="bridge-actions"><button class="mini-btn" id="dropPair" type="button">DROP PAIR</button></div>
+        <div class="lab-card" data-card="drop">
+          <button class="drag-handle" type="button" data-drag="drop" aria-label="Drag drop card">⋮⋮</button>
+          <div class="bridge-actions"><button class="mini-btn" id="dropPair" type="button">DROP PAIR</button></div>
+        </div>
+        <div class="lab-card" data-card="lanes" id="laneBoard">
+          <button class="drag-handle" type="button" data-drag="lanes" aria-label="Drag lanes card">⋮⋮</button>
+          <div class="lane-board">
+            <div class="lane" id="laneA" data-lane="A"><strong>LANE A</strong><span id="laneAName">Differential geometry</span></div>
+            <div class="lane" id="laneB" data-lane="B"><strong>LANE B</strong><span id="laneBName">General relativity</span></div>
+          </div>
+          <div class="chip-tray" id="chipTray"></div>
+          <p class="drawing-note" id="laneNote">Choosing a lane selects the drawing anchors. It does not settle a disk.</p>
+        </div>
+        <div class="lab-card" data-card="graph" id="relationGraph">
+          <button class="drag-handle" type="button" data-drag="graph" aria-label="Drag graph card">⋮⋮</button>
+          <svg class="drawing-svg" id="relationSvg" viewBox="0 0 440 176" role="img" aria-label="Relationship graph"></svg>
+          <p class="drawing-note" id="graphNote">The graph draws only the relationships already listed. It does not add a link.</p>
+        </div>
+        <div class="lab-card" data-card="ring" id="spectrumRing">
+          <button class="drag-handle" type="button" data-drag="ring" aria-label="Drag ring card">⋮⋮</button>
+          <svg class="drawing-svg" id="ringSvg" viewBox="-1.7 -1.7 3.4 3.4" role="img" aria-label="Spectrum ring"></svg>
+          <p class="drawing-note" id="ringNote">The ring is a drawing of selected theories by spectrum. It is not a sky and it is not a force.</p>
+        </div>
       </div>
       <div class="layer-tabs"><button class="layer-tab" data-layer="physics">PHYSICS BOXES</button><button class="layer-tab" data-layer="math">MATH SPECTRUM</button><button class="layer-tab active" data-layer="fusion">FUSION MAP</button></div>
       <div id="physicsBoxes" class="box-grid" data-catalog="physics"></div>
@@ -219,6 +260,9 @@ import { rowEvidence, stallLesson } from './row-evidence.mjs';
 import { workshopPreview } from './workshop-preview.mjs';
 import { fieldParticles } from './field-particles.mjs';
 import { rowCounts } from './row-counts.mjs';
+import { clampCamera, screenToWorld, zoomAt, parallaxOf } from './board-camera.mjs';
+import { assignLane, relationGraph, spectrumRing, moveCard, selectGraphNode, GRAPH_LAYOUT, LANE_NOTE, RING_NOTE } from './board-drawings.mjs';
+import { matchingFusion } from './theory-bridge.mjs';
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -259,7 +303,7 @@ import { rowCounts } from './row-counts.mjs';
   const regime = (p) => p<.36?'Classical mechanics':p<.55?'Field theory':p<.72?'Relativistic geometry':p<.88?'Quantum field theory':'Quantum frontier';
   const CATALOG = buildCatalog(PHYSICS_BOXES, MATH_BOXES);
   const CAT_PEG=0x0001, CAT_FLOOR=0x20000000, DISK_MASK=0x00001ffe|CAT_PEG|CAT_FLOOR;
-  const state={selectedDisk:null,activeLayer:'physics',showAllTrails:true,stepCount:0,engine:null,runner:false,paused:false,width:0,height:0,dpr:1,staticBodies:[],pegs:new Map(),discs:new Map(),nextId:1,particles:[],pegPulses:new Map(),lastFrame:0,accumulator:0,gravity:100,settled:0,channel:null,experiment:null,seededRandom:null,randomDraws:0,commandActor:null,room:'main',participants:[],lastTeamPull:0,bridge:{enabled:false,cursor:0,lastStatePush:0,failures:0},theoryView:{filter:'combined',zoom:'ontology',row:7,aId:'math:Differential geometry',bId:'physics:General relativity'},dismissedSpotter:new Set(),spotter:null};
+  const state={selectedDisk:null,activeLayer:'physics',showAllTrails:true,stepCount:0,engine:null,runner:false,paused:false,width:0,height:0,dpr:1,staticBodies:[],pegs:new Map(),discs:new Map(),nextId:1,particles:[],pegPulses:new Map(),lastFrame:0,accumulator:0,gravity:100,settled:0,channel:null,experiment:null,seededRandom:null,randomDraws:0,commandActor:null,room:'main',participants:[],lastTeamPull:0,bridge:{enabled:false,cursor:0,lastStatePush:0,failures:0},theoryView:{filter:'combined',zoom:'ontology',row:7,aId:'math:Differential geometry',bId:'physics:General relativity'},dismissedSpotter:new Set(),spotter:null,camera:{x:0,y:0,scale:1},ringTurn:0,cardOrder:['readings','pair','zoom','rows','waypoint','claim','evidence','counts','stall','spotter','workshop','drop','lanes','graph','ring']};
   const canvas=$('board'),ctx=canvas.getContext('2d');
   const Engine=Matter.Engine, World=Matter.World, Bodies=Matter.Bodies, Body=Matter.Body, Events=Matter.Events;
   state.engine=Engine.create({enableSleeping:false});
@@ -293,7 +337,7 @@ import { rowCounts } from './row-counts.mjs';
     const rect=$('boardArea').getBoundingClientRect();if(!rect.width||!rect.height)return;
     const nw=Math.max(320,rect.width),nh=Math.max(240,rect.height),sx=state.width?nw/state.width:1,sy=state.height?nh/state.height:1;
     if(state.width){for(const d of state.discs.values()){const p=d.body.position,v=d.body.velocity;Body.setPosition(d.body,{x:p.x*sx,y:p.y*sy});Body.setVelocity(d.body,{x:v.x*sx,y:v.y*sy});}}
-    state.width=nw;state.height=nh;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(nw*state.dpr);canvas.height=Math.round(nh*state.dpr);ctx.setTransform(state.dpr,0,0,state.dpr,0,0);buildGeometry();
+    state.width=nw;state.height=nh;state.camera=clampCamera({x:(state.camera?.x||0)*sx,y:(state.camera?.y||0)*sy,scale:state.camera?.scale||1},nw,nh);state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(nw*state.dpr);canvas.height=Math.round(nh*state.dpr);ctx.setTransform(state.dpr,0,0,state.dpr,0,0);buildGeometry();
   }
   function colorFor(p){return COLORS(p).main;}
   function randomUnit(){
@@ -354,7 +398,8 @@ import { rowCounts } from './row-counts.mjs';
   for(const [id,v] of state.pegPulses){const n=v-dt*2.7;if(n<=0)state.pegPulses.delete(id);else state.pegPulses.set(id,n);}
   for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=40*dt;p.life-=dt*1.8;if(p.life<=0)state.particles.splice(i,1);}
   }
-  function render(){const w=state.width,h=state.height;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.4,10,w*.5,h*.52,w*.78);bg.addColorStop(0,'rgba(20,35,57,.38)');bg.addColorStop(1,'rgba(6,8,13,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);for(const dot of fieldParticles(36,w,h,state.fieldTime||0,state.pointer)){ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);ctx.fillStyle=dot.gold?'rgba(251,191,36,.34)':'rgba(103,232,249,.28)';ctx.fill();}
+  function withCamera(camera){const c=clampCamera(camera,state.width,state.height);ctx.save();ctx.translate(state.width/2,state.height/2);ctx.scale(c.scale,c.scale);ctx.translate(-state.width/2+c.x,-state.height/2+c.y);}
+  function render(){const w=state.width,h=state.height;state.bridgePoints=null;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.4,10,w*.5,h*.52,w*.78);bg.addColorStop(0,'rgba(20,35,57,.38)');bg.addColorStop(1,'rgba(6,8,13,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);paintAurora();const parallax=parallaxOf(state.camera,.4);withCamera(parallax);const nudge=state.pointer?screenToWorld(state.pointer.x,state.pointer.y,w,h,parallax):null;for(const dot of fieldParticles(36,w,h,state.fieldTime||0,nudge)){ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);ctx.fillStyle=dot.gold?'rgba(251,191,36,.34)':'rgba(103,232,249,.28)';ctx.fill();}ctx.restore();withCamera(state.camera);
     ctx.font='9px JetBrains Mono,monospace';ctx.textBaseline='middle';
     for(let r=1;r<=11;r++){const y=state.rowY[r];ctx.strokeStyle='rgba(148,163,184,.075)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(18,y);ctx.lineTo(w-18,y);ctx.stroke();ctx.fillStyle='rgba(148,163,184,.42)';ctx.textAlign='left';ctx.fillText(`R${String(r).padStart(2,'0')} · ${TIERS[r-1].toUpperCase()}`,22,y-10);}
     for(const b of state.staticBodies){if(!state.pegs.has(b.id))continue;const p=b.position,pulse=state.pegPulses.get(b.id)||0;ctx.beginPath();ctx.arc(p.x,p.y,3.4+pulse*4,0,Math.PI*2);ctx.fillStyle=pulse?`rgba(103,232,249,${.18+pulse*.25})`:'rgba(203,213,225,.34)';ctx.fill();if(pulse){ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,Math.PI*2);ctx.fillStyle='#a5f3fc';ctx.fill();}}
@@ -365,7 +410,8 @@ import { rowCounts } from './row-counts.mjs';
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(d.body.angle);ctx.beginPath();ctx.arc(0,0,d.radius,0,Math.PI*2);ctx.fillStyle=d.color.main;ctx.fill();ctx.lineWidth=d.settled?2:1.2;ctx.strokeStyle=d.settled?'#fff':'rgba(255,255,255,.72)';ctx.stroke();ctx.beginPath();ctx.arc(-d.radius*.24,-d.radius*.27,d.radius*.25,0,Math.PI*2);ctx.fillStyle=d.color.core;ctx.fill();ctx.restore();
       const label=`${d.name} · ${d.archived?'ARCHIVE':d.passedAll?'R11':`STOP R${String(d.settleRow).padStart(2,'0')}`}`;ctx.font='600 10px Inter,sans-serif';const tw=ctx.measureText(label).width+14,lw=Math.min(w-16,tw),lx=Math.max(8,Math.min(w-lw-8,p.x-lw/2)),ly=Math.max(18,p.y-d.radius-23);ctx.fillStyle='rgba(8,13,22,.9)';roundRect(ctx,lx,ly,lw,18,5);ctx.fill();ctx.strokeStyle=d.color.main;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#f8fafc';ctx.textAlign='center';ctx.fillText(label,lx+lw/2,ly+9);
     }
-    drawTheoryBridge(w,h);
+    drawTheoryBridge(w,h);ctx.restore();
+    if(state.bridgePoints)drawMicroscope(w,h,state.bridgePoints,'rgba(251,191,36,.94)');
     if(state.paused){ctx.fillStyle='rgba(6,8,13,.3)';ctx.fillRect(0,0,w,h);ctx.fillStyle='#fbbf24';ctx.font='600 11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('SIMULATION PAUSED',w/2,h/2);}
   }
   const TRAJECTORY_STORAGE_KEY='spectral-plinko:trajectories:v1';
@@ -483,18 +529,284 @@ import { rowCounts } from './row-counts.mjs';
   function paintWorkshop(){const preview=workshopPreview({name:$('workshopName').value,math:$('workshopMath').checked,physics:$('workshopPhysics').checked,data:$('workshopData').checked});$('workshopPreviewText').textContent=preview.text;}
   function paintRowCounts(){const tally=rowCounts([...state.discs.values()]);$('rowCountText').textContent=tally.text;const root=$('rowCountBars');root.replaceChildren();const max=Math.max(1,...tally.counts.map(item=>item.count));for(const item of tally.counts){const bar=document.createElement('span');bar.style.height=`${Math.max(2,Math.round(item.count/max*28))}px`;bar.className=item.row===tally.peakRow?'peak':'';bar.title=`R${String(item.row).padStart(2,'0')} · ${item.count}`;root.appendChild(bar);}}
   function paintBoardNotes(){const row=state.theoryView?.row||1;const evidence=rowEvidence(row);$('rowEvidenceText').textContent=evidence.text;const selected=state.selectedDisk&&state.discs.get(state.selectedDisk.id);$('stallLessonText').textContent=stallLesson(selected||null);const settled=[...state.discs.values()].filter(d=>d.settled);const suggestion=spotterLine(settled,[...state.dismissedSpotter]);state.spotter=suggestion;$('spotterText').textContent=suggestion.text;$('dismissSpotter').hidden=!suggestion.key;paintRowCounts();}
-  function paintBridgeReadout(){const a=theoryById(state.theoryView.aId),b=theoryById(state.theoryView.bId),row=state.theoryView.row;const view=combinedView({a,b,zoom:state.theoryView.zoom,row,tierName:row?TIERS[row-1]:'',relationships:RELATIONSHIPS});state.theoryView.readings=view;$('readingMath').textContent=`${view.math.headline}. ${view.math.detail}`;$('readingPhysics').textContent=`${view.physics.headline}. ${view.physics.detail}`;$('readingCombined').textContent=`${view.combined.headline}. ${view.combined.detail}`;$('waypointText').textContent=row?waypointExplanation(row,rowRole(row,a,b),TIERS[row-1]||''):'';if(a){const claim=verdictForClaim(claimForTheory(a));$('claimVerdictText').textContent=`${claim.claimId} · ${claim.status}. ${claim.reason}`;}document.querySelectorAll('[data-zoom]').forEach(el=>el.classList.toggle('active',el.dataset.zoom===state.theoryView.zoom));document.querySelectorAll('[data-row]').forEach(el=>el.classList.toggle('active',Number(el.dataset.row)===row));paintBoardNotes();paintWorkshop();}
+  function paintBridgeReadout(){const a=theoryById(state.theoryView.aId),b=theoryById(state.theoryView.bId),row=state.theoryView.row;const view=combinedView({a,b,zoom:state.theoryView.zoom,row,tierName:row?TIERS[row-1]:'',relationships:RELATIONSHIPS});state.theoryView.readings=view;$('readingMath').textContent=`${view.math.headline}. ${view.math.detail}`;$('readingPhysics').textContent=`${view.physics.headline}. ${view.physics.detail}`;$('readingCombined').textContent=`${view.combined.headline}. ${view.combined.detail}`;$('waypointText').textContent=row?waypointExplanation(row,rowRole(row,a,b),TIERS[row-1]||''):'';if(a){const claim=verdictForClaim(claimForTheory(a));$('claimVerdictText').textContent=`${claim.claimId} · ${claim.status}. ${claim.reason}`;}document.querySelectorAll('[data-zoom]').forEach(el=>el.classList.toggle('active',el.dataset.zoom===state.theoryView.zoom));document.querySelectorAll('[data-row]').forEach(el=>el.classList.toggle('active',Number(el.dataset.row)===row));paintBoardNotes();paintWorkshop();paintDrawings();}
   function theoryBridgeSnapshot(){const a=theoryById(state.theoryView.aId),b=theoryById(state.theoryView.bId);if(!a||!b)return null;const view=state.theoryView.readings;return {view:'combined',zoom:state.theoryView.zoom,row:state.theoryView.row,a:a.name,b:b.name,kindA:a.kind,kindB:b.kind,math:view?.math.headline||null,physics:view?.physics.headline||null,combined:view?.combined.headline||null};}
   function anchorX(spectrum){const side=state.side||Math.max(34,state.width*.075);return side+spectrum*(state.width-side*2);}
-  function drawTheoryBridge(w,h){const a=theoryById(state.theoryView.aId),b=theoryById(state.theoryView.bId);if(!a||!b||!state.rowY||!w)return;const xA=anchorX(a.spectrum),xB=anchorX(b.spectrum);const points=bridgeWaypoints(xA,state.rowY,xB,18,h-16);const stroke='rgba(251,191,36,.94)';if(state.theoryView.row){const y=state.rowY[state.theoryView.row];ctx.fillStyle='rgba(103,232,249,.07)';ctx.fillRect(0,y-state.spacing*.42,w,state.spacing*.84);}ctx.save();ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.strokeStyle=stroke;ctx.lineWidth=2.2;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);for(const point of points){if(!point.row||point.row>11)continue;const selected=point.row===state.theoryView.row;ctx.beginPath();ctx.arc(point.x,point.y,selected?5:3,0,Math.PI*2);ctx.fillStyle=selected?'rgba(251,191,36,.95)':'rgba(251,191,36,.72)';ctx.fill();}ctx.fillStyle=a.kind==='math'?'rgba(244,114,182,.95)':'rgba(103,232,249,.95)';ctx.beginPath();ctx.arc(xA,18,5,0,Math.PI*2);ctx.fill();ctx.fillStyle=b.kind==='math'?'rgba(244,114,182,.95)':'rgba(103,232,249,.95)';ctx.beginPath();ctx.arc(xB,h-16,5,0,Math.PI*2);ctx.fill();ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';const labelA=`A · ${a.name}`,labelB=`B · ${b.name}`;drawBridgeChip(labelA,Math.max(78,Math.min(w-78,xA)),34);drawBridgeChip(labelB,Math.max(78,Math.min(w-78,xB)),h-26);ctx.restore();drawMicroscope(w,h,points,stroke);}
+  function drawTheoryBridge(w,h){const a=theoryById(state.theoryView.aId),b=theoryById(state.theoryView.bId);if(!a||!b||!state.rowY||!w)return;const xA=anchorX(a.spectrum),xB=anchorX(b.spectrum);const points=bridgeWaypoints(xA,state.rowY,xB,18,h-16);const stroke='rgba(251,191,36,.94)';if(state.theoryView.row){const y=state.rowY[state.theoryView.row];ctx.fillStyle='rgba(103,232,249,.07)';ctx.fillRect(0,y-state.spacing*.42,w,state.spacing*.84);}ctx.save();ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.strokeStyle=stroke;ctx.lineWidth=2.2;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);for(const point of points){if(!point.row||point.row>11)continue;const selected=point.row===state.theoryView.row;ctx.beginPath();ctx.arc(point.x,point.y,selected?5:3,0,Math.PI*2);ctx.fillStyle=selected?'rgba(251,191,36,.95)':'rgba(251,191,36,.72)';ctx.fill();}ctx.fillStyle=a.kind==='math'?'rgba(244,114,182,.95)':'rgba(103,232,249,.95)';ctx.beginPath();ctx.arc(xA,18,5,0,Math.PI*2);ctx.fill();ctx.fillStyle=b.kind==='math'?'rgba(244,114,182,.95)':'rgba(103,232,249,.95)';ctx.beginPath();ctx.arc(xB,h-16,5,0,Math.PI*2);ctx.fill();ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';const labelA=`A · ${a.name}`,labelB=`B · ${b.name}`;drawBridgeChip(labelA,Math.max(78,Math.min(w-78,xA)),34);drawBridgeChip(labelB,Math.max(78,Math.min(w-78,xB)),h-26);ctx.restore();state.bridgePoints=points;}
   function drawBridgeChip(text,x,y){const tw=Math.min(168,ctx.measureText(text).width+12),th=16;ctx.fillStyle='rgba(8,13,22,.9)';roundRect(ctx,x-tw/2,y-th/2,tw,th,5);ctx.fill();ctx.strokeStyle='rgba(148,163,184,.35)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#f8fafc';ctx.fillText(text,x,y);}
   function drawMicroscope(w,h,points,stroke){const row=state.theoryView.row;if(!row||!state.rowY[row]||w<720)return;const y=state.rowY[row];const pw=Math.min(268,Math.max(160,w*.46)),ph=126,px=Math.max(8,w-pw-12),py=12;ctx.save();roundRect(ctx,px,py,pw,ph,10);ctx.fillStyle='rgba(8,13,22,.9)';ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#a5f3fc';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`R${String(row).padStart(2,'0')} · DRAWING STOP`,px+10,py+14);ctx.beginPath();roundRect(ctx,px+6,py+24,pw-12,ph-32,7);ctx.save();ctx.clip();const focus=points[row];const scale=2.2;ctx.translate(px+pw/2,py+24+(ph-32)/2);ctx.scale(scale,scale);ctx.translate(-focus.x,-focus.y);for(const body of state.staticBodies){if(!state.pegs.has(body.id))continue;const p=body.position;if(Math.abs(p.y-y)>state.spacing*.7)continue;ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,Math.PI*2);ctx.fillStyle='rgba(226,232,240,.92)';ctx.fill();}ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.strokeStyle=stroke;ctx.lineWidth=2.4/scale;ctx.setLineDash([7/scale,5/scale]);ctx.stroke();ctx.restore();ctx.restore();}
   function initTheoryBridge(){const root=$('rowPips');root.replaceChildren();for(let r=1;r<=11;r++){const button=document.createElement('button');button.type='button';button.className='row-pip';button.dataset.row=String(r);button.textContent=`R${String(r).padStart(2,'0')}`;button.addEventListener('click',()=>{state.theoryView.row=r;paintBridgeReadout();});root.appendChild(button);}document.querySelectorAll('[data-zoom]').forEach(button=>button.addEventListener('click',()=>{state.theoryView.zoom=button.dataset.zoom;paintBridgeReadout();}));$('theoryA').addEventListener('change',()=>{state.theoryView.aId=$('theoryA').value;paintBridgeReadout();});$('theoryB').addEventListener('change',()=>{state.theoryView.bId=$('theoryB').value;paintBridgeReadout();});$('dropPair').addEventListener('click',()=>{const a=theoryById(state.theoryView.aId),b=theoryById(state.theoryView.bId);if(!a||!b)return;const droppedA=spawn(theorySpec(a)),droppedB=spawn(theorySpec(b));addChat(`Dropped the bridge pair ${droppedA.name} and ${droppedB.name}. The connector stays a drawing. The disks are the rigid-body physics.`);});refreshTheoryBridge();syncEmptyHint();}
   function setLayer(name){state.activeLayer=name;document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('active',b.dataset.layer===name));for(const el of [$('physicsBoxes'),$('mathBoxes'),$('fusionMap')])el.classList.toggle('lens-focus',el.dataset.catalog===name);const focus=document.querySelector(`[data-catalog="${name}"]`);if(focus)focus.scrollIntoView({block:'nearest'});const lead='All three catalogs stay on screen. This control only points at one. ';$('layerHelp').textContent=lead+(name==='physics'?'Select a physics family to expand it, then drop one theory or the entire family. Categories are organizational, not equivalence classes.':name==='math'?'Drop mathematical concepts independently. Their positions are visualization coordinates, not a hierarchy of mathematical worth.':'Typed relationships show where mathematical structures support physical formulations; shared mathematics does not make two theories equivalent.');paintBridgeReadout();}
   function exportSelected(){const d=state.selectedDisk;if(!d)return;const payload={schema:'spectral-plinko-trajectory/v1',exportedAt:new Date().toISOString(),physics:{engine:'Matter.js 0.20.0',fixedStepHz:60},disk:{id:d.id,uid:d.uid,name:d.name,kind:d.kind,category:d.category,spectrum:d.spectrum,domain:d.domain,collisionCount:d.collisionCount,settled:d.settled},coordinates:d.trail,events:d.history};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${d.uid}-trajectory.json`;a.click();URL.revokeObjectURL(url);}
+function paintAurora() {
+  const wash = document.querySelector(".aurora");
+  if (!wash) return;
+  const view = parallaxOf(state.camera || { x: 0, y: 0, scale: 1 }, 0.4);
+  wash.style.transform =
+    "translate(" +
+    view.x.toFixed(2) +
+    "px," +
+    view.y.toFixed(2) +
+    "px) scale(" +
+    view.scale.toFixed(4) +
+    ")";
+}
+function paintCardOrder() {
+  const root = $("theoryBridge");
+  if (!root) return;
+  let cursor = null;
+  for (const id of state.cardOrder) {
+    const el = root.querySelector(':scope > [data-card="' + id + '"]');
+    if (!el) continue;
+    const expected = cursor
+      ? cursor.nextElementSibling
+      : root.firstElementChild;
+    if (expected !== el)
+      root.insertBefore(el, cursor ? cursor.nextSibling : root.firstChild);
+    cursor = el;
+  }
+}
+function paintLanes() {
+  const a = theoryById(state.theoryView.aId),
+    b = theoryById(state.theoryView.bId);
+  if ($("laneAName")) $("laneAName").textContent = a ? a.name : "Empty";
+  if ($("laneBName")) $("laneBName").textContent = b ? b.name : "Empty";
+  if ($("laneNote")) $("laneNote").textContent = LANE_NOTE;
+}
+function paintGraph() {
+  const svg = $("relationSvg");
+  if (!svg) return;
+  const graph = relationGraph(RELATIONSHIPS);
+  const ns = "http://www.w3.org/2000/svg";
+  svg.replaceChildren();
+  const placed = new Map();
+  for (const node of GRAPH_LAYOUT) placed.set(node.name, node);
+  for (const edge of graph.edges) {
+    const s = placed.get(edge.source),
+      t = placed.get(edge.target);
+    if (!s || !t) continue;
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", s.x);
+    line.setAttribute("y1", s.y);
+    line.setAttribute("x2", t.x);
+    line.setAttribute("y2", t.y);
+    line.setAttribute("stroke", "rgba(103,232,249,.75)");
+    line.setAttribute("stroke-width", "1.4");
+    svg.appendChild(line);
+    const label = document.createElementNS(ns, "text");
+    label.setAttribute("x", (s.x + t.x) / 2);
+    label.setAttribute("y", (s.y + t.y) / 2 - 6);
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("fill", "#a5f3fc");
+    label.setAttribute("font-size", "9");
+    label.textContent = edge.type;
+    svg.appendChild(label);
+  }
+  for (const edge of graph.edges) {
+    for (const name of [edge.source, edge.target]) {
+      const node = placed.get(name);
+      if (!node || svg.querySelector('[data-node="' + name + '"]')) continue;
+      const group = document.createElementNS(ns, "g");
+      group.setAttribute("data-node", name);
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", node.x);
+      dot.setAttribute("cy", node.y);
+      dot.setAttribute("r", "5");
+      dot.setAttribute("fill", "#111a29");
+      dot.setAttribute("stroke", "#4dd8e9");
+      const text = document.createElementNS(ns, "text");
+      text.setAttribute("x", node.x);
+      text.setAttribute("y", node.y + 16);
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("fill", "#dbeafe");
+      text.setAttribute("font-size", "8");
+      text.textContent = name;
+      group.append(dot, text);
+      svg.appendChild(group);
+    }
+  }
+  if ($("graphNote")) $("graphNote").textContent = graph.note;
+}
+function paintRing() {
+  const svg = $("ringSvg");
+  if (!svg) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const a = theoryById(state.theoryView.aId),
+    b = theoryById(state.theoryView.bId);
+  const items = [];
+  if (a) items.push({ id: a.id, name: a.name, spectrum: a.spectrum });
+  if (b && (!a || b.id !== a.id))
+    items.push({ id: b.id, name: b.name, spectrum: b.spectrum });
+  const ring = spectrumRing(items, state.ringTurn || 0);
+  svg.replaceChildren();
+  const circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx", "0");
+  circle.setAttribute("cy", "0");
+  circle.setAttribute("r", "1");
+  circle.setAttribute("fill", "none");
+  circle.setAttribute("stroke", "rgba(148,163,184,.5)");
+  svg.appendChild(circle);
+  const link = a && b ? matchingFusion(a, b, RELATIONSHIPS) : null;
+  if (link && ring.points.length === 2) {
+    const p = ring.points[0],
+      q = ring.points[1];
+    const cross = p.x * q.y - p.y * q.x,
+      dot = p.x * q.x + p.y * q.y;
+    const sweep = Math.atan2(cross, dot) >= 0 ? 1 : 0;
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute(
+      "d",
+      "M " + p.x + " " + p.y + " A 1 1 0 0 " + sweep + " " + q.x + " " + q.y,
+    );
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "rgba(251,191,36,.92)");
+    path.setAttribute("stroke-width", "0.035");
+    svg.appendChild(path);
+    const tag = document.createElementNS(ns, "text");
+    tag.setAttribute("x", "0");
+    tag.setAttribute("y", "0.05");
+    tag.setAttribute("text-anchor", "middle");
+    tag.setAttribute("fill", "#fcd34d");
+    tag.setAttribute("font-size", "0.14");
+    tag.textContent = link.type;
+    svg.appendChild(tag);
+  }
+  for (const point of ring.points) {
+    const mark = document.createElementNS(ns, "circle");
+    mark.setAttribute("cx", point.x);
+    mark.setAttribute("cy", point.y);
+    mark.setAttribute("r", "0.055");
+    mark.setAttribute("fill", "#67e8f9");
+    svg.appendChild(mark);
+    const label = document.createElementNS(ns, "text");
+    label.setAttribute("x", point.x * 1.28);
+    label.setAttribute("y", point.y * 1.28);
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("fill", "#e2e8f0");
+    label.setAttribute("font-size", "0.13");
+    label.textContent = point.name;
+    svg.appendChild(label);
+  }
+  if ($("ringNote")) $("ringNote").textContent = RING_NOTE;
+}
+function paintDrawings() {
+  paintLanes();
+  paintGraph();
+  paintRing();
+  paintCardOrder();
+}
+function bindCardDrag() {
+  const root = $("theoryBridge");
+  let dragId = null,
+    card = null;
+  root.addEventListener("pointerdown", (e) => {
+    const handle = e.target.closest("[data-drag]");
+    if (!handle || !root.contains(handle)) return;
+    dragId = handle.dataset.drag;
+    card = handle.closest("[data-card]");
+    if (card) card.style.pointerEvents = "none";
+    handle.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  const finish = (e) => {
+    if (!dragId) return;
+    const over = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest("[data-card]");
+    if (card) card.style.pointerEvents = "";
+    if (over && root.contains(over) && over.dataset.card !== dragId) {
+      state.cardOrder = moveCard(state.cardOrder, dragId, over.dataset.card);
+      paintCardOrder();
+    }
+    dragId = null;
+    card = null;
+  };
+  root.addEventListener("pointerup", finish);
+  root.addEventListener("pointercancel", finish);
+}
+function initDrawings() {
+  const tray = $("chipTray");
+  tray.replaceChildren();
+  for (const theory of CATALOG) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "theory-chip";
+    chip.draggable = true;
+    chip.textContent = theory.name;
+    chip.dataset.theoryId = theory.id;
+    chip.addEventListener("dragstart", (ev) => {
+      ev.dataTransfer.setData("text/plain", theory.id);
+      ev.dataTransfer.effectAllowed = "copy";
+    });
+    tray.appendChild(chip);
+  }
+  for (const lane of [$("laneA"), $("laneB")]) {
+    lane.addEventListener("dragover", (ev) => ev.preventDefault());
+    lane.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      const result = assignLane(
+        lane.dataset.lane,
+        ev.dataTransfer.getData("text/plain"),
+      );
+      if (
+        !result ||
+        result.grantsData ||
+        result.decides ||
+        result.status !== "selection"
+      )
+        return;
+      if (!theoryById(result.theoryId)) return;
+      if (result.lane === "A") state.theoryView.aId = result.theoryId;
+      else state.theoryView.bId = result.theoryId;
+      refreshTheoryBridge();
+    });
+  }
+  $("relationGraph").addEventListener("click", (ev) => {
+    const node = ev.target.closest("[data-node]");
+    if (!node) return;
+    const pick = selectGraphNode(
+      node.getAttribute("data-node"),
+      CATALOG,
+      RELATIONSHIPS,
+    );
+    if (!pick || pick.grantsData || pick.decides || pick.status !== "selection")
+      return;
+    if (pick.aId) state.theoryView.aId = pick.aId;
+    if (pick.bId) state.theoryView.bId = pick.bId;
+    refreshTheoryBridge();
+  });
+  const ring = $("ringSvg");
+  let ringLast = null;
+  ring.addEventListener("pointerdown", (ev) => {
+    ring.setPointerCapture(ev.pointerId);
+    ringLast = ev.clientX;
+  });
+  ring.addEventListener("pointermove", (ev) => {
+    if (ringLast == null || !ring.hasPointerCapture(ev.pointerId)) return;
+    state.ringTurn = (state.ringTurn || 0) + (ev.clientX - ringLast) * 0.01;
+    ringLast = ev.clientX;
+    paintRing();
+  });
+  ring.addEventListener("pointerup", () => {
+    ringLast = null;
+  });
+  ring.addEventListener("pointercancel", () => {
+    ringLast = null;
+  });
+  bindCardDrag();
+}
+
   function boot(){
-    renderTaxonomy();initTheoryBridge();setLayer('fusion');document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));$('closeInspector').addEventListener('click',()=>{$('trajectoryInspector').classList.remove('show');state.selectedDisk=null;paintBoardNotes();});$('dismissSpotter').addEventListener('click',()=>{if(state.spotter?.key)state.dismissedSpotter.add(state.spotter.key);paintBoardNotes();});for(const id of ['workshopMath','workshopPhysics','workshopData'])$(id).addEventListener('change',paintWorkshop);$('workshopName').addEventListener('input',paintWorkshop);$('dropWorkshop').addEventListener('click',()=>{const name=$('workshopName').value.trim()||'Workshop disk';const legs={math:$('workshopMath').checked,physics:$('workshopPhysics').checked,data:$('workshopData').checked};const d=spawn({name,spectrum:.5,maxTier:6,kind:'workshop',legs,domain:'workshop',category:'workshop',summary:'A workshop disk. A checked data box is the viewer claim.'});addChat(`Dropped workshop disk ${d.name}. ${d.stopReason}`);});$('exportTrace').addEventListener('click',exportSelected);
-    $('board').addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();state.pointer={x:(e.clientX-r.left)*state.width/r.width,y:(e.clientY-r.top)*state.height/r.height};});$('board').addEventListener('pointerleave',()=>{state.pointer=null;});$('board').addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*state.width/r.width,y=(e.clientY-r.top)*state.height/r.height;let best=null,dist=Infinity;for(const d of state.discs.values()){const p=d.body.position,dd=Math.hypot(p.x-x,p.y-y);if(dd<Math.max(22,d.radius+10)&&dd<dist){best=d;dist=dd;}}if(best)showInspector(best);else if(state.rowY&&state.spacing){let nearest=1,gap=Infinity;for(let r=1;r<=11;r++){const dd=Math.abs(state.rowY[r]-y);if(dd<gap){gap=dd;nearest=r;}}if(gap<state.spacing*.55){state.theoryView.row=nearest;paintBridgeReadout();}}});
+    renderTaxonomy();initDrawings();initTheoryBridge();setLayer('fusion');document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));$('closeInspector').addEventListener('click',()=>{$('trajectoryInspector').classList.remove('show');state.selectedDisk=null;paintBoardNotes();});$('dismissSpotter').addEventListener('click',()=>{if(state.spotter?.key)state.dismissedSpotter.add(state.spotter.key);paintBoardNotes();});for(const id of ['workshopMath','workshopPhysics','workshopData'])$(id).addEventListener('change',paintWorkshop);$('workshopName').addEventListener('input',paintWorkshop);$('dropWorkshop').addEventListener('click',()=>{const name=$('workshopName').value.trim()||'Workshop disk';const legs={math:$('workshopMath').checked,physics:$('workshopPhysics').checked,data:$('workshopData').checked};const d=spawn({name,spectrum:.5,maxTier:6,kind:'workshop',legs,domain:'workshop',category:'workshop',summary:'A workshop disk. A checked data box is the viewer claim.'});addChat(`Dropped workshop disk ${d.name}. ${d.stopReason}`);});$('exportTrace').addEventListener('click',exportSelected);
+    const boardPointers=new Map();let boardGesture=null;
+    function boardScreen(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*state.width/Math.max(1,r.width),y:(e.clientY-r.top)*state.height/Math.max(1,r.height)};}
+    function hitDisk(world){let best=null,dist=Infinity;for(const d of state.discs.values()){const p=d.body.position,dd=Math.hypot(p.x-world.x,p.y-world.y);if(dd<Math.max(22,d.radius+10)&&dd<dist){best=d;dist=dd;}}return best;}
+    $('board').addEventListener('pointerdown',e=>{if(e.button!=null&&e.button!==0)return;canvas.setPointerCapture(e.pointerId);const screen=boardScreen(e);boardPointers.set(e.pointerId,screen);state.pointer=screen;if(boardPointers.size>=2){const pts=[...boardPointers.values()];boardGesture={mode:'pinch',dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1,scale:state.camera.scale};return;}const world=screenToWorld(screen.x,screen.y,state.width,state.height,state.camera);boardGesture={mode:'drag',x:screen.x,y:screen.y,lastX:screen.x,lastY:screen.y,moved:false,disk:hitDisk(world)};});
+    $('board').addEventListener('pointermove',e=>{const screen=boardScreen(e);if(boardPointers.has(e.pointerId))boardPointers.set(e.pointerId,screen);state.pointer=screen;if(!boardGesture)return;if(boardPointers.size>=2&&boardGesture.mode==='pinch'){const pts=[...boardPointers.values()];const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1;const mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};state.camera=zoomAt(state.camera,state.width,state.height,mid.x,mid.y,boardGesture.scale*(dist/boardGesture.dist));return;}if(boardGesture.mode!=='drag')return;const dx=screen.x-boardGesture.x,dy=screen.y-boardGesture.y;if(boardGesture.disk){if(Math.hypot(dx,dy)>=6)boardGesture.moved=true;return;}if(!boardGesture.moved&&Math.hypot(dx,dy)<6)return;boardGesture.moved=true;const stepX=screen.x-boardGesture.lastX,stepY=screen.y-boardGesture.lastY;boardGesture.lastX=screen.x;boardGesture.lastY=screen.y;const scale=state.camera.scale||1;state.camera=clampCamera({...state.camera,x:state.camera.x+stepX/scale,y:state.camera.y+stepY/scale},state.width,state.height);});
+    $('board').addEventListener('pointerup',e=>{const screen=boardScreen(e);boardPointers.delete(e.pointerId);if(boardGesture&&boardGesture.mode==='drag'&&!boardGesture.moved&&boardPointers.size===0){const world=screenToWorld(screen.x,screen.y,state.width,state.height,state.camera);const best=hitDisk(world);if(best)showInspector(best);else if(state.rowY&&state.spacing){let nearest=1,gap=Infinity;for(let row=1;row<=11;row++){const dd=Math.abs(state.rowY[row]-world.y);if(dd<gap){gap=dd;nearest=row;}}if(gap<state.spacing*.55){state.theoryView.row=nearest;paintBridgeReadout();}}}if(boardPointers.size<2)boardGesture=null;if(boardPointers.size===0)state.pointer=null;});
+    $('board').addEventListener('pointercancel',e=>{boardPointers.delete(e.pointerId);boardGesture=null;state.pointer=null;});
+    $('board').addEventListener('pointerleave',()=>{if(boardPointers.size===0)state.pointer=null;});
+    canvas.addEventListener('wheel',e=>{e.preventDefault();const screen=boardScreen(e);const next=(state.camera.scale||1)*Math.exp(-e.deltaY*0.0015);state.camera=zoomAt(state.camera,state.width,state.height,screen.x,screen.y,next);},{passive:false});
     $('mathSpectrum').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),v=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),names=['Euclidean geometry','Algebra','Calculus','Differential equations','Linear algebra','Group theory','Topology','Differential geometry','Tensor calculus','Complex analysis','Probability theory','Functional analysis','Information geometry'];const name=names[Math.min(names.length-1,Math.floor(v*names.length))];const d=spawn({name,spectrum:v,maxTier:Math.max(2,Math.round(v*10)+1),kind:'math',category:'Custom mathematical drop',domain:'mathematics'});addChat(`Dropped ${d.name} on the independent mathematics spectrum at ${Math.round(v*100)}%.`);});
     $('presetDock').replaceChildren();for(const preset of PRESETS){const b=document.createElement('button');b.className='preset';const dot=document.createElement('span');dot.className='preset-dot';dot.style.background=colorFor(preset.spectrum);dot.style.color=colorFor(preset.spectrum);const name=document.createElement('span');name.textContent=preset.name;const tier=document.createElement('span');tier.className='preset-tier';tier.textContent=`R${preset.maxTier}`;b.append(dot,name,tier);b.addEventListener('click',()=>{const d=spawn({...preset,kind:'physics',category:preset.domain});addChat(`Quick drop: ${d.name} (R${d.maxTier}).`);});$('presetDock').appendChild(b);}
     $('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=$('chatInput');const value=input.value.trim();if(value){input.value='';handlePrompt(value);}});
@@ -504,7 +816,7 @@ import { rowCounts } from './row-counts.mjs';
     bar.addEventListener('pointermove',e=>{const p=barPos(e),c=COLORS(p),tier=inferTier(p);cursor.style.display='block';cursor.style.left=`${p*100}%`;cursor.style.background=c.main;tip.style.display='flex';tip.style.left=`${Math.max(12,Math.min(88,p*100))}%`;$('swatch').style.background=c.main;$('hueReadout').textContent=`SPECTRUM ${String(Math.round(p*1000000)).padStart(6,'0')}`;$('regimeReadout').textContent=`${regime(p)} · R${tier}`;});
     bar.addEventListener('pointerleave',()=>{cursor.style.display='none';tip.style.display='none';});bar.addEventListener('click',e=>{const p=barPos(e),d=spawn({name:'Custom physics concept',spectrum:p,maxTier:inferTier(p),kind:'physics'});addChat(`Dropped a custom disk at ${Math.round(p*100)}% spectrum (R${d.maxTier}).`);});
     window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe($('boardArea'));resize();restoreTrajectories();window.addEventListener('beforeunload',saveTrajectories);requestAnimationFrame(frame);
-    window.spectralPlinko={command:handlePrompt,drop:directDrop,clear:clearBoard,pause:()=>setPaused(true),resume:()=>setPaused(false),setGravity,startExperiment:beginExperiment,stopExperiment:endExperiment,getState:apiState};
+    window.spectralPlinko={command:handlePrompt,drop:directDrop,clear:clearBoard,pause:()=>setPaused(true),resume:()=>setPaused(false),setGravity,startExperiment:beginExperiment,stopExperiment:endExperiment,getState:apiState,getView:()=>({camera:{x:state.camera.x,y:state.camera.y,scale:state.camera.scale},ringTurn:state.ringTurn,cardOrder:state.cardOrder.slice()})};
     window.addEventListener('spectral-plinko:command',e=>{if(typeof e.detail?.text==='string')handlePrompt(e.detail.text);});
     if('BroadcastChannel'in window){try{state.channel=new BroadcastChannel('spectral-plinko:v1');state.channel.onmessage=e=>{const m=e.data||{};if(m.type==='command'&&typeof m.text==='string'){handlePrompt(m.text);state.channel.postMessage({type:'ack',requestId:m.requestId??null,state:apiState()});}};}catch(_){}}
     startLocalAgentBridge();
