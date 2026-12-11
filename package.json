@@ -1,6 +1,6 @@
 {
   "name": "spectral-plinko-lab",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Physics and mathematics spectral workspace with persistent trajectories, taxonomy layers, fusion visualization, and local MCP collaboration",

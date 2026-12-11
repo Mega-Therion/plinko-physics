@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — Theory bridge, three filters, center-out zoom
+
+- Added Theory A and Theory B pickers. A is drawn at the top of the board and B at the bottom.
+- Added a dashed connector through rows R01–R11. The connector is a drawing. It does not apply a force.
+- Added the center-out zoom ladder: ontology, branches/topologies, categories, and the full spectrum.
+- Added three filters. Math and physics each read their own overlay. Combined reads across the two overlays and uses the existing typed fusion links.
+- Added a per-row microscope. A row pip or a click on a row opens that row.
+- Drop pair places the two selected theories on the board as ordinary disks.
+
 ## 0.4.0 — Physics + Mathematics Spectral Workspace
 
 - Replaced short-lived ten-point visual tails with retained coordinate histories sampled from the live Matter.js simulation.
