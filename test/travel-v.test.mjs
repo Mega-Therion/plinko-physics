@@ -1,24 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { inwardBias, bounceKick, travelMark } from '../public/travel-v.mjs';
+import { travelMark } from '../public/travel-v.mjs';
 
-test('a bounce bias points toward the center and a deeper row is stronger', () => {
-  const left = inwardBias(100, 400, 2);
-  const right = inwardBias(700, 400, 2);
-  const deep = inwardBias(100, 400, 11);
-  const center = inwardBias(400, 400, 11);
-  assert.ok(left.x > 0);
-  assert.ok(right.x < 0);
-  assert.ok(Math.abs(deep.x) > Math.abs(left.x));
-  assert.equal(center.x, 0);
-  assert.equal(center.y, 0);
-  assert.equal(left.y, 0);
-  assert.equal(deep.y, 0);
-  assert.equal(bounceKick(6, left.x), 0);
-  assert.ok(bounceKick(-2, left.x) > 0);
-  assert.ok(bounceKick(2, right.x) < 0);
-  assert.equal(bounceKick(1, 0), 0);
+test('the travel guide carries no custom bounce or motion logic', async () => {
+  const source = await readFile(new URL('../public/travel-v.mjs', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  for (const forbidden of ['inwardBias', 'bounceKick', 'ROW_KICK', 'travelQueue']) {
+    assert.equal(source.includes(forbidden), false, `${forbidden} must not remain in the guide module`);
+    assert.equal(html.includes(forbidden), false, `${forbidden} must not remain in the app`);
+  }
+  assert.match(source, /Matter\.js owns disk motion and bounce/);
 });
 
 test('the travel lines meet at an unclaimed mark and the rows stay level', async () => {

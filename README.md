@@ -8,6 +8,8 @@ A browser-based physics + mathematics spectral workspace with persistent traject
 - **Persistent trajectory traces:** every disk retains sampled coordinates from the actual Matter.js simulation; traces remain visible after settling. The neon trail brightens with the deepest point that disk has reached. An early settle stays dim, and a far fall keeps its brighter glow. Brightness is visual only.
 - **Interaction history:** peg impacts and disk-to-disk collisions are recorded with coordinates and targets. Select a disk on the board to inspect its identity, sample count, collisions, and recent events.
 - **Trajectory persistence:** recent trajectory records are saved in browser-local storage and restored as non-interactive archived paths after reload; the inspector also exports a JSON record containing disk metadata, coordinate samples, and event history. Clear removes the local archive.
+- **Simulation state legibility:** a persistent status bar counts each path exactly once as active, settled, or archived beside a text legend. Archived paths are muted, dashed, view-only historical records with keyboard-accessible inspection controls.
+- **Guided inspection:** a dismissible first-run guide, Path/Data/Outcome inspector tabs, a scoped drop-outcome card, and the Einstein R02 lesson explain one run without claiming a complete theory.
 - **Physics family boxes:** expandable groups cover classical mechanics, fields/electromagnetism, relativity/geometry, quantum physics, and unification research. Drop one theory or an entire family.
 - **Independent mathematics spectrum:** drop Euclidean geometry, algebra, calculus, differential equations, linear algebra, group theory, topology, differential geometry, tensor calculus, complex analysis, probability, functional analysis, and information geometry.
 - **Fusion view:** typed relationships connect mathematical structures to physical formulations. When related nodes are on the board, those connectors stay drawn. The physics, math, and fusion controls point at one catalog. They do not hide the other two.
@@ -29,7 +31,7 @@ The inspector exports one disk or every disk as JSON in board coordinates. The c
 
 From row 2 on, a row demands a math leg, a physics leg, and a data receipt. A disk stops on the first row that demands a leg it does not have. No catalog disk carries a data receipt, so a pure-math disk and a physics disk both stop on row 2. That stop is the missing receipt. It is not a measured score. A disk with all three legs may reach the bottom floor.
 
-Faint guide lines run from the top corners to one mark at the center bottom. Each peg bounce adds a small horizontal velocity toward that center line, and a deeper peg adds more. The rows stay level. The mark is unclaimed. No disk is placed on it.
+Faint guide lines run from the top corners to one mark at the center bottom. They are drawings only. Matter.js owns disk motion and bounce, and the guide lines do not add velocity. The rows stay level. The mark is unclaimed. No disk is placed on it.
 
 **Scientific boundary:** spectrum placement is visualization metadata, not a scientific ranking. Relationship links describe typed uses/formulations, not equivalence or proof of unification. Mathematical links are not simulated as forces.
 
@@ -50,6 +52,7 @@ This is multi-agent coordination on one local machine. It is not a multi-user in
 - `public/index.html` is the local board UI. Matter.js runs the simulation and animation in the browser.
 - `bridge.mjs` serves the board at `http://127.0.0.1:8787` and exposes the loopback-only command, state, participant, and event APIs.
 - `mcp-server.mjs` exposes the APIs to MCP-compatible CLI agents over stdio.
+- `vendor/matter.min.js` and `public/vendor/matter.min.js` are mirrored copies of the MIT-licensed Matter.js 0.20.0 release. The hosted board and local companion load the engine locally instead of depending on a third-party script CDN.
 - `test/bridge.test.mjs` exercises auth boundaries, agent identity, queue/ack flow, event persistence, experiment validation, and the room UI endpoint.
 - The hosted Vercel page remains a standalone demonstration. For local CLI/MCP collaboration, open the board from the local companion URL, not the Vercel URL.
 
@@ -57,7 +60,7 @@ This is multi-agent coordination on one local machine. It is not a multi-user in
 
 - Node.js 20 or later
 - npm
-- A modern browser with internet access to load Matter.js 0.20.0 and Google Fonts from their public CDNs
+- A modern browser. Matter.js 0.20.0 is served from the repository; Google Fonts is optional and falls back to system fonts when offline.
 
 ## Start the shared local board
 
@@ -174,7 +177,7 @@ The API intentionally has no CORS allowance and never binds to a public interfac
 
 ## Scientific boundaries
 
-Matter.js simulates 2D rigid-body motion and collisions. Spectral coordinates and the 11 conceptual tier ceilings are visualization metadata; they are not empirical rankings of scientific theories or evidence that a theory has achieved unification. The natural-language parser is deterministic and local, not an LLM. An LLM-backed copilot can be added without moving physics frames through an AI service.
+Matter.js 0.20.0 is the selected standard video-game physics engine. It simulates 2D rigid-body motion and collisions; motion and bounce belong to the engine, while the gate remains the stopping authority. Spectral coordinates and conceptual depth tiers are visualization metadata; they are not empirical rankings of scientific theories or evidence that a theory has achieved unification. The natural-language parser is deterministic and local, not an LLM. An LLM-backed copilot can be added without moving physics frames through an AI service.
 
 ## Tests and MCP inspection
 

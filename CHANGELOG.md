@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.1 — Self-hosted physics engine and automated checks
+
+- Serve the pinned Matter.js 0.20.0 engine from repository assets for both the Vercel page and local companion; preserve the upstream MIT license with both mirrored copies.
+- Add regression tests for asset provenance, version, local loading, and root/public parity.
+- Add a GitHub Actions workflow that installs dependencies and runs the existing test suite plus server syntax and mirrored-file checks on pull requests and pushes to master.
+
+
+## 0.7.0 — Phase 1 state legibility, onboarding, and the engine boundary
+
+- Matter.js 0.20.0 is the selected standard video-game physics engine. Removed the centerward bounce-bias velocity logic; motion and bounce belong to the engine. The level rows and V guide lines remain drawings, and the bottom mark stays unclaimed.
+- Added a persistent simulation status bar with the exact active/settled/archived count format and a visible text legend. Archived paths count only as archived.
+- Archived paths render muted and dashed, can be hidden without deletion, and open a read-only `ARCHIVED · VIEW ONLY` inspector with recorded values only. Keyboard-accessible archived-path buttons provide inspection without relying on canvas color or pointer input.
+- Added a collapsible workshop-tools region with separate Advanced tools and Custom composer sections. Closing it returns horizontal space to the desktop board and can be done with Escape.
+- Added a dismissible first-run guide, accessible Path/Data/Outcome inspector tabs, a scoped drop-outcome card, and the Einstein lesson bound to the R02 fresh-drop row while preserving the unresolved R07-vs-R02 question.
+
 ## 0.6.1 — A direction of travel
 
 - Faint lines run from the top corners of the board to one mark at the center bottom. The mark is unclaimed.
