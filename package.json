@@ -1,6 +1,6 @@
 {
   "name": "spectral-plinko-lab",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "Physics and mathematics spectral workspace with persistent trajectories, taxonomy layers, fusion visualization, claim contracts, and local MCP collaboration",
@@ -11,6 +11,7 @@
     "start": "node bridge.mjs",
     "mcp": "node mcp-server.mjs",
     "test": "node --test",
+    "verify": "node scripts/verify.mjs",
     "mcp-config": "node scripts/print-mcp-config.mjs"
   },
   "dependencies": {

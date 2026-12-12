@@ -8,9 +8,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: plinko-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    name: Node ${{ matrix.node-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -18,18 +28,14 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install dependencies from the lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify syntax, mirrors, and release metadata
+        run: npm run verify
 
       - name: Run automated tests
         run: npm test
-
-      - name: Verify server syntax and mirrored assets
-        run: |
-          node --check bridge.mjs
-          node --check mcp-server.mjs
-          cmp --silent index.html public/index.html
-          cmp --silent vendor/matter.min.js public/vendor/matter.min.js
-          cmp --silent vendor/matter-js.LICENSE.txt public/vendor/matter-js.LICENSE.txt

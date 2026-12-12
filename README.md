@@ -54,6 +54,8 @@ This is multi-agent coordination on one local machine. It is not a multi-user in
 - `mcp-server.mjs` exposes the APIs to MCP-compatible CLI agents over stdio.
 - `vendor/matter.min.js` and `public/vendor/matter.min.js` are mirrored copies of the MIT-licensed Matter.js 0.20.0 release. The hosted board and local companion load the engine locally instead of depending on a third-party script CDN.
 - `test/bridge.test.mjs` exercises auth boundaries, agent identity, queue/ack flow, event persistence, experiment validation, and the room UI endpoint.
+- `test/hardening.test.mjs` covers response headers and validators, path traversal, method routing, cursor parsing, ledger compaction, body limits, the queue bound, and the MCP loopback guard.
+- `scripts/verify.mjs` is the static release gate used by CI (`npm run verify`).
 - The hosted Vercel page remains a standalone demonstration. For local CLI/MCP collaboration, open the board from the local companion URL, not the Vercel URL.
 
 ## Requirements
@@ -179,9 +181,26 @@ The API intentionally has no CORS allowance and never binds to a public interfac
 
 Matter.js 0.20.0 is the selected standard video-game physics engine. It simulates 2D rigid-body motion and collisions; motion and bounce belong to the engine, while the gate remains the stopping authority. Spectral coordinates and conceptual depth tiers are visualization metadata; they are not empirical rankings of scientific theories or evidence that a theory has achieved unification. The natural-language parser is deterministic and local, not an LLM. An LLM-backed copilot can be added without moving physics frames through an AI service.
 
+## Production hardening and operations
+
+- **Single version source.** `package.json` is the only place the release version lives; the companion, the MCP server, and `GET /api/health` report it, and `npm run verify` checks it is a semver string.
+- **Reproducible installs.** `package-lock.json` is committed and CI uses `npm ci`. Node.js 20 and 22 are both tested; `.nvmrc` pins 22 for local work.
+- **Static delivery.** Every static response is revalidated (`cache-control: no-cache`) and carries a weak `ETag`, so a release is visible immediately and repeat loads answer `304 Not Modified`. `HEAD` is supported.
+- **Browser hardening headers.** HTML and assets are served with a restrictive CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, and a minimal `Permissions-Policy`. JSON API responses carry the same baseline headers plus `cache-control: no-store`.
+- **Path handling.** Requests are decoded once, NUL bytes and malformed escapes are rejected, and resolved paths must stay inside `public/`; directory requests answer `404`.
+- **Bounded state.** Request bodies are capped at 32 KiB, the command queue at 80 entries, command history at 300, and the event ledger at 5000 events. The ledger is compacted atomically at boot (dropping corrupt lines) and again at runtime once the retained window is exceeded, so both the file and the boot read stay bounded.
+- **Predictable failures.** Unknown API routes answer `404`, wrong methods answer `405` with `Allow`, oversized bodies `413`, and internal errors answer a generic `500` while the detail is logged server-side.
+- **Loopback only.** The companion binds `127.0.0.1` and rejects cross-origin browser calls. The MCP client refuses a `SPECTRAL_PLINKO_URL` that is not `127.0.0.1`, `::1`, or `localhost`, so the local bearer token cannot be sent to a remote host. Do not put this process behind a public reverse proxy.
+- **Lifecycle.** Startup reports the port, token path, and ledger retention. `SIGINT`/`SIGTERM` close the listener, force-close leftover sockets after three seconds, and exit; unhandled rejections and uncaught exceptions are logged. `EADDRINUSE` produces a clear message instead of a stack trace.
+- **Release gate.** `npm run verify` checks every `.mjs` file with `node --check`, verifies the root/`public` HTML and Matter.js mirrors are byte-identical, and confirms the lockfile, engine floor, and version format. CI runs it before `npm test` on Node 20 and 22.
+
+Known limits: the inline application script requires `script-src 'unsafe-inline'`, and Google Fonts is an optional cosmetic CDN. Splitting the single-file page into external modules would allow a stricter CSP; that refactor is not part of this release. See `SECURITY.md` for the threat model.
+
 ## Tests and MCP inspection
 
 ```bash
+npm ci
+npm run verify
 npm test
 ```
 

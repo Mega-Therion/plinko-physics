@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import http from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.3.0';
+const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 const ROOM_ID = (process.env.SPECTRAL_PLINKO_ROOM || 'main').trim().slice(0, 48) || 'main';
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.PORT || 8787);
@@ -27,6 +28,15 @@ const COMMAND_TTL_MS = 2 * 60 * 1000;
 const MAX_EVENTS = 5000;
 const PARTICIPANT_TTL_MS = 5 * 60 * 1000;
 const PARTICIPANT_ANNOUNCE_MS = 15 * 1000;
+const CONTENT_SECURITY_POLICY = "default-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+const SECURITY_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  'x-frame-options': 'DENY',
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()'
+};
 
 let token = process.env.SPECTRAL_PLINKO_TOKEN?.trim();
 if (!token) {
@@ -46,13 +56,37 @@ if (token.length < 32) throw new Error('SPECTRAL_PLINKO_TOKEN must contain at le
 
 await mkdir(DATA_DIR, { recursive: true, mode: 0o700 });
 await writeFile(EVENT_LOG_PATH, '', { flag: 'wx', mode: 0o600 }).catch((error) => { if (error.code !== 'EEXIST') throw error; });
-let persistedEvents = [];
-try {
-  const contents = await readFile(EVENT_LOG_PATH, 'utf8');
-  persistedEvents = contents.split('\n').filter(Boolean).slice(-MAX_EVENTS).flatMap((line) => {
-    try { const event = JSON.parse(line); return Number.isInteger(event.id) ? [event] : []; } catch { return []; }
-  });
-} catch (error) { if (error.code !== 'ENOENT') throw error; }
+
+async function writeEventLogFile(events) {
+  const temporary = `${EVENT_LOG_PATH}.${process.pid}.tmp`;
+  const body = events.map((event) => `${JSON.stringify(event)}\n`).join('');
+  await writeFile(temporary, body, { mode: 0o600 });
+  await rename(temporary, EVENT_LOG_PATH);
+}
+
+async function loadEventLog() {
+  let contents = '';
+  try { contents = await readFile(EVENT_LOG_PATH, 'utf8'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  const lines = contents.split('\n').filter((line) => line.trim().length > 0);
+  const events = [];
+  let rejected = 0;
+  for (const line of lines) {
+    try {
+      const event = JSON.parse(line);
+      if (Number.isInteger(event.id) && event.id > 0) events.push(event);
+      else rejected += 1;
+    } catch { rejected += 1; }
+  }
+  const retained = events.slice(-MAX_EVENTS);
+  if (rejected > 0 || retained.length !== lines.length) {
+    // Compact once at boot: drop corrupt lines and bound both disk and memory use.
+    await writeEventLogFile(retained);
+  }
+  return retained;
+}
+
+const persistedEvents = await loadEventLog();
 let nextEventId = persistedEvents.reduce((max, item) => Math.max(max, item.id), 0) + 1;
 const eventLog = persistedEvents;
 const participants = new Map();
@@ -63,17 +97,46 @@ const commands = [];
 const acknowledgements = new Map();
 const commandActors = new Map();
 let eventWriteQueue = Promise.resolve();
+let appendedSinceCompaction = 0;
+let compactionQueued = false;
+
+function queueEventWrite(task) {
+  // The chain must never stay rejected, or one failed append would silently stop all later writes.
+  eventWriteQueue = eventWriteQueue.then(task).catch((error) => {
+    console.error(`Event ledger write failed: ${error.message}`);
+  });
+  return eventWriteQueue;
+}
+
+function scheduleEventLogCompaction() {
+  appendedSinceCompaction += 1;
+  if (compactionQueued || appendedSinceCompaction < MAX_EVENTS) return;
+  appendedSinceCompaction = 0;
+  compactionQueued = true;
+  const retained = eventLog.slice();
+  queueEventWrite(() => writeEventLogFile(retained)).finally(() => { compactionQueued = false; });
+}
 
 function sendJson(res, status, value) {
   const body = JSON.stringify(value);
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     'content-type': 'application/json; charset=utf-8',
     'content-length': Buffer.byteLength(body),
-    'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff',
-    'referrer-policy': 'no-referrer'
+    'cache-control': 'no-store'
   });
   res.end(body);
+}
+
+function methodNotAllowed(res, allowed) {
+  res.setHeader('allow', allowed.join(', '));
+  return sendJson(res, 405, { error: 'Method not allowed.' });
+}
+
+function nonNegativeInt(value, fallback = 0) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return fallback;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : fallback;
 }
 
 function sameOriginBrowser(req) {
@@ -137,9 +200,8 @@ async function recordEvent(type, actor, payload = {}, experimentId = undefined) 
   };
   eventLog.push(event);
   if (eventLog.length > MAX_EVENTS) eventLog.splice(0, eventLog.length - MAX_EVENTS);
-  eventWriteQueue = eventWriteQueue.then(() => appendFile(EVENT_LOG_PATH, `${JSON.stringify(event)}\n`, { mode: 0o600 }));
-  try { await eventWriteQueue; }
-  catch (error) { console.error(`Could not persist event ${event.id}: ${error.message}`); }
+  await queueEventWrite(() => appendFile(EVENT_LOG_PATH, `${JSON.stringify(event)}\n`, { mode: 0o600 }));
+  scheduleEventLogCompaction();
   return event;
 }
 
@@ -248,28 +310,49 @@ const MIME = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8'
 };
 
+const API_METHODS = new Map([
+  ['/api/health', ['GET']],
+  ['/api/team', ['GET']],
+  ['/api/commands', ['GET']],
+  ['/api/state', ['GET', 'POST']],
+  ['/api/ack', ['POST']],
+  ['/api/command', ['POST']],
+  ['/api/participants', ['GET']],
+  ['/api/events', ['GET']]
+]);
+
 async function serveStatic(req, res, pathname) {
-  if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { error: 'Method not allowed.' });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return methodNotAllowed(res, ['GET', 'HEAD']);
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { return sendJson(res, 400, { error: 'Malformed URL path.' }); }
+  if (decoded.includes('\0')) return sendJson(res, 400, { error: 'Malformed URL path.' });
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
   const target = path.resolve(PUBLIC_DIR, relative);
-  if (!target.startsWith(`${PUBLIC_DIR}${path.sep}`) && target !== path.join(PUBLIC_DIR, 'index.html')) return sendJson(res, 403, { error: 'Path not allowed.' });
-  try {
-    const data = await readFile(target);
-    res.writeHead(200, {
-      'content-type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream',
-      'content-length': data.length,
-      'cache-control': target.endsWith('index.html') ? 'no-cache' : 'public, max-age=3600',
-      'x-content-type-options': 'nosniff',
-      'referrer-policy': 'no-referrer',
-      'content-security-policy': "default-src 'self' https://cdnjs.cloudflare.com https://fonts.googleapis.com https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
-    });
-    if (req.method === 'HEAD') res.end(); else res.end(data);
-  } catch (error) {
-    if (error.code === 'ENOENT') return sendJson(res, 404, { error: 'Not found.' });
+  if (target === PUBLIC_DIR || !target.startsWith(`${PUBLIC_DIR}${path.sep}`)) return sendJson(res, 403, { error: 'Path not allowed.' });
+  let info;
+  try { info = await stat(target); }
+  catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return sendJson(res, 404, { error: 'Not found.' });
     throw error;
   }
+  if (!info.isFile()) return sendJson(res, 404, { error: 'Not found.' });
+  const etag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  const headers = {
+    ...SECURITY_HEADERS,
+    'content-type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream',
+    'cache-control': 'no-cache',
+    etag,
+    'last-modified': info.mtime.toUTCString(),
+    'content-security-policy': CONTENT_SECURITY_POLICY
+  };
+  const ifNoneMatch = String(req.headers['if-none-match'] || '');
+  const matches = ifNoneMatch === '*' || ifNoneMatch.split(',').some((value) => value.trim() === etag);
+  if (matches) { res.writeHead(304, headers); return res.end(); }
+  if (req.method === 'HEAD') { headers['content-length'] = info.size; res.writeHead(200, headers); return res.end(); }
+  const data = await readFile(target);
+  headers['content-length'] = data.length;
+  res.writeHead(200, headers);
+  res.end(data);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -288,7 +371,7 @@ const server = http.createServer(async (req, res) => {
         if (!requireBrowser(req, res)) return;
         trimHistory();
         if (url.searchParams.get('latest') === '1') { const pendingCursor = commands.length ? Math.max(0, commands[0].id - 1) : nextCommandId - 1; return sendJson(res, 200, { latestId: pendingCursor, commands: [] }); }
-        const after = Math.max(0, Number(url.searchParams.get('after') || 0));
+        const after = nonNegativeInt(url.searchParams.get('after'), 0);
         return sendJson(res, 200, { latestId: nextCommandId - 1, commands: commands.filter((item) => item.id > after) });
       }
       if (url.pathname === '/api/state' && req.method === 'POST') {
@@ -352,37 +435,59 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/events' && req.method === 'GET') {
         if (!requireAgent(req, res)) return;
         touchParticipant(agentActor(req));
-        const after = Math.max(0, Number(url.searchParams.get('after') || 0));
-        const limit = Math.max(1, Math.min(200, Number(url.searchParams.get('limit') || 100)));
+        const after = nonNegativeInt(url.searchParams.get('after'), 0);
+        const limit = Math.min(200, Math.max(1, nonNegativeInt(url.searchParams.get('limit'), 100)));
         const events = eventLog.filter((item) => item.id > after).slice(0, limit);
         return sendJson(res, 200, { room: ROOM_ID, events, nextCursor: events.length ? events[events.length - 1].id : after, oldestId: eventLog[0]?.id ?? null, latestId: nextEventId - 1, retained: eventLog.length });
       }
       const ackMatch = /^\/api\/command\/(\d+)$/.exec(url.pathname);
-      if (ackMatch && req.method === 'GET') {
+      if (ackMatch) {
+        if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
         if (!requireAgent(req, res)) return;
         const id = Number(ackMatch[1]);
         const acknowledgement = acknowledgements.get(id);
         return sendJson(res, acknowledgement ? 200 : 202, acknowledgement || { id, status: 'pending' });
       }
+      const allowedMethods = API_METHODS.get(url.pathname);
+      if (allowedMethods) return methodNotAllowed(res, allowedMethods);
       return sendJson(res, 404, { error: 'Unknown API route.' });
     }
     return await serveStatic(req, res, url.pathname);
   } catch (error) {
-    if (!res.headersSent) sendJson(res, error.status || 500, { error: error.message || 'Internal server error.' });
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 600 ? error.status : 500;
+    if (status >= 500) console.error(`${req.method} ${req.url} failed: ${error.stack || error.message}`);
+    if (!res.headersSent) sendJson(res, status, { error: status >= 500 ? 'Internal server error.' : (error.message || 'Request failed.') });
     else res.destroy();
   }
+});
+
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') console.error(`Port ${PORT} is already in use. Stop the other process or set PORT to a free port.`);
+  else if (error.code === 'EACCES') console.error(`Port ${PORT} cannot be bound: permission denied.`);
+  else console.error(`Server error: ${error.message}`);
+  process.exit(1);
 });
 
 server.listen(PORT, HOST, () => {
   console.error(`Spectral Plinko local companion ${VERSION}`);
   console.error(`Board: http://${HOST}:${PORT}`);
   console.error(`MCP token file: ${TOKEN_PATH}`);
+  console.error(`Event ledger: ${EVENT_LOG_PATH} (retains ${MAX_EVENTS} events)`);
   console.error('Bound to 127.0.0.1 only. Do not expose this process to the LAN or internet.');
 });
 
-function shutdown() {
+let shuttingDown = false;
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.error(`Received ${signal}; closing the local companion.`);
   server.close(() => process.exit(0));
-  setTimeout(() => process.exit(1), 3000).unref();
+  setTimeout(() => {
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+    process.exit(1);
+  }, 3000).unref();
 }
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('unhandledRejection', (reason) => { console.error('Unhandled promise rejection:', reason); });
+process.on('uncaughtException', (error) => { console.error('Uncaught exception:', error); shutdown('uncaughtException'); });

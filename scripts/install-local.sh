@@ -17,7 +17,9 @@ if (( NODE_MAJOR < 20 )); then
 fi
 cd "$ROOT"
 printf 'Installing Spectral Plinko dependencies in %s\n' "$ROOT"
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
+printf '\nRunning static release checks...\n'
+npm run verify
 printf '\nRunning integration and reproducibility tests...\n'
 npm test
 printf '\nMCP configuration for %s:\n' "${SPECTRAL_PLINKO_AGENT_NAME:-Plinko Agent}"

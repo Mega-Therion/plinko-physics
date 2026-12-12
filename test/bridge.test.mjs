@@ -6,9 +6,11 @@ import { once } from 'node:events';
 import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PKG_VERSION = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 const TOKEN = 'phase-two-test-token-0123456789abcdef0123456789abcdef';
 let port;
 let processHandle;
@@ -58,7 +60,7 @@ test('same-origin browser health route responds', async () => {
   const { response, body } = await json('/api/health', { headers: { 'sec-fetch-site': 'same-origin' } });
   assert.equal(response.status, 200);
   assert.equal(body.ok, true);
-  assert.equal(body.version, '0.3.0');
+  assert.equal(body.version, PKG_VERSION);
   assert.equal(body.room, 'integration-room');
   assert.equal(body.browserConnected, false);
 });
