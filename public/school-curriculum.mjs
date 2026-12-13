@@ -42,7 +42,7 @@ export function rowIdOf(row) {
 // a guess, never a neighboring row's question.
 export function canonicalRows() {
   return ROW_IDS.map((rowId, index) => {
-    let questionText = null;
+    let questionText;
     try {
       questionText = rowGuidance(index + 1).question || null;
     } catch {
@@ -98,7 +98,7 @@ export function lessonForRow(row, disks) {
   const n = Number(row);
   if (!Number.isInteger(n) || n < 1 || n > 11) throw new RangeError('row must be an integer from 1 through 11');
   const rowId = rowIdOf(n);
-  let questionText = null;
+  let questionText;
   try {
     questionText = rowGuidance(n).question || null;
   } catch {
