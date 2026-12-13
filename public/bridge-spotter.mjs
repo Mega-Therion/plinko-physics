@@ -6,6 +6,18 @@ import { settleRow } from './fall-rule.mjs';
 
 const LEGS = ['math', 'physics', 'data'];
 
+// Every spotter reading is a proposal a person must decide. The spotter never
+// accepts a bridge and never settles a game rule; anything that depends on a
+// rule is a RULE-FLAG for Ryan, not something this module decides.
+export const SPOTTER_DECISION = 'HUMAN_ONLY';
+const HUMAN_ONLY_LINE = 'HUMAN_ONLY — a person decides whether to accept this bridge. The spotter does not decide.';
+const ACCEPTANCE_FLAG = Object.freeze({
+  id: 'bridge-acceptance',
+  label: 'RULE-FLAG',
+  owner: 'Ryan',
+  text: 'Whether a proposed bridge may be accepted is a game rule. The spotter does not decide it; Ryan must.',
+});
+
 export function legsOf(disk) {
   if (disk?.legs && typeof disk.legs === 'object') {
     return {
@@ -44,7 +56,7 @@ function bridgeText(stalledName, partnerName, supplied, stop, neitherHasData) {
   const gate = stop.passedAll
     ? 'Read together, the fall rule would allow row 11. The spotter does not place that disk.'
     : `Read together, they still stop on R${String(stop.row).padStart(2, '0')}. Missing ${stop.missing.join(', ')}.`;
-  return `${who} ${rank} ${receipt} ${gate} This is a suggestion. The spotter compares legs. It does not call a model, drop a disk, decide a combination, or add a fusion link.`;
+  return `${who} ${rank} ${receipt} ${gate} This is a suggestion. The spotter compares legs. It does not call a model, drop a disk, decide a combination, or add a fusion link. ${HUMAN_ONLY_LINE}`;
 }
 
 export function suggestBridge(stalled, others) {
@@ -85,6 +97,9 @@ export function suggestBridge(stalled, others) {
     grantsData: false,
     decides: false,
     status: 'suggestion',
+    decision: SPOTTER_DECISION,
+    humanOnly: true,
+    ruleFlags: [ACCEPTANCE_FLAG],
     text: bridgeText(
       String(stalled.name || 'disk'),
       String(pick.other.name || 'disk'),
@@ -101,9 +116,12 @@ const EMPTY = Object.freeze({
   status: 'suggestion',
   grantsData: false,
   decides: false,
+  decision: SPOTTER_DECISION,
+  humanOnly: true,
+  ruleFlags: Object.freeze([]),
   stop: null,
   combined: null,
-  text: 'Bridge spotter. No settled disk is missing a leg that another settled disk holds. The spotter compares legs. It does not call a model.',
+  text: 'Bridge spotter. No settled disk is missing a leg that another settled disk holds. The spotter compares legs. It does not call a model. ' + HUMAN_ONLY_LINE,
 });
 
 export function spotterLine(settledDisks, dismissedKeys = []) {
@@ -147,6 +165,9 @@ export function suggestBridges(catalog, relationships, { limit = 5 } = {}) {
         String(rel.basis || 'Relationship basis not supplied.'),
       ],
       proposalOnly: true,
+      decision: SPOTTER_DECISION,
+      humanOnly: true,
+      ruleFlags: [ACCEPTANCE_FLAG],
     });
   }
   return proposals

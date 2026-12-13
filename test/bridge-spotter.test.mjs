@@ -29,6 +29,10 @@ test('a math disk beside a physics disk still stops where the data receipt is mi
   assert.equal(suggestion.grantsData, false);
   assert.equal(suggestion.decides, false);
   assert.equal(suggestion.status, 'suggestion');
+  assert.equal(suggestion.decision, 'HUMAN_ONLY');
+  assert.equal(suggestion.humanOnly, true);
+  assert.ok(Array.isArray(suggestion.ruleFlags) && suggestion.ruleFlags.some((flag) => flag.label === 'RULE-FLAG' && flag.owner === 'Ryan'));
+  assert.match(suggestion.text, /HUMAN_ONLY/);
   assert.equal(Object.hasOwn(suggestion, 'proved'), false);
   assert.equal(Object.hasOwn(suggestion, 'link'), false);
   assert.match(suggestion.text, /does not create a data receipt/);
@@ -129,4 +133,21 @@ test('all four declared fusion relationships can resolve to catalog pairs', () =
     {source:'Classical mechanics',target:'Symplectic geometry',type:'uses',basis:'D'},
   ];
   assert.equal(suggestBridges(catalog, rels).length, 4);
+});
+
+test('the empty spotter line is still a HUMAN_ONLY decision with no rule flag', () => {
+  const line = spotterLine([]);
+  assert.equal(line.decision, 'HUMAN_ONLY');
+  assert.equal(line.humanOnly, true);
+  assert.deepEqual([...line.ruleFlags], []);
+  assert.match(line.text, /HUMAN_ONLY/);
+});
+
+test('catalog bridge proposals are HUMAN_ONLY with a RULE-FLAG for Ryan', () => {
+  const catalog = [{ id: 'p:GR', name: 'General relativity', kind: 'physics' }, { id: 'm:DG', name: 'Differential geometry', kind: 'math' }];
+  const rels = [{ source: 'General relativity', target: 'Differential geometry', type: 'uses', basis: 'Manifold formulation.' }];
+  const [proposal] = suggestBridges(catalog, rels);
+  assert.equal(proposal.decision, 'HUMAN_ONLY');
+  assert.equal(proposal.humanOnly, true);
+  assert.ok(proposal.ruleFlags.some((flag) => flag.label === 'RULE-FLAG' && flag.owner === 'Ryan'));
 });
