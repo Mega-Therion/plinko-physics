@@ -50,19 +50,37 @@ This is multi-agent coordination on one local machine. It is not a multi-user in
 ## Architecture
 
 - `public/index.html` is the local board UI. Matter.js runs the simulation and animation in the browser.
-- `bridge.mjs` serves the board at `http://127.0.0.1:8787` and exposes the loopback-only command, state, participant, and event APIs.
+- `public/lab-math.mjs` computes the live readouts (kinetic energy, settled-row mean and deviation) with math.js.
+- `bridge.mjs` serves the board at `http://127.0.0.1:8787`, serves the installed Matter.js and math.js browser builds from `/vendor/`, and exposes the loopback-only command, state, participant, and event APIs.
 - `mcp-server.mjs` exposes the APIs to MCP-compatible CLI agents over stdio.
-- `vendor/matter.min.js` and `public/vendor/matter.min.js` are mirrored copies of the MIT-licensed Matter.js 0.20.0 release. The hosted board and local companion load the engine locally instead of depending on a third-party script CDN.
+- `vendor/matter.min.js` and `public/vendor/matter.min.js` are mirrored copies of the MIT-licensed Matter.js 0.20.0 release. The hosted board and local companion load the engine locally instead of depending on a third-party script CDN; see [Local dependency management](#local-dependency-management).
 - `test/bridge.test.mjs` exercises auth boundaries, agent identity, queue/ack flow, event persistence, experiment validation, and the room UI endpoint.
 - `test/hardening.test.mjs` covers response headers and validators, path traversal, method routing, cursor parsing, ledger compaction, body limits, the queue bound, and the MCP loopback guard.
 - `scripts/verify.mjs` is the static release gate used by CI (`npm run verify`).
 - The hosted Vercel page remains a standalone demonstration. For local CLI/MCP collaboration, open the board from the local companion URL, not the Vercel URL.
 
+## Local dependency management
+
+Every runtime library is installed from npm and served by this repository. The page loads no third-party script CDN, so the board runs offline once dependencies are installed.
+
+| Library | Pin | Browser file | Served from |
+|---|---|---|---|
+| Matter.js | `0.20.0` (exact) | `/vendor/matter.min.js` | `node_modules/matter-js/build/matter.min.js` |
+| math.js | `^14.9.1` (locked at 14.9.1) | `/vendor/math.js` | `node_modules/mathjs/lib/browser/math.js` |
+| MCP server SDK | `2.5.0` (exact) | Node only, not shipped to the page | `node_modules/@modelcontextprotocol/server` |
+
+- **One source of truth for versions:** `package.json` and `package-lock.json` pin every dependency. `npm install` (or `npm ci`, which the container entrypoint runs before starting the companion) installs exactly those versions.
+- **The bridge serves the browser builds itself:** `bridge.mjs` maps `/vendor/matter.min.js` and `/vendor/math.js` to the installed package files, reads them per request, and returns them as `text/javascript` with a one-day cache and `x-content-type-options: nosniff`. The page's `script-src 'self'` CSP therefore only ever loads these same-origin files.
+- **Mirrored fallback for Matter.js:** `vendor/` and `public/vendor/` hold byte-identical copies of the MIT-licensed Matter.js 0.20.0 build and its license file. If the installed package file is missing — for example the repository is served by a plain static host with no `node_modules` — the bridge falls through to the mirrored copy under `public/`. math.js has no mirror, so `/vendor/math.js` needs the installed package.
+- **Both entrypoints stay in step:** the local companion page `public/index.html` and the repository-root `index.html` request the same relative `./vendor/...` paths, and `test/engine-assets.test.mjs` fails if the two entrypoints or the mirrored assets drift apart.
+- **Refreshing the mirror after a version bump:** update the pin in `package.json`, run `npm install`, copy `node_modules/matter-js/build/matter.min.js` and `node_modules/matter-js/LICENSE` into both `vendor/` and `public/vendor/` (`matter-js.LICENSE.txt`), then run `npm test`.
+- Google Fonts is the only remaining network request in the page. It is optional; the layout falls back to system fonts when it is blocked.
+
 ## Requirements
 
 - Node.js 20 or later
 - npm
-- A modern browser. Matter.js 0.20.0 is served from the repository; Google Fonts is optional and falls back to system fonts when offline.
+- A modern browser. Matter.js 0.20.0 and math.js 14 are installed from npm (`npm install`) and served locally from `/vendor/` by `bridge.mjs`; the hosted board loads the pinned Matter.js release mirrored in the repository. Google Fonts is optional and the page falls back to system fonts without it.
 
 ## Start the shared local board
 
@@ -202,6 +220,12 @@ Known limits: the inline application script requires `script-src 'unsafe-inline'
 npm ci
 npm run verify
 npm test
+```
+
+Lint the Node-side and browser-side modules with the ESLint flat config in `eslint.config.mjs` (vendored builds under `vendor/` and `public/vendor/` are ignored):
+
+```bash
+npm run lint
 ```
 
 To inspect the MCP server with the official MCP Inspector after dependencies are installed:

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 const ROOM_ID = (process.env.SPECTRAL_PLINKO_ROOM || 'main').trim().slice(0, 48) || 'main';
-const HOST = '127.0.0.1';
+const HOST = (process.env.HOST || '127.0.0.1').trim();
 const PORT = Number(process.env.PORT || 8787);
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) {
   throw new Error('PORT must be an integer between 1024 and 65535.');
@@ -17,6 +17,14 @@ if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) {
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const NODE_MODULES = path.join(ROOT, 'node_modules');
+// Browser builds of the two libraries the board runs on. Serving them from the
+// installed packages keeps the lab offline-capable and pins versions through
+// package.json instead of a CDN URL.
+const VENDOR_FILES = new Map([
+  ['/vendor/matter.min.js', path.join(NODE_MODULES, 'matter-js', 'build', 'matter.min.js')],
+  ['/vendor/math.js', path.join(NODE_MODULES, 'mathjs', 'lib', 'browser', 'math.js')],
+]);
 const CONFIG_DIR = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'spectral-plinko-lab');
 const TOKEN_PATH = path.join(CONFIG_DIR, 'token');
 const DATA_DIR = path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'spectral-plinko-lab');
@@ -323,6 +331,23 @@ const API_METHODS = new Map([
 
 async function serveStatic(req, res, pathname) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return methodNotAllowed(res, ['GET', 'HEAD']);
+  const vendorTarget = VENDOR_FILES.get(pathname);
+  if (vendorTarget) {
+    try {
+      const data = await readFile(vendorTarget);
+      res.writeHead(200, {
+        ...SECURITY_HEADERS,
+        'content-type': 'text/javascript; charset=utf-8',
+        'content-length': data.length,
+        'cache-control': 'public, max-age=86400'
+      });
+      if (req.method === 'HEAD') res.end(); else res.end(data);
+      return;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      // Fall through to the repository's mirrored asset when the package is not installed.
+    }
+  }
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { return sendJson(res, 400, { error: 'Malformed URL path.' }); }
   if (decoded.includes('\0')) return sendJson(res, 400, { error: 'Malformed URL path.' });
