@@ -19,7 +19,7 @@ async function readToken() {
     if (value.length < 32) throw new Error('Token file is invalid. Restart the local companion to regenerate it.');
     return value;
   } catch (error) {
-    throw new Error(`Cannot read ${TOKEN_PATH}. Start the local companion once before launching its MCP server. ${error.message}`);
+    throw new Error(`Cannot read ${TOKEN_PATH}. Start the local companion once before launching its MCP server. ${error.message}`, { cause: error });
   }
 }
 

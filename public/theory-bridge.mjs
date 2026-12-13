@@ -170,8 +170,9 @@ export function bridgeReading({ a, b, filter, zoom, row = null, tierName = '', r
   const link = matchingFusion(a, b, relationships);
   const cross = a.kind !== b.kind;
   const sameFamily = a.kind === b.kind && a.category === b.category;
-  let headline = '';
-  let detail = '';
+  // Every zoom stop below assigns both fields; ZOOM_LADDER has no other stops.
+  let headline;
+  let detail;
   if (zoom === 'ontology') {
     if (filter === 'combined') {
       if (!cross) {

@@ -11,10 +11,18 @@
     "start": "node bridge.mjs",
     "mcp": "node mcp-server.mjs",
     "test": "node --test",
+    "lint": "eslint .",
     "mcp-config": "node scripts/print-mcp-config.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",
+    "mathjs": "^14.9.1",
+    "matter-js": "0.20.0",
     "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }
