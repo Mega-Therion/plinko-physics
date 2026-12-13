@@ -498,7 +498,7 @@ server.listen(PORT, HOST, () => {
   console.error(`Board: http://${HOST}:${PORT}`);
   console.error(`MCP token file: ${TOKEN_PATH}`);
   console.error(`Event ledger: ${EVENT_LOG_PATH} (retains ${MAX_EVENTS} events)`);
-  console.error('Bound to 127.0.0.1 only. Do not expose this process to the LAN or internet.');
+  console.error(`Bound to ${HOST}:${PORT}. Do not expose this process to the LAN or internet.`);
 });
 
 let shuttingDown = false;
