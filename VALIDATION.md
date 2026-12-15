@@ -1,5 +1,16 @@
 # Phase 4 validation record
 
+## 0.8.0 — Production hardening and release gate
+
+Verified on 2026-12-12 in the local container:
+
+- `npm run verify`: **33/33 checks passed** — `node --check` on the companion, MCP server, every `scripts/*.mjs`, and every `public/*.mjs`; byte-identical root/`public` HTML and Matter.js mirrors; lockfile present; engine floor; semver format.
+- `npm test`: **131/131 tests passed** (121 existing + 10 new hardening tests).
+- New coverage: hardening headers, ETag/`304` revalidation, `HEAD` bodies, path traversal, malformed escapes, directory and missing-file responses, `404`/`405` routing with `Allow`, junk cursor fallbacks, boot ledger compaction (5200 seeded events + one corrupt line → 5000 retained, mode `0600`), 32 KiB body cap (`413`), malformed JSON (`400`), queue bound (`80` accepted, `81st` → `429`), and the MCP non-loopback URL guard.
+- Live preview: `/` answered `200` with `cache-control: no-cache`, an `ETag`, CSP, `X-Frame-Options: DENY`, nosniff, referrer, COOP/CORP, and Permissions-Policy; the board canvas rendered with no console errors; `/vendor/matter.min.js` answered `200` as `text/javascript`.
+- Companion log reports version `0.8.0` and ledger retention `5000`.
+- Not verified here: a public deployment. The companion is loopback-only by design, and the hosted page has no deploy target configured in this repository.
+
 ## 0.7.1 — Static engine asset and CI coverage
 
 - Added a locally served Matter.js 0.20.0 build and retained its upstream MIT license in both hosted and companion asset trees.

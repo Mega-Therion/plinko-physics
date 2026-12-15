@@ -13,7 +13,8 @@ test('math, physics, and fusion stay in one scene', () => {
   assert.equal(html.includes('physicsBoxes" class="box-grid" hidden'), false);
   assert.equal(html.includes('mathBoxes" class="box-grid" hidden'), false);
   assert.equal(html.includes(".hidden=name!=="), false);
-  assert.match(html, /All three catalogs stay on screen/);
+  assert.match(html, /Filters sit underneath the one combined view/);
+  assert.match(html, /id="combinedCatalog"/);
   assert.match(html, /lens-focus/);
   assert.equal(html.includes("state.activeLayer==='fusion'"), false);
 });

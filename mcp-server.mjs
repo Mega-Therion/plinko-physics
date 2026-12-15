@@ -3,10 +3,28 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
-const BASE_URL = (process.env.SPECTRAL_PLINKO_URL || 'http://127.0.0.1:8787').replace(/\/$/, '');
+const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+
+function resolveBaseUrl(raw) {
+  const value = String(raw || 'http://127.0.0.1:8787').replace(/\/+$/, '');
+  let url;
+  try { url = new URL(value); }
+  catch { throw new Error(`SPECTRAL_PLINKO_URL is not a valid URL: ${value}`); }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('SPECTRAL_PLINKO_URL must use http or https.');
+  const host = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  if (host !== '127.0.0.1' && host !== '::1' && host !== 'localhost') {
+    throw new Error('SPECTRAL_PLINKO_URL must point at the local companion (127.0.0.1, ::1, or localhost). The bearer token is a local credential and must never be sent to a remote host.');
+  }
+  return value;
+}
+
+let BASE_URL;
+try { BASE_URL = resolveBaseUrl(process.env.SPECTRAL_PLINKO_URL); }
+catch (error) { console.error(error.message); process.exit(1); }
 let agentName = String(process.env.SPECTRAL_PLINKO_AGENT_NAME || 'CLI agent').replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 40) || 'CLI agent';
 const CONFIG_DIR = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'spectral-plinko-lab');
 const TOKEN_PATH = path.join(CONFIG_DIR, 'token');
@@ -29,6 +47,7 @@ async function api(route, options = {}) {
   const token = await tokenPromise;
   const response = await fetch(`${BASE_URL}${route}`, {
     ...options,
+    redirect: 'error',
     headers: {
       authorization: `Bearer ${token}`,
       'x-agent-name': agentName,
@@ -59,7 +78,7 @@ async function sendCommand(payload) {
 }
 
 function createServer() {
-  const server = new McpServer({ name: 'spectral-plinko-lab', version: '0.3.0' });
+  const server = new McpServer({ name: 'spectral-plinko-lab', version: VERSION });
 
   server.registerTool('plinko_get_state', {
     description: 'Read current Plinko simulation state, disk positions, velocities, trajectory trails, pause state, and gravity. Requires the local board page to be open.',

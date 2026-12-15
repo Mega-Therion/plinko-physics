@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 — Production hardening and release gate
+
+- Single-sourced the release version from `package.json` across the companion, the MCP server, and `GET /api/health`.
+- Hardened static delivery: weak `ETag` validators, `304` revalidation, `HEAD` support, `no-cache` instead of a one-hour stale window, and a full browser hardening header set (CSP, frame, nosniff, referrer, COOP/CORP, permissions).
+- Hardened request handling: NUL and malformed path rejection, directory requests answer `404`, `405` with `Allow` for wrong methods, safe integer parsing for cursors, and generic `500` responses with server-side logging.
+- Bounded the append-only event ledger: atomic boot compaction that drops corrupt lines, runtime compaction once the retained window is exceeded, and a write chain that recovers after a failed append.
+- Added lifecycle hardening: `EADDRINUSE`/`EACCES` messages, idempotent graceful shutdown with forced socket close, and unhandled-error logging.
+- The MCP client now refuses a non-loopback `SPECTRAL_PLINKO_URL` so the bearer token cannot leave the machine, and it rejects redirects.
+- Added `package-lock.json`, `.nvmrc`, `npm run verify`, and a CI matrix for Node 20 and 22 using `npm ci`.
+- Added ten hardening regression tests covering headers, validators, traversal, methods, cursors, ledger compaction, body limits, the queue bound, and the MCP URL guard.
+- Added `SECURITY.md`.
+
 ## 0.7.1 — Self-hosted physics engine and automated checks
 
 - Serve the pinned Matter.js 0.20.0 engine from repository assets for both the Vercel page and local companion; preserve the upstream MIT license with both mirrored copies.

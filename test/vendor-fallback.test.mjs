@@ -101,6 +101,8 @@ test('a missing package build falls back to the mirrored Matter.js file under pu
   let fallbackBridge;
   try {
     await copyFile(path.join(ROOT, 'bridge.mjs'), path.join(tempRoot, 'bridge.mjs'));
+    // The bridge single-sources its version from the adjacent manifest.
+    await copyFile(path.join(ROOT, 'package.json'), path.join(tempRoot, 'package.json'));
     await mkdir(path.join(tempRoot, 'public', 'vendor'), { recursive: true });
     await writeFile(path.join(tempRoot, 'public', 'vendor', 'matter.min.js'), MIRROR_SENTINEL);
     const port = await unusedPort();

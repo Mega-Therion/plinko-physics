@@ -124,3 +124,17 @@ test('the fall rule and game rules are untouched by Phase 2', () => {
   assert.equal(workshop.includes('settleRow('), false);
   assert.equal(history.includes('settleRow('), false);
 });
+
+test('one combined view with filters underneath, earned depth in integer rows, no fake percentages', () => {
+  const combined = html.indexOf('id="combinedCatalog"');
+  const filters = html.indexOf('data-layer="physics"');
+  assert.ok(combined > 0, 'combined catalog exists');
+  assert.ok(filters > combined, 'filters render underneath the combined view');
+  assert.match(html, /Horizon map/);
+  assert.match(html, /Earned depth/);
+  assert.match(html, /integer rows/);
+  assert.match(html, /id="spotterDecision"/);
+  assert.match(html, /id="spotterRuleFlags"/);
+  assert.equal(html.includes('.toFixed(1)}%'), false, 'no fake one-decimal percentages remain in index.html');
+  assert.equal(school.includes('toFixed(1)}%'), false, 'school evidence uses integer spectrum, not a fake percentage');
+});

@@ -82,7 +82,7 @@ export function freshDropEvidence(record) {
       mathLeg: record.legs?.math === undefined ? SCHOOL_COPY.missingData : record.legs.math ? 'Present' : 'Missing',
       physicsLeg: record.legs?.physics === undefined ? SCHOOL_COPY.missingData : record.legs.physics ? 'Present' : 'Missing',
       dataReceipt: record.legs?.data === undefined ? SCHOOL_COPY.missingData : record.legs.data ? 'Viewer-claimed receipt recorded' : 'Missing',
-      spectrum: Number.isFinite(record.spectrum) ? `${(record.spectrum * 100).toFixed(1)}%` : SCHOOL_COPY.missingData,
+      spectrum: Number.isFinite(record.spectrum) ? `${Math.round(record.spectrum * 100)} of 100` : SCHOOL_COPY.missingData,
     },
     outcome: outcome ? value(outcome.reason) : SCHOOL_COPY.missingData,
     settledAt: outcome ? value(outcome.settledAt) : SCHOOL_COPY.missingData,
