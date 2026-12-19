@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/plinko", "destination": "/index.html" },
+    { "source": "/plinko/:path*", "destination": "/:path*" }
+  ]
+}
