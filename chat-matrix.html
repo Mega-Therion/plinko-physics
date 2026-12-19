@@ -1,0 +1,2484 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Plinko Physics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #edf0f5;
+        --panel: #ffffff;
+        --panel-2: #f4f6fa;
+        --ink: #16202e;
+        --muted: #5b6b7f;
+        --line: rgba(20, 35, 55, 0.13);
+        --gold: #a8740f;
+        --gold-soft: rgba(196, 138, 28, 0.14);
+        --split: #b3372a;
+        --split-soft: rgba(179, 55, 42, 0.08);
+        --bubble-user: #16202e;
+        --bubble-user-ink: #f2f5fa;
+        --bubble-board: #f0f3f8;
+        --shadow: 0 18px 44px rgba(22, 36, 58, 0.13);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0d13;
+          --panel: #121826;
+          --panel-2: #0e1320;
+          --ink: #e9edf5;
+          --muted: #94a2b8;
+          --line: rgba(255, 255, 255, 0.1);
+          --gold: #e8b64c;
+          --gold-soft: rgba(232, 182, 76, 0.13);
+          --split: #ff8a75;
+          --split-soft: rgba(255, 122, 102, 0.1);
+          --bubble-user: #e8b64c;
+          --bubble-user-ink: #221a08;
+          --bubble-board: #1a2233;
+          --shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+        }
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; min-height: 36px; }
+      .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 16px 40px; }
+
+      .lede { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 2px 2px 14px; }
+      .lede h1 { font-size: clamp(21px, 3.4vw, 30px); font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+      .lede p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; max-width: 640px; }
+      .lede p strong { color: var(--ink); }
+
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 396px; gap: 16px; align-items: start; }
+      .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+      @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      /* ---------- stats ---------- */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+      .stat { padding: 12px 14px 10px; min-width: 0; }
+      .stat + .stat { border-left: 1px solid var(--line); }
+      .stat .k { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+      .stat .v { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .stat .v small { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+      .stat .v.gold { color: var(--gold); }
+      #statFrontier { font-size: 15px; padding-top: 3px; }
+      @media (max-width: 560px) {
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .stat:nth-child(3) { border-left: none; }
+        .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+        .stat .v { font-size: 16.5px; }
+      }
+
+      /* ---------- axes ---------- */
+      .axes { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+      .axis { padding: 11px 14px 12px; min-width: 0; }
+      .axis + .axis { border-left: 1px solid var(--line); }
+      .axis b { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.07em; color: var(--gold); }
+      .axis p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+      .axis p strong { color: var(--ink); }
+      @media (max-width: 640px) {
+        .axes { grid-template-columns: 1fr; }
+        .axis + .axis { border-left: none; border-top: 1px solid var(--line); }
+        .axis { padding: 8px 14px; }
+      }
+      .zmeter { margin-top: 11px; }
+      .zmeter .zlabels { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: 0.06em; color: var(--muted); }
+      .zmeter .ztrack { position: relative; height: 5px; border-radius: 99px; background: var(--line); margin-top: 4px; }
+      .zmeter .ztrack::after { content: ""; position: absolute; left: 50%; top: -3px; width: 1px; height: 11px; background: var(--muted); }
+      .zmeter .zdot { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: var(--gold); border: 2px solid var(--panel-2); transform: translate(-50%, -50%); }
+
+      /* ---------- board ---------- */
+      .board-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px 4px; }
+      .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+      .seg button {
+        border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px;
+        padding: 6px 14px; border-radius: 999px; min-height: 32px;
+      }
+      .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      .tool-btn {
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        font-weight: 600; font-size: 13px; padding: 6px 13px; border-radius: 999px;
+      }
+      .tool-btn:hover { border-color: var(--gold); }
+      .board-tools .spacer { flex: 1; }
+      .board-hint { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted); }
+      .rotate-wrap { display: inline-flex; align-items: center; gap: 7px; font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted); }
+      .rotate-wrap input[type="range"] { width: 104px; accent-color: var(--gold); min-height: 32px; }
+      .rotate-wrap output { min-width: 38px; color: var(--gold); font-weight: 600; }
+
+      .canvas-box { padding: 6px 10px 2px; }
+      canvas#board { display: block; width: 100%; height: auto; touch-action: pan-y; border-radius: 12px; cursor: grab; }
+      canvas#board.three-d { touch-action: none; cursor: grab; }
+      canvas#board.three-d:active { cursor: grabbing; }
+
+      .inspector {
+        margin: 8px 14px 0; padding: 10px 12px; border-radius: 12px;
+        background: var(--panel-2); border: 1px solid var(--line);
+        font-size: 13.5px; line-height: 1.5; min-height: 44px;
+      }
+      .inspector .mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); }
+      .inspector strong { font-weight: 800; }
+
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 16px 16px; }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+      .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+      /* ---------- chat ---------- */
+      .chat { display: flex; flex-direction: column; overflow: hidden; }
+      .chat-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+      .chat-head h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+      .chat-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+      .messages {
+        padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 9px;
+        overflow-y: auto; height: 430px; scroll-behavior: smooth;
+      }
+      @media (max-width: 980px) { .messages { height: 340px; } }
+      .msg { max-width: 88%; padding: 9px 12px; border-radius: 15px; font-size: 14px; line-height: 1.5; overflow-wrap: break-word; }
+      .msg.user { align-self: flex-end; background: var(--bubble-user); color: var(--bubble-user-ink); border-bottom-right-radius: 5px; font-weight: 600; }
+      .msg.board { align-self: flex-start; background: var(--bubble-board); border-bottom-left-radius: 5px; }
+      .msg.event {
+        align-self: stretch; max-width: none; background: transparent; padding: 2px 4px;
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; line-height: 1.55; color: var(--muted);
+      }
+      .msg.event b { color: var(--gold); font-weight: 600; }
+      .msg .act {
+        display: inline-block; margin-top: 8px; border: 1px solid var(--gold); color: var(--gold);
+        background: var(--gold-soft); font-weight: 700; font-size: 13px; padding: 6px 13px; border-radius: 999px;
+      }
+      .msg ul { margin: 6px 0 2px; padding-left: 17px; }
+      .msg li { margin: 2px 0; }
+
+      .prompt-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 14px 2px; }
+      .prompt-chips button {
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; text-align: left;
+      }
+      .prompt-chips button:hover { border-color: var(--gold); }
+
+      .chat-form { display: flex; gap: 8px; padding: 12px 14px 14px; }
+      .chat-form input {
+        flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--panel-2);
+        color: var(--ink); border-radius: 999px; padding: 10px 16px; font-size: 16px; outline: none;
+      }
+      .chat-form input:focus { border-color: var(--gold); }
+      .chat-form button[type="submit"] {
+        border: 0; background: var(--gold); color: #1d1503; font-weight: 800; font-size: 14px;
+        padding: 10px 20px; border-radius: 999px;
+      }
+      @media (prefers-color-scheme: light) { .chat-form button[type="submit"] { color: #fff8ea; } }
+
+      /* ---------- explainer cards ---------- */
+      .explainers { padding: 16px; }
+      .explainers > h2 { margin: 0 0 3px; font-size: 16px; font-weight: 800; }
+      .explainers > p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+      .cards { display: flex; flex-direction: column; gap: 12px; }
+      .cards-empty {
+        border: 1.5px dashed var(--line); border-radius: 14px; padding: 16px;
+        font-size: 13.5px; line-height: 1.6; color: var(--muted); text-align: center;
+      }
+      .card {
+        border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+        background: var(--panel-2); transition: border-color 0.3s, box-shadow 0.3s;
+      }
+      .card.flash { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+      .card-head { display: flex; align-items: center; gap: 10px; }
+      .card-disc {
+        width: 38px; height: 38px; border-radius: 50%; flex: none;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-weight: 800; font-size: 13px;
+      }
+      .card-head h3 { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
+      .card-head .field { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+      .card-status {
+        margin-left: auto; text-align: right; font-family: "IBM Plex Mono", monospace;
+        font-size: 11px; line-height: 1.5; color: var(--muted); flex: none;
+      }
+      .card-status b { color: var(--gold); font-weight: 600; }
+      .card .work { margin: 10px 0 0; font-size: 13px; font-style: italic; color: var(--ink); }
+      .card .blurb { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+      .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 16px; margin-top: 11px; }
+      .bar { display: grid; grid-template-columns: 64px 1fr 14px; align-items: center; gap: 7px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .bar .track { height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
+      .bar .fill { height: 100%; border-radius: 99px; }
+      .bar .num { font-family: "IBM Plex Mono", monospace; text-align: right; }
+      .card h4 {
+        margin: 13px 0 6px; font-family: "IBM Plex Mono", monospace; font-size: 10.5px;
+        letter-spacing: 0.09em; text-transform: uppercase; color: var(--gold);
+      }
+      .conn { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0 0 7px; }
+      .conn strong { color: var(--ink); }
+      .conn .agree { color: var(--ink); font-weight: 600; }
+      .split {
+        border: 1.5px dashed var(--split); background: var(--split-soft);
+        border-radius: 11px; padding: 9px 11px; margin: 0 0 7px;
+        font-size: 13px; line-height: 1.6; color: var(--muted);
+      }
+      .split strong { color: var(--split); }
+      .split .x { font-weight: 800; color: var(--split); }
+      .no-split { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0 0 7px; }
+      .tag {
+        display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 9px;
+        font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 1.5px 6px; border-radius: 99px; border: 1px solid; vertical-align: 1.5px;
+      }
+      .tag.fact { color: #2fa866; border-color: #2fa866; }
+      .tag.inference { color: var(--gold); border-color: var(--gold); }
+      .tag.conjecture { color: #8b6ff0; border-color: #8b6ff0; }
+      .trace { font-family: "IBM Plex Mono", monospace; font-size: 11px; line-height: 1.75; color: var(--muted); }
+      .trace b { color: var(--ink); font-weight: 600; }
+      .trace .pass { color: #2fa866; font-weight: 600; }
+      .trace .stall { color: var(--split); font-weight: 600; }
+      .receipt {
+        margin-top: 13px; padding-top: 10px; border-top: 1px dashed var(--line);
+        font-family: "IBM Plex Mono", monospace; font-size: 10.5px; line-height: 1.65; color: var(--muted);
+      }
+      .card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+      .card-actions button {
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+      }
+      .card-actions button:hover { border-color: var(--gold); }
+      .suggest-row { display: flex; flex-direction: column; gap: 7px; }
+      .suggest-btn {
+        display: flex; align-items: center; gap: 9px; text-align: left; width: 100%;
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 11px; padding: 8px 11px; font-size: 13px; line-height: 1.4;
+      }
+      .suggest-btn:hover { border-color: var(--gold); }
+      .suggest-btn i {
+        width: 24px; height: 24px; border-radius: 50%; flex: none; font-style: normal;
+        display: inline-flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 9.5px; font-weight: 800;
+      }
+      .suggest-btn b { font-weight: 800; }
+      .suggest-btn span { color: var(--muted); }
+      .suggest-btn .go { margin-left: auto; color: var(--gold); font-weight: 800; flex: none; }
+
+      /* ---------- roster ---------- */
+      .roster { margin-top: 16px; padding: 16px; }
+      .roster h2 { margin: 0 0 3px; font-size: 16px; font-weight: 800; }
+      .roster p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 760px; }
+      .roster-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line);
+        background: var(--panel-2); color: var(--ink); border-radius: 999px; padding: 7px 13px 7px 9px;
+        font-size: 13.5px; font-weight: 700;
+      }
+      .chip:hover { border-color: var(--gold); transform: translateY(-1px); }
+      .chip i {
+        width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+        font-style: normal; font-size: 9.5px; font-weight: 800; color: #fff; letter-spacing: 0.02em; flex: none;
+      }
+      .chip small { font-weight: 600; color: var(--muted); font-size: 11px; }
+      .how { margin-top: 16px; padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      @media (max-width: 760px) { .how { grid-template-columns: 1fr; gap: 12px; } }
+      .how h3 { margin: 0 0 5px; font-size: 13px; font-family: "IBM Plex Mono", monospace; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gold); }
+      .how p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+      .how p strong { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="lede">
+        <h1>Drop the thinkers. Find the path.</h1>
+        <p>Tell the board who to drop — <strong>“drop Galileo, Einstein, and Ramanujan”</strong> — and watch their discs fall the pegs. Close discs gravitate and lend each other strength. The prize is one lit path running all the way from the top of the board to the bottom, by any route.</p>
+      </div>
+
+      <div class="layout">
+        <section class="panel" aria-label="Plinko board">
+          <div class="stats">
+            <div class="stat"><div class="k">Depth reached</div><div class="v" id="statDepth">0 <small>/ 13 rows</small></div></div>
+            <div class="stat"><div class="k">Top → bottom path</div><div class="v" id="statPath">Not yet</div></div>
+            <div class="stat"><div class="k">Discs dropped</div><div class="v" id="statDiscs">0</div></div>
+            <div class="stat"><div class="k">Frontier box</div><div class="v" id="statFrontier">—</div></div>
+          </div>
+
+          <div class="axes" aria-label="The three axes">
+            <div class="axis"><b>X → CATEGORIES</b>
+              <p><strong>Motion · Light · Space·Time · Chance · Symmetry · Number.</strong> Each column is one category; a peg bounces the disc into a neighbouring one.</p></div>
+            <div class="axis"><b>Y ↓ DEPTH</b>
+              <p><strong>Surface concepts at the top, frontier at the bottom.</strong> This is the fall — every row down is harder than the one above.</p></div>
+            <div class="axis"><b>Z ⤢ MATHS ↔ PHYSICS</b>
+              <p><strong>Physics at the front, pure maths at the back.</strong> The flat board is the front view, looking straight down Z so they overlay. Drag sideways — <strong>90° left or right, no further</strong> — and the semi-transparent matrix turns side-on so the two sheets diverge.</p></div>
+          </div>
+
+          <div class="board-tools">
+            <div class="seg" role="group" aria-label="Board view">
+              <button id="view2d" aria-pressed="true">2D overlay</button>
+              <button id="view3d" aria-pressed="false">3D block</button>
+            </div>
+            <span class="board-hint" id="boardHint">front view · drag sideways to rotate ±90°</span>
+            <label class="rotate-wrap">⟲
+              <input type="range" id="rotateRange" min="-90" max="90" step="1" value="0"
+                aria-label="Rotate the matrix left or right, up to 90 degrees" />
+              ⟳ <output id="rotateVal">0°</output>
+            </label>
+            <span class="spacer"></span>
+            <button class="tool-btn" id="lookDownZ">Look down Z</button>
+            <button class="tool-btn" id="replayBoard">Replay drops</button>
+            <button class="tool-btn" id="saveBoard">Save board</button>
+            <button class="tool-btn" id="loadBoard">Load</button>
+            <input type="file" id="loadFile" accept="application/json" hidden />
+            <button class="tool-btn" id="exportPacket">Copy context packet</button>
+            <button class="tool-btn" id="resetBoard">Reset trails</button>
+            <button class="tool-btn" id="newBoard">New board</button>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="board" width="720" height="940" aria-label="Plinko board: X is six category columns, Y is thirteen rows of depth, Z is the maths to physics spectrum into the page. Discs fall from the top; lit pegs mark the path."></canvas>
+          </div>
+
+          <div class="inspector" id="inspector">
+            Each peg is a concept box at one crossing of the axes: its column is its category (X), its row is its depth (Y), and its colour's place on the maths↔physics spectrum is its Z. Tap a peg for its exact coordinates.
+          </div>
+
+          <div class="legend" id="legend"></div>
+        </section>
+
+        <div class="side">
+        <section class="panel chat" aria-label="Board chat">
+          <div class="chat-head">
+            <h2>Board chat</h2>
+            <p>Name who to drop, ask who should go next, or ask how deep the path runs. The board answers from the state of the pegs.</p>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="prompt-chips" id="promptChips"></div>
+          <form class="chat-form" id="chatForm">
+            <input id="chatInput" type="text" autocomplete="off" enterkeyhint="send"
+              placeholder="Drop Galileo, Einstein, and Ramanujan…" aria-label="Message the board" />
+            <button type="submit">Send</button>
+          </form>
+        </section>
+
+        <section class="panel explainers" aria-label="Explainer cards">
+          <h2>Explainer cards</h2>
+          <p>One card per disc dropped: what they did, where they agree with the other discs on the board, and related works still waiting to drop. Ask the chat to <em>explain</em> anyone. Labels keep it honest: <span class="tag fact">fact</span> documented history or observed on the board · <span class="tag inference">inference</span> computed from the discs' profiles · <span class="tag conjecture">conjecture</span> a suggested move, not a promise.</p>
+          <div class="cards" id="cards">
+            <div class="cards-empty" id="cardsEmpty">No discs yet. Drop Galileo, Einstein, and Ramanujan and their cards land here — with the points where a physicist, a relativist, and a number theorist actually meet.</div>
+          </div>
+        </section>
+        </div>
+      </div>
+
+      <section class="panel roster" aria-label="Thinker roster">
+        <h2>The discs</h2>
+        <p>Every disc enters above its strongest category (X), sits somewhere on the maths↔physics spectrum (Z, shown on its card), and carries a strength in each of the six categories. Nobody is strong everywhere — and a maths disc falling with a physics disc earns a convergence bonus where they meet. Tap a name to drop that disc, or name a crew in the chat.</p>
+        <div class="roster-grid" id="rosterGrid"></div>
+      </section>
+
+      <section class="panel how" aria-label="How it works">
+        <div>
+          <h3>The three axes</h3>
+          <p><strong>X is categories</strong> across, <strong>Y is depth</strong> down — that has to be the fall — and <strong>Z is the maths↔physics spectrum</strong> into the page. The flat board is the block seen looking straight down Z: the combined overlay, where a maths disc and a physics disc can land on the very same peg. Drag the board sideways (or use the rotation slider) and the semi-transparent matrix turns <strong>up to 90° left or right</strong>: physics sheet at the front, pure maths sheet at the back, the divergence between them opening up. <strong>Look down Z</strong> snaps back to the front angle where they all converge.</p>
+        </div>
+        <div>
+          <h3>Gravitation</h3>
+          <p>Discs falling near each other <strong>pull together</strong> and lend strength where a companion is stronger. A box none of them could pass alone can open for the cluster — and a stalled disc stays as a foothold that still helps the next drop.</p>
+        </div>
+        <div>
+          <h3>The prize</h3>
+          <p>Boxes a disc passes stay lit, and boxes that stop a disc <strong>crack</strong> — each attempt makes the next push easier. Win by lighting one continuous path from the top row to the bottom. It does not matter how it travels.</p>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= data ================= */
+      /* The three axes:
+         X = category (the six columns, physics end to maths end)
+         Y = depth (13 rows, surface concepts to frontier — the fall)
+         Z = maths <-> physics spectrum, into the page (-1 maths, +1 physics).
+         The 2D board looks straight down Z: the combined overlay where
+         maths and physics discs converge on the same pegs. */
+      var DOMAINS = [
+        { name: "Motion & Gravity", short: "Motion", color: "#e8930c", z: 0.85 },
+        { name: "Light & Fields", short: "Light", color: "#17a2b8", z: 0.8 },
+        { name: "Space & Time", short: "Space·Time", color: "#8b6ff0", z: 0.35 },
+        { name: "Number & Pattern", short: "Number", color: "#2fa866", z: -0.9 },
+        { name: "Symmetry & Structure", short: "Symmetry", color: "#e0528f", z: -0.65 },
+        { name: "Chance & Heat", short: "Chance", color: "#f0643c", z: 0.15 }
+      ];
+      /* column -> domain index, ordered so neighbouring categories are kin */
+      var X_ORDER = [0, 1, 2, 5, 4, 3];
+      var CONCEPTS = [
+        ["Falling bodies","Inertia","Projectile arcs","Orbits","Momentum","Pendulums","Least action","Gravitation","Tides & precession","Three-body chaos","Geodesics","Gravitational waves","Quantum gravity"],
+        ["Shadows & rays","Refraction","Spectra","Interference","Electromagnetism","Field lines","Radiation pressure","Photoelectric effect","Lasers","Quantum electrodynamics","Gauge fields","Vacuum fluctuations","Unified field"],
+        ["Geometry of place","Coordinates","Relativity of motion","Curved space","Time dilation","Horizons","Cosmology","Expansion","Singularities","Wormholes","Arrow of time","Spacetime foam","Emergent time"],
+        ["Counting","Primes","Fractions & ratios","Infinite series","Partitions","Modular forms","Zeta zeros","Diophantine depth","Transcendence","Random matrices","The Langlands web","Mock theta functions","Absolute infinity"],
+        ["Mirror & rotation","Platonic forms","Groups","Conservation laws","Crystals","Topology","Lie algebras","The E8 lattice","Dualities","Category webs","Symmetry breaking","Exceptional structures","Final symmetry"],
+        ["Dice & odds","Error curves","Entropy","Brownian motion","Statistical mechanics","Quantum jumps","Uncertainty","Entanglement","Decoherence","Information","Black-hole entropy","Quantum chaos","The measurement problem"]
+      ];
+      /* profile order matches DOMAINS */
+      var THINKERS = [
+        { name: "Galileo", field: "Physics", p: [9,4,3,5,4,2] },
+        { name: "Newton", field: "Physics · Math", p: [10,6,5,8,6,3] },
+        { name: "Einstein", field: "Physics", p: [8,9,10,6,8,5] },
+        { name: "Ramanujan", field: "Math", p: [2,1,2,10,7,6] },
+        { name: "Euler", field: "Math", p: [7,4,3,10,8,5] },
+        { name: "Gauss", field: "Math · Physics", p: [6,5,4,10,7,8] },
+        { name: "Noether", field: "Math · Physics", p: [5,4,6,7,10,3] },
+        { name: "Curie", field: "Physics", p: [4,7,3,5,4,7] },
+        { name: "Maxwell", field: "Physics", p: [6,10,5,7,8,6] },
+        { name: "Planck", field: "Physics", p: [5,8,5,7,6,9] },
+        { name: "Bohr", field: "Physics", p: [5,8,6,6,7,9] },
+        { name: "Heisenberg", field: "Physics", p: [5,7,6,7,8,10] },
+        { name: "Schrödinger", field: "Physics", p: [6,7,6,8,8,9], alias: ["schrodinger"] },
+        { name: "Dirac", field: "Physics · Math", p: [7,9,8,9,10,8] },
+        { name: "Feynman", field: "Physics", p: [8,10,7,8,7,9] },
+        { name: "Turing", field: "Math", p: [3,3,4,9,8,7] },
+        { name: "Gödel", field: "Math", p: [2,1,5,9,9,4], alias: ["godel"] },
+        { name: "Cantor", field: "Math", p: [1,1,4,10,8,5] },
+        { name: "Euclid", field: "Math", p: [5,3,4,8,10,2] },
+        { name: "Archimedes", field: "Math · Physics", p: [9,3,3,8,7,3] },
+        { name: "Leibniz", field: "Math · Physics", p: [7,4,5,9,7,6] },
+        { name: "Faraday", field: "Physics", p: [6,10,4,4,5,4] },
+        { name: "Hubble", field: "Physics", p: [7,8,9,5,4,5] },
+        { name: "Hawking", field: "Physics", p: [8,7,10,7,7,8] },
+        { name: "Lovelace", field: "Math", p: [2,2,3,9,8,6] },
+        { name: "Riemann", field: "Math", p: [5,3,9,10,9,4] },
+        { name: "Poincaré", field: "Math · Physics", p: [7,5,8,9,9,8], alias: ["poincare"] },
+        { name: "Boltzmann", field: "Physics", p: [6,5,4,7,6,10] },
+        { name: "Kepler", field: "Physics · Math", p: [9,5,5,8,7,4] },
+        { name: "Hypatia", field: "Math", p: [5,4,4,8,7,3] }
+      ];
+      THINKERS.forEach(function (t) {
+        var best = 0;
+        t.p.forEach(function (v, i) { if (v > t.p[best]) best = i; });
+        t.primary = best;
+        t.color = DOMAINS[best].color;
+        t.initials = t.name.slice(0, 2).toUpperCase();
+        /* Z: where this disc sits on the maths<->physics spectrum.
+           Field sets the home side; profile tilts it. Inference, not measurement. */
+        var base = t.field === "Physics" ? 0.8 : t.field === "Math" ? -0.8
+          : t.field.indexOf("Physics") === 0 ? 0.25 : -0.25;
+        var tilt = ((t.p[0] + t.p[1]) - (t.p[3] + t.p[4])) /
+          (t.p[0] + t.p[1] + t.p[3] + t.p[4]);
+        t.z = Math.max(-1, Math.min(1, base + 0.2 * tilt));
+        t.entryCol = X_ORDER.indexOf(best);
+      });
+
+      /* Dossiers: the work, the gist, and real connection points to
+         other discs. Link notes are looked up in both directions. */
+      var DOSSIER = {
+        "Galileo": { work: "Dialogue Concerning the Two Chief World Systems (1632)",
+          blurb: "Turned the telescope on Jupiter's moons and argued that falling bodies accelerate together regardless of weight. His principle that motion needs no cause — only change of motion does — is where modern physics starts.",
+          links: { "Newton": "Galileo's inertia became Newton's first law; Newton said he stood on the shoulders of giants.",
+                   "Kepler": "Contemporaries who both backed a Sun-centred system — Kepler wrote to Galileo urging him to say so publicly.",
+                   "Einstein": "Galilean relativity — physics is the same in any steadily moving frame — is the seed Einstein grew into special relativity.",
+                   "Archimedes": "Galileo modelled himself on Archimedes, writing on floating bodies and centres of gravity in his style." } },
+        "Newton": { work: "Philosophiæ Naturalis Principia Mathematica (1687)",
+          blurb: "Three laws of motion and universal gravitation in one book: the same pull that drops an apple holds the Moon. He also co-invented calculus and split white light into its spectrum.",
+          links: { "Einstein": "Einstein kept Newton's laws as the slow-speed limit but replaced gravity-as-force with curved spacetime.",
+                   "Leibniz": "Independent co-inventors of calculus who fought a bitter priority war over who was first.",
+                   "Kepler": "Newton derived Kepler's three planetary laws from gravitation — observation explained by mechanism.",
+                   "Euclid": "The Principia is written as geometry, proposition by proposition, in deliberate imitation of Euclid's Elements." } },
+        "Einstein": { work: "“On the Electrodynamics of Moving Bodies” (1905); general relativity (1915)",
+          blurb: "In one year: light comes in quanta, atoms are real, space and time bend with motion, and E = mc². A decade later gravity itself became the curvature of spacetime.",
+          links: { "Maxwell": "Maxwell's equations fixed the speed of light; Einstein took that seriously and let space and time flex instead.",
+                   "Bohr": "Their decades-long debate over quantum mechanics — “God does not play dice” — sharpened both theories.",
+                   "Riemann": "General relativity is built on Riemann's geometry of curved spaces, written sixty years earlier.",
+                   "Hubble": "Hubble's expanding universe overruled Einstein's static one; Einstein visited and conceded the point." } },
+        "Ramanujan": { work: "The Notebooks (1903–1920); papers with G. H. Hardy",
+          blurb: "A clerk from Madras with almost no formal training who filled notebooks with thousands of identities — partitions, continued fractions, mock theta functions — most of which proved true and some of which still feed physics.",
+          links: { "Euler": "Ramanujan worked in Euler's tradition of infinite series and partitions, pushing it to depths Euler never reached.",
+                   "Gauss": "Both saw number patterns whole: Gauss on primes, Ramanujan on partitions and congruences that look like magic until proved.",
+                   "Hypatia": "A thematic link across 1,500 years — Hypatia commented on Diophantus; Ramanujan's genius ran on Diophantine equations." } },
+        "Euler": { work: "Introductio in analysin infinitorum (1748)",
+          blurb: "The most prolific mathematician in history. He gave us e, i, π in one identity, the function notation f(x), graph theory, and the analysis of infinite series that everyone after him built on.",
+          links: { "Riemann": "Euler's product formula for the zeta function is the seed of Riemann's hypothesis.",
+                   "Gauss": "Gauss inherited Euler's analysis and number theory and made them rigorous.",
+                   "Leibniz": "Euler carried Leibniz's calculus notation into the standard language of mathematics." } },
+        "Gauss": { work: "Disquisitiones Arithmeticae (1801)",
+          blurb: "“Prince of mathematicians”: number theory founded in one book, the orbit of Ceres predicted from three sightings, the error curve, and private doubts that Euclid's geometry was the only one.",
+          links: { "Riemann": "Gauss's student; his geometry lecture grew from Gauss's work on curved surfaces.",
+                   "Euclid": "Gauss quietly explored geometries where Euclid's parallel postulate fails — then kept it to himself.",
+                   "Boltzmann": "The bell curve Gauss used for astronomical errors became the statistical backbone of Boltzmann's kinetic theory." } },
+        "Noether": { work: "“Invariante Variationsprobleme” (1918)",
+          blurb: "Noether's theorem: every symmetry of nature yields a conservation law — time symmetry gives energy, space symmetry gives momentum. It is the deepest organising idea in modern physics.",
+          links: { "Einstein": "Invited to Göttingen to help with general relativity's energy puzzle; her theorem was the answer.",
+                   "Dirac": "Dirac's quantum mechanics runs on the symmetry principles Noether made precise." } },
+        "Curie": { work: "Researches on Radioactive Substances (1903 thesis)",
+          blurb: "Discovered polonium and radium, coined “radioactivity”, and remains the only person with Nobel Prizes in two different sciences. She carried test tubes of glowing salts in her pockets.",
+          links: { "Bohr": "Her radioactive decay data — atoms transforming at random — fed the quantum picture Bohr built.",
+                   "Boltzmann": "Radioactive decay is statistics made visible: each atom a coin flip, the ensemble exact — Boltzmann's world." } },
+        "Maxwell": { work: "A Treatise on Electricity and Magnetism (1873)",
+          blurb: "Four equations unifying electricity, magnetism, and light: light itself is an electromagnetic wave. He also founded statistical mechanics with the distribution of molecular speeds.",
+          links: { "Faraday": "Faraday saw field lines with his mind's eye; Maxwell turned them into mathematics.",
+                   "Boltzmann": "Together they built kinetic theory — Maxwell's speed distribution, Boltzmann's entropy.",
+                   "Newton": "Maxwell's fields replaced Newton's action-at-a-distance with influences travelling at light speed." } },
+        "Planck": { work: "“On the Law of Distribution of Energy in the Normal Spectrum” (1900)",
+          blurb: "To fit black-body radiation he reluctantly supposed energy comes in packets — quanta. The constant h he introduced now underwrites all of quantum physics.",
+          links: { "Einstein": "Einstein took Planck's quanta literally and explained the photoelectric effect with them.",
+                   "Boltzmann": "Planck borrowed Boltzmann's entropy formula S = k log W — and the constant k is named for Boltzmann.",
+                   "Bohr": "Bohr put Planck's quantum into the atom and got spectral lines out." } },
+        "Bohr": { work: "“On the Constitution of Atoms and Molecules” (1913)",
+          blurb: "Electrons in fixed orbits, jumping between them in quantum leaps. Later, complementarity: wave and particle are two faces of one thing, and both descriptions are needed.",
+          links: { "Heisenberg": "Bohr's Copenhagen institute was Heisenberg's home; together they framed the standard interpretation of quantum mechanics.",
+                   "Schrödinger": "Allies in building quantum theory, rivals over what it means — Schrödinger's cat was aimed at Bohr's view." } },
+        "Heisenberg": { work: "“On the Perceptual Content of Quantum Theoretical Kinematics” (1927)",
+          blurb: "The uncertainty principle: position and momentum cannot both be sharp, not from clumsy instruments but from nature's structure. He also built the first quantum mechanics, as matrices.",
+          links: { "Schrödinger": "Matrix mechanics and wave mechanics looked like rival theories until shown to be the same theory in two languages.",
+                   "Dirac": "Dirac's transformation theory unified Heisenberg's and Schrödinger's versions in one framework." } },
+        "Schrödinger": { work: "“Quantisation as an Eigenvalue Problem” (1926)",
+          blurb: "The wave equation that governs quantum systems, written in a burst over Christmas 1925. His cat — alive and dead until looked at — still probes what measurement means.",
+          links: { "Einstein": "The cat grew out of correspondence with Einstein, both uneasy with quantum randomness.",
+                   "Dirac": "Dirac made Schrödinger's equation relativistic and found antimatter hiding inside." } },
+        "Dirac": { work: "The Principles of Quantum Mechanics (1930)",
+          blurb: "Merged quantum mechanics with relativity in one equation and predicted antimatter before anyone saw it. His bra-ket notation is still the daily language of the field.",
+          links: { "Feynman": "Feynman's path integrals and QED stand directly on Dirac's formulation of quantum theory.",
+                   "Hawking": "Both held Newton's Lucasian chair at Cambridge — Dirac, then Hawking a generation later." } },
+        "Feynman": { work: "“Space-Time Approach to Quantum Electrodynamics” (1949); The Feynman Lectures",
+          blurb: "Rebuilt quantum electrodynamics with path integrals — a particle takes every possible route at once — and diagrams that turned impossible calculations into pictures. Also bongo drums.",
+          links: { "Maxwell": "QED is Maxwell's electromagnetism made quantum; Feynman's diagrams compute how light and matter trade energy." } },
+        "Turing": { work: "“On Computable Numbers” (1936)",
+          blurb: "Defined computation itself with an imaginary machine, proved some problems no machine can solve, broke Enigma at Bletchley Park, and asked whether machines can think.",
+          links: { "Gödel": "Turing's halting problem is Gödel's incompleteness translated into machines: limits no formalism escapes.",
+                   "Lovelace": "Lovelace imagined the Analytical Engine weaving algebra; Turing made the idea precise a century later.",
+                   "Cantor": "Turing's proof reuses Cantor's diagonal argument — list everything, then build the thing not on the list." } },
+        "Gödel": { work: "“On Formally Undecidable Propositions” (1931)",
+          blurb: "Any consistent system rich enough for arithmetic contains truths it cannot prove. The dream of a complete, self-certifying mathematics ended with one paper, written at 25.",
+          links: { "Einstein": "Close friends at Princeton; Gödel found a rotating-universe solution to Einstein's equations allowing time travel, to Einstein's discomfort.",
+                   "Cantor": "Gödel proved Cantor's continuum hypothesis could not be disproved from the standard axioms." } },
+        "Cantor": { work: "“On a Property of the Collection of All Real Algebraic Numbers” (1874)",
+          blurb: "Infinity comes in sizes: the reals outnumber the rationals, provably, by diagonal argument. Set theory — the foundation under all modern math — starts here.",
+          links: { "Riemann": "Cantor's set theory grew out of questions about trigonometric series, Riemann's territory." } },
+        "Euclid": { work: "Elements (c. 300 BC)",
+          blurb: "Thirteen books that organised geometry into definitions, postulates, and proof — the template for rigorous argument for two thousand years, and still the most successful textbook ever.",
+          links: { "Archimedes": "Archimedes built on Euclid's foundations and out-built everyone: pi bounded, volumes weighed, levers formalised.",
+                   "Hypatia": "Hypatia taught and commented on the Greek mathematical tradition Euclid founded, in Alexandria." } },
+        "Archimedes": { work: "On Floating Bodies; The Method",
+          blurb: "Buoyancy, the lever, pi to three figures, volumes of spheres — and in The Method, slicing shapes into infinitely thin pieces, integral calculus 1,800 years early.",
+          links: { "Newton": "Archimedes' method of exhaustion is calculus in embryo; Newton completed what he started." } },
+        "Leibniz": { work: "“Nova Methodus pro Maximis et Minimis” (1684)",
+          blurb: "Calculus with the notation we still use, binary arithmetic, a calculating machine, and the dream of a universal symbolic language in which disputes could be settled by calculation.",
+          links: { "Lovelace": "Leibniz's binary and calculating machines are the headwaters of the computing Lovelace and Turing later mapped." } },
+        "Faraday": { work: "Experimental Researches in Electricity (1839–1855)",
+          blurb: "A bookbinder's apprentice who discovered electromagnetic induction — the generator and motor in one insight — and pictured invisible lines of force filling space. Almost no mathematics; all experiment.",
+          links: { "Einstein": "Einstein kept portraits of Faraday, Maxwell, and Newton on his study wall — his chosen lineage." } },
+        "Hubble": { work: "“A Relation between Distance and Radial Velocity among Extra-Galactic Nebulae” (1929)",
+          blurb: "Galaxies recede in proportion to their distance: the universe is expanding. He also proved the “nebulae” are galaxies beyond our own, enlarging the cosmos at a stroke.",
+          links: { "Hawking": "Hawking's cosmology — singularities, black holes, the early universe — works in the expanding cosmos Hubble revealed." } },
+        "Hawking": { work: "“Particle Creation by Black Holes” (1974); A Brief History of Time",
+          blurb: "Black holes are not perfectly black: they glow, with a temperature, and slowly evaporate. With Penrose he proved singularities are generic in general relativity.",
+          links: { "Boltzmann": "Black-hole entropy, S proportional to area, is Boltzmann's S = k log W written on a horizon.",
+                   "Einstein": "Hawking radiation is where Einstein's gravity and quantum theory first collide — and neither wins cleanly." } },
+        "Lovelace": { work: "Notes on the Analytical Engine (1843)",
+          blurb: "Translating a paper on Babbage's unbuilt computer, she added notes three times its length — including the first algorithm intended for a machine, and the vision that it might weave music and images, not just numbers.",
+          links: { "Euler": "Her algorithm computed Bernoulli numbers, a sequence Euler had studied a century before." } },
+        "Riemann": { work: "“On the Hypotheses which lie at the Bases of Geometry” (1854); the zeta paper (1859)",
+          blurb: "In one lecture, geometry for any curved space; in one short paper, the hypothesis about prime numbers that still resists proof. Two of the deepest ideas in mathematics from a man dead at 39.",
+          links: { "Poincaré": "Poincaré built topology on Riemann's surfaces and asked the shape-of-space question Riemann made possible." } },
+        "Poincaré": { work: "Analysis Situs (1895); Science and Hypothesis (1902)",
+          blurb: "Founded topology, discovered chaos in the three-body problem, and came within a step of special relativity before Einstein. The last person to master all of mathematics and physics at once.",
+          links: { "Newton": "Poincaré showed Newton's three-body problem has no tidy solution — determinism with chaos inside it.",
+                   "Einstein": "Poincaré had the Lorentz transformations and the relativity principle; Einstein had the physical reinterpretation." } },
+        "Boltzmann": { work: "Lectures on Gas Theory (1896–1898)",
+          blurb: "Entropy is probability: S = k log W. Heat, pressure, and irreversibility emerge from atoms in motion — a view he defended against most of physics, and which won.",
+          links: {} },
+        "Kepler": { work: "Astronomia Nova (1609); Harmonices Mundi (1619)",
+          blurb: "Planets move in ellipses, sweeping equal areas in equal times, with periods tied to distance — wrung from Tycho Brahe's data by years of calculation he hated and did anyway.",
+          links: { "Hypatia": "Both astronomer-mathematicians working the geometry of the heavens — Kepler with ellipses, Hypatia with Ptolemy's tables." } },
+        "Hypatia": { work: "Commentaries on Diophantus and Apollonius (c. 400 AD)",
+          blurb: "Alexandria's leading mathematician and astronomer, teaching geometry and the motions of the heavens, editing and commenting on the Greek canon. Murdered by a mob in 415; her works survive through others' citations.",
+          links: {} }
+      };
+      function linkNote(a, b) {
+        var da = DOSSIER[a], db = DOSSIER[b];
+        if (da && da.links[b]) return da.links[b];
+        if (db && db.links[a]) return db.links[a];
+        return null;
+      }
+      /* Hard splits: where two lines of thought do not reconcile —
+         stated plainly so the dead ends are visible, not smoothed over. */
+      var SPLITS = {
+        "Einstein": {
+          "Bohr": "Irreconcilable in their lifetimes. Bohr: quantum mechanics is complete and complementarity is final. Einstein: “God does not play dice” — a complete theory cannot leave reality to chance. The EPR argument vs Bohr's reply was never settled between them; experiments later sided with quantum mechanics, but Einstein's demand for a deeper account remains open.",
+          "Heisenberg": "Einstein never accepted uncertainty as a limit on reality itself rather than on knowledge. Heisenberg's principle stands experimentally; the philosophical split — is nature fundamentally probabilistic? — is still a live dead end between relativity's determinism and quantum chance.",
+          "Poincaré": "A priority-and-meaning split: Poincaré had the mathematics of relativity first but kept the ether; Einstein discarded it. They never agreed on what the theory was about." },
+        "Schrödinger": {
+          "Bohr": "The cat was an attack, not a mascot: Schrödinger held that Bohr's Copenhagen view — no definite state until measured — leads to absurdity at everyday scale. Measurement remains the unresolved seam of quantum theory." },
+        "Newton": {
+          "Leibniz": "The calculus priority war was never reconciled: rival claims, a rigged Royal Society report, and two notations dividing European mathematics for a century. The mathematics merged; the men did not.",
+          "Maxwell": "Newton's gravity acts instantly across empty space — a notion Newton himself called absurd. Maxwell's fields, travelling at light speed, mark action-at-a-distance as a dead end: superseded, not reconciled.",
+          "Faraday": "Same dead end from the experimental side: Faraday's lines of force filling space leave no room for Newton's instant action across a void." },
+        "Galileo": {
+          "Kepler": "Galileo never accepted Kepler's ellipses, holding to perfect circles for planetary orbits to the end. On the shape of the heavens the two founders of modern astronomy split, and Galileo was simply wrong." },
+        "Planck": {
+          "Boltzmann": "Planck long resisted Boltzmann's atomism — atoms as real things, entropy as probability. He used Boltzmann's formula while rejecting the worldview under it; the split only closed when atoms became undeniable." },
+        "Poincaré": {
+          "Cantor": "Poincaré called Cantor's set theory a disease from which mathematics would recover. Cantor's infinities won the foundations, but Poincaré's warning — that unrestricted set formation breeds paradox — proved partly right." },
+        "Euclid": {
+          "Riemann": "Euclid's parallel postulate as a necessary truth is a dead end: Riemann's geometry shows consistent spaces where it fails, and Einstein's universe uses one. Two thousand years of certainty, ended.",
+          "Gauss": "Gauss saw the same dead end and hid it, fearing the “clamour of the Boeotians”. The split between Euclid's geometry and possible geometries stayed unpublished in his desk." },
+        "Turing": {
+          "Lovelace": "Lovelace's objection — a machine “has no pretensions whatever to originate anything” — is the original hard split over machine intelligence. Turing answered it point by point a century later; the argument is still running." },
+        "Hawking": {
+          "Einstein": "At a black hole's centre, Einstein's relativity demands a singularity and quantum theory forbids the information loss Hawking radiation implies. The two theories do not reconcile there — this is the deepest open dead end in physics, and Hawking's own work exposed it.",
+          "Boltzmann": "If black holes evaporate completely, Boltzmann's entropy bookkeeping — information conserved in the counting of states — breaks. Whether the information escapes is unresolved." },
+        "Ramanujan": {
+          "Euler": "Not a quarrel but a method split: Euler's tradition is proof from stated principles; Ramanujan arrived by intuition he attributed to his goddess and often could not show the road. Hardy spent years forcing the two methods to meet — some notebook claims took a century to prove." }
+      };
+      function splitNote(a, b) {
+        if (SPLITS[a] && SPLITS[a][b]) return SPLITS[a][b];
+        if (SPLITS[b] && SPLITS[b][a]) return SPLITS[b][a];
+        return null;
+      }
+      function thinkerByName(name) {
+        for (var i = 0; i < THINKERS.length; i++) if (THINKERS[i].name === name) return THINKERS[i];
+        return null;
+      }
+
+      /* ================= state ================= */
+      var COLS = 6, ROWS = 13;
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var state = {
+        seed: 2026,
+        cells: [],
+        discs: [],
+        edges: [],          /* {a:cell, b:cell} lit trail segments */
+        edgeKeys: {},
+        dropped: 0,
+        deepest: -1,
+        pathCells: null,    /* array of cells when top->bottom connected */
+        view: "2d",
+        batchSeq: 0,
+        batches: {},        /* id -> {remaining, names, gravitated} */
+        particles: [],
+        cards: {},          /* thinker name -> explainer card record */
+        cardOrder: [],
+        dropHistory: []     /* batches of names, for replay */
+      };
+
+      function mulberry(seed) {
+        return function () {
+          seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+          var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+          t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+
+      function buildBoard(seed) {
+        var rand = mulberry(seed);
+        state.cells = [];
+        for (var row = 0; row < ROWS; row++) {
+          for (var col = 0; col < COLS; col++) {
+            var dom = X_ORDER[col];   /* X: this column is always this category */
+            state.cells.push({
+              col: col, row: row, domain: dom, z: DOMAINS[dom].z,
+              label: CONCEPTS[dom][row],
+              diff: 3.0 + row * 0.6 + (rand() - 0.5) * 0.9,
+              lit: false, attempts: 0, blocked: false, litBy: null,
+              zSides: {}   /* which sides of Z have passed this peg */
+            });
+          }
+        }
+        state.discs = [];
+        state.edges = [];
+        state.edgeKeys = {};
+        state.deepest = -1;
+        state.pathCells = null;
+        state.particles = [];
+      }
+      function cellAt(col, row) { return state.cells[row * COLS + col]; }
+      function effDiff(cell) { return cell.diff - Math.min(2.4, cell.attempts * 0.6); }
+
+      /* ================= core decision =================
+         A peg deflects a disc into a neighbouring category (X-1 or X+1),
+         one row deeper (Y). No riding one column straight down.
+         Margin = own strength in that category
+                + synergy from nearby discs (companions lend where
+                  they are stronger; settled discs lend at half rate)
+                + cluster bonus for falling together
+                + convergence bonus when companions sit on the opposite
+                  side of Z (maths falling with physics)
+                + foothold bonus if the box is already lit
+                - the box's (cracked) difficulty
+                - gravitation pull toward the cluster's centre
+                + a little plinko luck.
+         Best margin wins; if even the best is negative, the disc
+         stalls against that box and cracks it. */
+      function decide(disc) {
+        var nextRow = disc.row + 1;
+        if (nextRow >= ROWS) return { exit: true };
+        var others = state.discs.filter(function (o) {
+          return o !== disc && o.state !== "waiting" &&
+            Math.abs(o.row - disc.row) <= 3 && Math.abs(o.col - disc.col) <= 4;
+        });
+        var active = others.filter(function (o) { return o.state === "falling" || o.state === "pausing"; });
+        var centroid = disc.col;
+        if (active.length) {
+          centroid = active.reduce(function (s, o) { return s + o.col; }, 0) / active.length;
+        }
+        var best = null;
+        for (var dc = -1; dc <= 1; dc += 2) {
+          var c = Math.round(disc.col) + dc;
+          if (c < 0 || c >= COLS) continue;
+          var cell = cellAt(c, nextRow);
+          var own = disc.thinker.p[cell.domain];
+          var syn = 0;
+          others.forEach(function (o) {
+            var rate = (o.state === "falling" || o.state === "pausing") ? 0.55 : 0.275;
+            syn += Math.max(0, o.thinker.p[cell.domain] - own) * rate;
+          });
+          syn = Math.min(3.5, syn);
+          var cluster = Math.min(0.8, active.length * 0.4);
+          var conv = Math.min(0.7, 0.35 * active.filter(function (o) {
+            return o.thinker.z * disc.thinker.z < 0;
+          }).length);
+          /* foothold bonus only from earlier drops, not the leader
+             of this same fall — companions help via synergy instead */
+          var foothold = cell.lit && cell.litBatch !== disc.batch ? 1.2 : 0;
+          var margin = own + syn + cluster + conv + foothold
+            - effDiff(cell)
+            - (active.length ? 0.12 * Math.abs(c - centroid) : 0)
+            + (Math.random() - 0.5) * 0.5;
+          if (!best || margin > best.margin) {
+            best = { cell: cell, margin: margin, own: own, syn: syn + cluster, conv: conv };
+          }
+        }
+        return best;
+      }
+
+      /* ================= path check (BFS over lit boxes) ================= */
+      function findPath() {
+        var prev = {}, seen = {}, queue = [];
+        for (var c = 0; c < COLS; c++) {
+          var top = cellAt(c, 0);
+          if (top.lit) { seen[top.row * COLS + top.col] = true; prev[top.row * COLS + top.col] = null; queue.push(top); }
+        }
+        while (queue.length) {
+          var cur = queue.shift();
+          if (cur.row === ROWS - 1) {
+            var path = [], node = cur;
+            while (node) { path.unshift(node); node = prev[node.row * COLS + node.col]; }
+            return path;
+          }
+          for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+            var r = cur.row + dr, cc = cur.col + dc;
+            if (r < 0 || r >= ROWS || cc < 0 || cc >= COLS) continue;
+            var n = cellAt(cc, r);
+            var key = r * COLS + cc;
+            if (n.lit && !seen[key]) { seen[key] = true; prev[key] = cur; queue.push(n); }
+          }
+        }
+        return null;
+      }
+
+      function frontierCells() {
+        var blocked = state.cells.filter(function (c) { return c.blocked && !c.lit; });
+        if (!blocked.length) return [];
+        var maxRow = Math.max.apply(null, blocked.map(function (c) { return c.row; }));
+        return blocked.filter(function (c) { return c.row === maxRow; });
+      }
+
+      /* Who should drop next? Read the frontier boxes and find the
+         thinkers whose strengths cover what is stopping the path. */
+      function suggestCrew() {
+        var front = frontierCells();
+        var targets;
+        if (front.length) {
+          targets = front;
+        } else if (state.deepest >= 0 && state.deepest < ROWS - 1) {
+          targets = state.cells.filter(function (c) { return c.row === state.deepest + 1; });
+        } else {
+          return null;
+        }
+        var scored = THINKERS.map(function (t) {
+          var score = 0;
+          targets.forEach(function (cell) { score = Math.max(score, t.p[cell.domain] - effDiff(cell)); });
+          return { t: t, score: score };
+        }).sort(function (a, b) { return b.score - a.score; });
+        var crew = [scored[0].t];
+        /* add a complement: strongest where the first pick is weak,
+           weighted toward the frontier categories */
+        var comp = THINKERS.filter(function (t) { return t !== crew[0]; }).map(function (t) {
+          var s = 0;
+          for (var d = 0; d < 6; d++) s += Math.max(0, t.p[d] - crew[0].p[d]);
+          targets.forEach(function (cell) { s += t.p[cell.domain] * 0.6; });
+          return { t: t, s: s };
+        }).sort(function (a, b) { return b.s - a.s; });
+        crew.push(comp[0].t);
+        var third = THINKERS.filter(function (t) { return crew.indexOf(t) < 0; }).map(function (t) {
+          var s = 0;
+          for (var d = 0; d < 6; d++) {
+            var have = Math.max(crew[0].p[d], crew[1].p[d]);
+            s += Math.max(0, t.p[d] - have);
+          }
+          return { t: t, s: s };
+        }).sort(function (a, b) { return b.s - a.s; });
+        crew.push(third[0].t);
+        return { crew: crew, targets: targets };
+      }
+
+      function tag(kind) { return '<span class="tag ' + kind + '">' + kind + '</span>'; }
+      /* Bridge disc: who could pass a stalled box, counting synergy
+         from discs already settled near it. An estimate, labelled so. */
+      function bridgeFor(cell) {
+        var near = state.discs.filter(function (o) {
+          return o.state !== "waiting" &&
+            Math.abs(o.row - (cell.row - 1)) <= 3 && Math.abs(o.col - cell.col) <= 4;
+        });
+        var scored = THINKERS.map(function (t) {
+          var own = t.p[cell.domain], syn = 0;
+          near.forEach(function (o) {
+            var rate = (o.state === "falling" || o.state === "pausing") ? 0.55 : 0.275;
+            syn += Math.max(0, o.thinker.p[cell.domain] - own) * rate;
+          });
+          syn = Math.min(3.5, syn);
+          return { t: t, own: own, syn: syn, margin: own + syn - effDiff(cell) };
+        }).sort(function (a, b) { return b.margin - a.margin; });
+        return scored[0];
+      }
+
+      /* ================= chat UI ================= */
+      var messagesEl = document.getElementById("messages");
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function addMsg(html, cls, action) {
+        var div = document.createElement("div");
+        div.className = "msg " + cls;
+        div.innerHTML = html;
+        if (action) {
+          var btn = document.createElement("button");
+          btn.className = "act";
+          btn.type = "button";
+          btn.textContent = action.label;
+          btn.addEventListener("click", function () { action.run(); });
+          div.appendChild(document.createElement("br"));
+          div.appendChild(btn);
+        }
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+      }
+      function boardSay(html, action) { return addMsg(html, "board", action); }
+      function eventSay(html) { return addMsg(html, "event"); }
+      function joinNames(names) {
+        if (names.length === 1) return names[0];
+        return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+      }
+
+      /* ================= explainer cards ================= */
+      var cardsEl = document.getElementById("cards");
+      function ensureCard(thinker) {
+        var rec = state.cards[thinker.name];
+        if (rec) return rec;
+        var empty = document.getElementById("cardsEmpty");
+        if (empty) empty.remove();
+        var d = DOSSIER[thinker.name] || { work: "", blurb: "", links: {} };
+        var el = document.createElement("article");
+        el.className = "card";
+        el.id = "card-" + thinker.name;
+        var bars = DOMAINS.map(function (dom, i) {
+          return '<div class="bar"><span>' + dom.short + '</span>' +
+            '<span class="track"><span class="fill" style="display:block;width:' + (thinker.p[i] * 10) +
+            '%;background:' + dom.color + '"></span></span>' +
+            '<span class="num">' + thinker.p[i] + '</span></div>';
+        }).join("");
+        el.innerHTML =
+          '<div class="card-head">' +
+            '<span class="card-disc" style="background:' + thinker.color + '">' + thinker.initials + '</span>' +
+            '<div><h3>' + esc(thinker.name) + '</h3><div class="field">' + esc(thinker.field) + '</div></div>' +
+            '<div class="card-status"></div>' +
+          '</div>' +
+          '<div class="zmeter" title="Z: position on the maths to physics spectrum">' +
+            '<div class="zlabels"><span>Z · MATHS</span><span>' +
+            (thinker.z >= 0 ? "+" : "") + thinker.z.toFixed(2) + '</span><span>PHYSICS</span></div>' +
+            '<div class="ztrack"><span class="zdot" style="left:' +
+            Math.round((thinker.z + 1) / 2 * 100) + '%"></span></div></div>' +
+          '<p class="work">' + esc(d.work) + '</p>' +
+          '<p class="blurb">' + esc(d.blurb) + '</p>' +
+          '<div class="bars">' + bars + '</div>' +
+          '<h4>Why this fall</h4><div class="trace"></div>' +
+          '<h4>Connection points</h4><div class="conns"></div>' +
+          '<h4>Dead ends &amp; hard splits</h4><div class="splits"></div>' +
+          '<h4>Related, not yet dropped</h4><div class="suggest-row"></div>' +
+          '<div class="receipt">receipt — primary work: ' + esc(d.work) +
+          '<br>connection &amp; split notes: documented history, labelled fact. ' +
+          'Agreement lines, category strengths and Z position: this board\'s model, computed live — inference, not measurement.</div>' +
+          '<div class="card-actions"><button type="button" class="ask-btn">Ask the chat about ' +
+          esc(thinker.name) + '</button></div>';
+        cardsEl.insertBefore(el, cardsEl.firstChild);
+        rec = {
+          thinker: thinker, el: el,
+          statusEl: el.querySelector(".card-status"),
+          connEl: el.querySelector(".conns"),
+          splitEl: el.querySelector(".splits"),
+          suggestEl: el.querySelector(".suggest-row"),
+          traceEl: el.querySelector(".trace"),
+          drops: 0, lit: 0, deepest: -1, outcome: "not dropped yet", deadEnd: null, trace: []
+        };
+        el.querySelector(".ask-btn").addEventListener("click", function () {
+          var input = document.getElementById("chatInput");
+          input.value = "Explain " + thinker.name + " — connections, agreements, and hard splits";
+          input.focus();
+          input.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+        });
+        state.cards[thinker.name] = rec;
+        state.cardOrder.push(thinker.name);
+        refreshCard(rec);
+        return rec;
+      }
+      function flashCard(rec) {
+        rec.el.classList.add("flash");
+        rec.el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "nearest" });
+        setTimeout(function () { rec.el.classList.remove("flash"); }, 1600);
+      }
+      function sharedStrong(a, b) {
+        var out = [];
+        for (var i = 0; i < 6; i++) if (a.p[i] >= 7 && b.p[i] >= 7) out.push(DOMAINS[i].short.toLowerCase());
+        return out;
+      }
+      function refreshCard(rec) {
+        var t = rec.thinker;
+        rec.statusEl.innerHTML = rec.drops === 0
+          ? "not dropped yet"
+          : "<b>" + esc(rec.outcome) + "</b><br>lit " + rec.lit + " box" + (rec.lit === 1 ? "" : "es") +
+            (rec.deepest >= 0 ? " · row " + (rec.deepest + 1) : "") +
+            (rec.drops > 1 ? "<br>dropped ×" + rec.drops : "");
+        /* why-this-fall trace */
+        if (!rec.trace.length) {
+          rec.traceEl.innerHTML = rec.drops === 0
+            ? "Not dropped yet — the step-by-step trace of the fall lands here."
+            : "Falling…";
+        } else {
+          rec.traceEl.innerHTML = rec.trace.map(function (s) {
+            return "row " + (s.row + 1) + " <b>" + esc(s.label) + "</b> (" +
+              DOMAINS[s.domain].short.toLowerCase() + ") brought " + s.own +
+              (s.syn > 0.15 ? "+" + s.syn.toFixed(1) + " synergy" : "") +
+              (s.conv > 0.05 ? "+" + s.conv.toFixed(1) + " convergence" : "") +
+              " vs needs " + s.needs.toFixed(1) + " → " +
+              (s.verdict === "pass"
+                ? '<span class="pass">passed</span>'
+                : '<span class="stall">✕ dead end</span>');
+          }).join("<br>");
+        }
+        /* connections to other discs on the board */
+        var others = state.cardOrder
+          .map(function (n) { return state.cards[n]; })
+          .filter(function (r) { return r !== rec && r.drops > 0; });
+        if (rec.drops === 0) {
+          rec.connEl.innerHTML = '<p class="conn">Drop ' + esc(t.name) +
+            ' and this fills with the points where they meet the discs already falling.</p>';
+        } else if (!others.length) {
+          rec.connEl.innerHTML = '<p class="conn">Alone on the board so far. Drop another disc and their agreements — shared strong categories and real historical links — show up here.</p>';
+        } else {
+          others.sort(function (a, b) {
+            return (linkNote(t.name, b.thinker.name) ? 1 : 0) - (linkNote(t.name, a.thinker.name) ? 1 : 0);
+          });
+          rec.connEl.innerHTML = others.map(function (r) {
+            var o = r.thinker;
+            var agree = sharedStrong(t, o);
+            var note = linkNote(t.name, o.name);
+            var html = '<p class="conn"><strong>' + esc(t.name) + ' × ' + esc(o.name) + '</strong> — ';
+            if (agree.length) html += 'agree on <span class="agree">' + agree.join(", ") + '</span> ' + tag("inference") + ' ';
+            else html += 'no shared strong category; they cover each other\'s gaps ' + tag("inference") + ' ';
+            if (note) html += esc(note) + ' ' + tag("fact");
+            return html + '</p>';
+          }).join("");
+        }
+        /* dead ends & hard splits */
+        var splitHtml = "";
+        if (rec.deadEnd) {
+          var de = rec.deadEnd, cell = de.cell;
+          if (cell.lit) {
+            splitHtml += '<p class="no-split"><span class="x" style="color:var(--gold);font-weight:800">✓</span> ' +
+              'Former dead end <strong>' + esc(cell.label) + '</strong> (row ' + (cell.row + 1) +
+              ') has since been cracked through — the path runs past it now.</p>';
+          } else {
+            splitHtml += '<p class="split"><span class="x">✕ Board dead end</span> — <strong>' +
+              esc(cell.label) + '</strong> (row ' + (cell.row + 1) + ', ' +
+              DOMAINS[cell.domain].name.toLowerCase() + ') stopped ' + esc(t.name) +
+              ': needed ' + de.needs.toFixed(1) + ', brought ' + de.own +
+              (de.syn > 0.15 ? ' + ' + de.syn.toFixed(1) + ' from companions' : '') +
+              '. The box is cracked ×' + cell.attempts + ' but still shut. ' + tag("fact") + '</p>' +
+              '<p class="conn" data-bridge="1"></p>';
+          }
+        }
+        var onBoard = others.map(function (r) { return r.thinker; });
+        var hardHere = onBoard.filter(function (o) { return splitNote(t.name, o.name); });
+        hardHere.forEach(function (o) {
+          splitHtml += '<p class="split"><span class="x">✕ Hard split</span> — <strong>' +
+            esc(t.name) + ' × ' + esc(o.name) + '.</strong> ' + esc(splitNote(t.name, o.name)) +
+            ' ' + tag("fact") + '</p>';
+        });
+        if (!hardHere.length && rec.drops > 0 && others.length) {
+          splitHtml += '<p class="no-split">No hard split with the discs on the board — the gaps between them are coverable, not irreconcilable.</p>';
+        }
+        /* splits waiting in the roster */
+        var waiting = THINKERS.filter(function (c) {
+          var r = state.cards[c.name];
+          return c !== t && (!r || r.drops === 0) && splitNote(t.name, c.name);
+        }).slice(0, 2);
+        waiting.forEach(function (c) {
+          splitHtml += '<p class="split"><span class="x">✕ Split waiting</span> — <strong>' +
+            esc(t.name) + ' × ' + esc(c.name) + '</strong> do not reconcile. Drop ' + esc(c.name) +
+            ' and the dead end lands on the board where you can see it.</p>';
+        });
+        if (!splitHtml) {
+          splitHtml = '<p class="no-split">No dead end yet. When a box stops this disc, or a disc it cannot reconcile with drops, it is stated here — not smoothed over.</p>';
+        }
+        rec.splitEl.innerHTML = splitHtml;
+        /* bridge disc for the board dead end */
+        var bridgeSlot = rec.splitEl.querySelector("[data-bridge]");
+        if (bridgeSlot && rec.deadEnd && !rec.deadEnd.cell.lit) {
+          var bridge = bridgeFor(rec.deadEnd.cell);
+          bridgeSlot.innerHTML = "Bridge disc " + tag("conjecture") + " — <strong>" +
+            esc(bridge.t.name) + "</strong> (" + DOMAINS[rec.deadEnd.cell.domain].short.toLowerCase() +
+            " " + bridge.own + (bridge.syn > 0.15 ? " + " + bridge.syn.toFixed(1) + " synergy from discs nearby" : "") +
+            ") " + (bridge.margin >= 0
+              ? "should pass this box, margin +" + bridge.margin.toFixed(1) + "."
+              : "comes closest, still short by " + Math.abs(bridge.margin).toFixed(1) + " — crack it once more first.") + " ";
+          var bBtn = document.createElement("button");
+          bBtn.type = "button";
+          bBtn.className = "act";
+          bBtn.style.cssText = "border:1px solid var(--gold);color:var(--gold);background:var(--gold-soft);font-weight:700;font-size:12.5px;padding:5px 12px;border-radius:999px;min-height:32px";
+          bBtn.textContent = "Drop " + bridge.t.name + " as the bridge";
+          (function (bt) {
+            bBtn.addEventListener("click", function () { dropCrew([bt]); });
+          })(bridge.t);
+          bridgeSlot.appendChild(bBtn);
+        }
+        /* suggested related works not yet dropped */
+        var cands = THINKERS.filter(function (c) {
+          var r = state.cards[c.name];
+          return c !== t && (!r || r.drops === 0);
+        }).map(function (c) {
+          var linked = !!linkNote(t.name, c.name);
+          var agree = sharedStrong(t, c).length;
+          var cover = 0;
+          for (var i = 0; i < 6; i++) cover += Math.max(0, c.p[i] - t.p[i]);
+          return { c: c, score: (linked ? 100 : 0) + agree * 6 + cover, linked: linked };
+        }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
+        rec.suggestEl.innerHTML = "";
+        if (rec.drops === 0) rec.suggestEl.appendChild(suggestButton(t, "this disc, ready at the gate"));
+        cands.forEach(function (s) {
+          var why = s.linked ? "directly connected to " + t.name
+            : sharedStrong(t, s.c).length
+              ? "shares " + sharedStrong(t, s.c).join(" & ") + " with " + t.name
+              : "covers categories where " + t.name + " is weak";
+          rec.suggestEl.appendChild(suggestButton(s.c, why));
+        });
+      }
+      function suggestButton(thinker, why) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggest-btn";
+        var d = DOSSIER[thinker.name];
+        btn.innerHTML = '<i style="background:' + thinker.color + '">' + thinker.initials + '</i>' +
+          '<span><b>Drop ' + esc(thinker.name) + '</b> — ' + esc(why) +
+          (d ? '<br><span>' + esc(d.work) + '</span>' : '') + '</span>' +
+          '<span class="go">Drop ↓</span>';
+        btn.addEventListener("click", function () { dropCrew([thinker]); });
+        return btn;
+      }
+      function refreshAllCards() {
+        state.cardOrder.forEach(function (n) { refreshCard(state.cards[n]); });
+      }
+
+      /* ================= dropping discs ================= */
+      var FALL_MS = reducedMotion ? 70 : 470;
+      var PAUSE_MS = reducedMotion ? 30 : 200;
+
+      function dropCrew(thinkers) {
+        if (!thinkers.length) return;
+        if (thinkers.length > 8) {
+          boardSay("The gate holds eight discs at a time — dropping the first eight: " +
+            esc(joinNames(thinkers.slice(0, 8).map(function (t) { return t.name; }))) + ".");
+          thinkers = thinkers.slice(0, 8);
+        }
+        var batchId = ++state.batchSeq;
+        state.batches[batchId] = {
+          remaining: thinkers.length,
+          names: thinkers.map(function (t) { return t.name; }),
+          gravitated: false
+        };
+        var now = performance.now();
+        thinkers.forEach(function (t, i) {
+          /* enter above the disc's strongest category (X); discs sharing
+             a category fan out slightly so they do not stack invisibly */
+          var sameBefore = thinkers.slice(0, i).filter(function (o) {
+            return o.entryCol === t.entryCol;
+          }).length;
+          var entryCol = Math.max(0, Math.min(COLS - 1, t.entryCol + sameBefore * 0.18));
+          state.discs.push({
+            thinker: t, batch: batchId,
+            col: entryCol, row: -1,
+            x: entryCol, y: -1.25,
+            fromX: entryCol, fromY: -1.25, toX: entryCol, toY: -1.25,
+            t0: now + i * (reducedMotion ? 60 : 430),
+            dur: FALL_MS, state: "waiting",
+            lastCell: null, targetCell: null, exiting: false, pending: null
+          });
+        });
+        state.dropped += thinkers.length;
+        state.dropHistory.push(thinkers.map(function (t) { return t.name; }));
+        thinkers.forEach(function (t) {
+          var rec = ensureCard(t);
+          rec.drops++;
+          rec.lit = 0;
+          rec.deepest = -1;
+          rec.trace = [];
+          rec.outcome = "falling…";
+          /* newest card on top */
+          cardsEl.insertBefore(rec.el, cardsEl.firstChild);
+        });
+        refreshAllCards();
+        updateStats();
+        var layers = thinkers.map(function (t) {
+          return "<b>" + esc(t.name) + "</b> (" + DOMAINS[t.primary].short.toLowerCase() + " " + t.p[t.primary] +
+            ", Z " + (t.z >= 0 ? "+" : "") + t.z.toFixed(2) + ")";
+        });
+        boardSay("Dropping " + joinNames(layers) + ". " +
+          (thinkers.length > 1
+            ? "Each enters over its strongest category; if they stay close they gravitate, lend each other strength, and maths falling with physics earns the convergence bonus."
+            : "Alone, a disc lives or dies by its own category strengths."));
+      }
+
+      function spawnParticles(col, row, color, n) {
+        if (reducedMotion) return;
+        for (var i = 0; i < n; i++) {
+          var a = Math.random() * Math.PI * 2, sp = 0.6 + Math.random() * 1.6;
+          state.particles.push({
+            x: col, y: row, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.7,
+            born: performance.now(), life: 620 + Math.random() * 420, color: color
+          });
+        }
+      }
+
+      function finishDisc(disc) {
+        var batch = state.batches[disc.batch];
+        if (!batch) return;
+        batch.remaining--;
+        if (batch.remaining > 0) return;
+        delete state.batches[disc.batch];
+        updateStats();
+        if (state.pathCells) return; /* win message already sent */
+        var front = frontierCells();
+        var depthTxt = state.deepest >= 0
+          ? "The lit trail now reaches row " + (state.deepest + 1) + " of " + ROWS + "."
+          : "No box lit yet.";
+        if (front.length) {
+          var f = front[0];
+          var sug = suggestCrew();
+          boardSay(depthTxt + " The frontier box is <b>" + esc(f.label) + "</b> (" +
+            DOMAINS[f.domain].name.toLowerCase() + ", needs " + effDiff(f).toFixed(1) + ")" +
+            (front.length > 1 ? " and " + (front.length - 1) + " more at that depth" : "") +
+            ". Drop more discs to crack through — " +
+            esc(joinNames(sug.crew.map(function (t) { return t.name; }))) +
+            " cover what is stopping the path.",
+            { label: "Drop " + joinNames(sug.crew.map(function (t) { return t.name; })),
+              run: function () { dropCrew(sug.crew); } });
+        } else {
+          boardSay(depthTxt + " Ask me who should drop next, or name a crew.");
+        }
+      }
+
+      function lightCell(disc, cell) {
+        var wasDeepest = state.deepest;
+        var side = disc.thinker.z < 0 ? "maths" : "physics";
+        var wasConverged = cell.zSides.maths && cell.zSides.physics;
+        cell.zSides[side] = disc.thinker.name;
+        if (!wasConverged && cell.zSides.maths && cell.zSides.physics) {
+          eventSay("<b>convergence</b> — <b>" + esc(cell.label) + "</b> (row " + (cell.row + 1) +
+            ") has now been passed from both sides of Z: " + esc(cell.zSides.maths) +
+            " (maths) and " + esc(cell.zSides.physics) + " (physics) met on the same peg.");
+        }
+        if (!cell.lit) {
+          cell.lit = true;
+          cell.blocked = false;
+          cell.litBy = disc.thinker.name;
+          cell.litBatch = disc.batch;
+          if (disc.lastCell) {
+            var key = disc.lastCell.row * COLS + disc.lastCell.col + ">" + cell.row * COLS + cell.col;
+            if (!state.edgeKeys[key]) {
+              state.edgeKeys[key] = true;
+              state.edges.push({ a: disc.lastCell, b: cell });
+            }
+          }
+          spawnParticles(cell.col, cell.row, DOMAINS[cell.domain].color, 7);
+        }
+        disc.lastCell = cell;
+        var rec = state.cards[disc.thinker.name];
+        if (rec) {
+          if (disc.pending) {
+            rec.trace.push({ row: cell.row, label: cell.label, domain: cell.domain,
+              own: disc.pending.own, syn: disc.pending.syn, conv: disc.pending.conv || 0,
+              needs: disc.pending.needs, verdict: "pass" });
+            disc.pending = null;
+          }
+          rec.lit++;
+          if (cell.row > rec.deepest) rec.deepest = cell.row;
+          if (rec.outcome === "falling…" || rec.outcome.indexOf("row") === 0) {
+            rec.outcome = "row " + (cell.row + 1) + " · " + cell.label;
+          }
+          refreshCard(rec);
+        }
+        if (cell.row > state.deepest) {
+          state.deepest = cell.row;
+          if (wasDeepest >= 0 && [4, 7, 10, 12].indexOf(cell.row) >= 0) {
+            eventSay("<b>new depth</b> — " + esc(disc.thinker.name) + " pushed the trail to row " +
+              (cell.row + 1) + " through " + esc(cell.label) + ".");
+          }
+        }
+        if (!state.pathCells) {
+          var path = findPath();
+          if (path) {
+            state.pathCells = path;
+            path.forEach(function (c, i) {
+              setTimeout(function () { spawnParticles(c.col, c.row, "#e8b64c", 9); }, reducedMotion ? 0 : i * 90);
+            });
+            eventSay("<b>path connected</b> — top row to bottom row, " + path.length + " boxes.");
+            boardSay("<b>The path runs top to bottom.</b> " + path.length + " lit boxes, snaking " +
+              "through " + path.map(function (c) { return DOMAINS[c.domain].short.toLowerCase(); })
+                .filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") +
+              " categories — that is the prize. Keep dropping to widen it, or start a new board and find a different route.");
+          }
+        }
+        updateStats();
+      }
+
+      function checkGravitation(disc) {
+        var batch = state.batches[disc.batch];
+        if (!batch || batch.gravitated || disc.row < 2) return;
+        var mates = state.discs.filter(function (o) {
+          return o !== disc && o.batch === disc.batch &&
+            (o.state === "falling" || o.state === "pausing") &&
+            Math.abs(o.col - disc.col) <= 2 && Math.abs(o.row - disc.row) <= 1;
+        });
+        if (mates.length) {
+          batch.gravitated = true;
+          eventSay("<b>gravitating</b> — " + esc(disc.thinker.name) + " and " +
+            esc(mates[0].thinker.name) + " are falling together at row " + (disc.row + 1) +
+            ", lending each other strength.");
+        }
+      }
+
+      /* disc state machine, advanced by the render loop */
+      function stepDisc(disc, now) {
+        if (disc.state === "waiting") {
+          if (now < disc.t0) return;
+          disc.state = "pausing";
+          disc.t0 = now;
+          disc.dur = 60;
+          return;
+        }
+        if (disc.state === "falling") {
+          var t = Math.min(1, (now - disc.t0) / disc.dur);
+          var e = t * t * (3 - 2 * t);           /* smoothstep */
+          var bounce = Math.sin(t * Math.PI) * 0.16;
+          disc.x = disc.fromX + (disc.toX - disc.fromX) * e;
+          disc.y = disc.fromY + (disc.toY - disc.fromY) * e - bounce * 0.35;
+          disc.squash = t > 0.86 ? 1 - (t - 0.86) * 1.1 : 1;
+          if (t < 1) return;
+          disc.x = disc.toX; disc.y = disc.toY; disc.squash = 1;
+          if (disc.exiting) {
+            disc.state = "exited";
+            var recOut = state.cards[disc.thinker.name];
+            if (recOut) { recOut.outcome = "through the bottom"; refreshAllCards(); }
+            eventSay("<b>through</b> — " + esc(disc.thinker.name) + " fell the whole board and out the bottom.");
+            finishDisc(disc);
+            return;
+          }
+          disc.col = disc.targetCell.col;
+          disc.row = disc.targetCell.row;
+          lightCell(disc, disc.targetCell);
+          checkGravitation(disc);
+          disc.state = "pausing";
+          disc.t0 = now;
+          disc.dur = PAUSE_MS;
+          return;
+        }
+        if (disc.state === "pausing") {
+          if (now - disc.t0 < disc.dur) return;
+          var d = decide(disc);
+          if (d.exit) {
+            disc.exiting = true;
+            disc.fromX = disc.x; disc.fromY = disc.y;
+            disc.toX = disc.col; disc.toY = ROWS + 0.35;
+            disc.t0 = now; disc.dur = FALL_MS;
+            disc.state = "falling";
+            return;
+          }
+          if (d.margin >= 0) {
+            disc.targetCell = d.cell;
+            disc.pending = { own: d.own, syn: d.syn, conv: d.conv || 0, needs: effDiff(d.cell) };
+            disc.fromX = disc.x; disc.fromY = disc.y;
+            disc.toX = d.cell.col; disc.toY = d.cell.row;
+            disc.t0 = now; disc.dur = FALL_MS;
+            disc.state = "falling";
+          } else {
+            d.cell.attempts++;
+            d.cell.blocked = true;
+            disc.state = "settled";
+            var recStall = state.cards[disc.thinker.name];
+            if (recStall) {
+              recStall.outcome = "stalled at " + d.cell.label;
+              recStall.deadEnd = { cell: d.cell, own: d.own, syn: d.syn, conv: d.conv || 0, needs: effDiff(d.cell) };
+              recStall.trace.push({ row: d.cell.row, label: d.cell.label, domain: d.cell.domain,
+                own: d.own, syn: d.syn, conv: d.conv || 0, needs: effDiff(d.cell), verdict: "stall" });
+              refreshAllCards();
+            }
+            spawnParticles(d.cell.col, d.cell.row, "#e8b64c", 5);
+            eventSay("<b>dead end</b> — " + esc(disc.thinker.name) + " hit <b>" + esc(d.cell.label) +
+              "</b> (" + DOMAINS[d.cell.domain].name.toLowerCase() + ", needs " +
+              effDiff(d.cell).toFixed(1) + "; brought " + d.own +
+              (d.syn > 0.15 ? " + " + d.syn.toFixed(1) + " from companions" : "") +
+              (d.own + d.syn + (d.conv || 0) >= effDiff(d.cell)
+                ? "; gravitation and plinko luck pulled it off line" : "") +
+              "). The box cracks — the next push is easier.");
+            updateStats();
+            finishDisc(disc);
+          }
+        }
+      }
+
+      /* ================= stats, legend, roster ================= */
+      function updateStats() {
+        document.getElementById("statDepth").innerHTML =
+          Math.max(0, state.deepest + 1) + " <small>/ " + ROWS + " rows</small>";
+        var pathEl = document.getElementById("statPath");
+        pathEl.textContent = state.pathCells ? "Connected ✓" : "Not yet";
+        pathEl.className = "v" + (state.pathCells ? " gold" : "");
+        document.getElementById("statDiscs").textContent = state.dropped;
+        var front = frontierCells();
+        document.getElementById("statFrontier").textContent =
+          state.pathCells ? "—" : (front.length ? front[0].label : "—");
+      }
+      document.getElementById("legend").innerHTML =
+        '<span><b>X →</b></span>' +
+        X_ORDER.map(function (di) {
+          var d = DOMAINS[di];
+          return '<span><i style="background:' + d.color + '"></i>' + d.short + '</span>';
+        }).join("") +
+        '<span><span style="color:var(--split);font-weight:800">✕</span> dead-end box</span>' +
+        '<span><span style="color:var(--gold);font-weight:800">◎</span> convergence — passed from both sides of Z</span>' +
+        '<span><span style="color:var(--gold);font-weight:800">—</span> lit path</span>';
+
+      var rosterGrid = document.getElementById("rosterGrid");
+      THINKERS.forEach(function (t) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.title = "Drop " + t.name + " — strongest in " + DOMAINS[t.primary].name.toLowerCase() +
+          " (" + t.p[t.primary] + "), Z " + (t.z >= 0 ? "+" : "") + t.z.toFixed(2) +
+          (t.z < 0 ? " (maths side)" : " (physics side)");
+        btn.innerHTML = '<i style="background:' + t.color + '">' + t.initials + '</i>' +
+          esc(t.name) + ' <small>' + DOMAINS[t.primary].short + ' ' + t.p[t.primary] + '</small>';
+        btn.addEventListener("click", function () { dropCrew([t]); });
+        rosterGrid.appendChild(btn);
+      });
+
+      /* ================= replay, save, export ================= */
+      function replayDrops() {
+        if (!state.dropHistory.length) {
+          boardSay("Nothing to replay yet — drop a crew first, then replay runs the same sequence on a fresh board.");
+          return;
+        }
+        var history = state.dropHistory.slice();
+        resetBoard(false);
+        boardSay("Replaying " + history.length + " drop" + (history.length === 1 ? "" : "s") +
+          " on the same board. The pegs remember nothing — the luck may differ.");
+        var delay = 500;
+        history.forEach(function (names) {
+          (function (batchNames, at) {
+            setTimeout(function () {
+              dropCrew(batchNames.map(thinkerByName).filter(Boolean));
+            }, at);
+          })(names, delay);
+          delay += reducedMotion ? 900 : 4200 + names.length * 500;
+        });
+      }
+      function serializeBoard() {
+        return {
+          app: "plinko-physics", version: 2, seed: state.seed,
+          dropped: state.dropped, deepest: state.deepest,
+          dropHistory: state.dropHistory,
+          cells: state.cells.map(function (c) {
+            return { lit: c.lit, blocked: c.blocked, attempts: c.attempts, litBy: c.litBy, zSides: c.zSides };
+          }),
+          edges: state.edges.map(function (e) {
+            return [e.a.row * COLS + e.a.col, e.b.row * COLS + e.b.col];
+          }),
+          discs: state.discs.filter(function (d) { return d.state === "settled" || d.state === "exited"; })
+            .map(function (d) {
+              return { name: d.thinker.name, col: d.col, row: d.row, x: d.x, y: d.y, state: d.state };
+            }),
+          cards: state.cardOrder.map(function (n) {
+            var r = state.cards[n];
+            return { name: n, drops: r.drops, lit: r.lit, deepest: r.deepest,
+              outcome: r.outcome, trace: r.trace,
+              deadEnd: r.deadEnd ? { col: r.deadEnd.cell.col, row: r.deadEnd.cell.row,
+                own: r.deadEnd.own, syn: r.deadEnd.syn, needs: r.deadEnd.needs } : null };
+          })
+        };
+      }
+      function restoreBoard(data) {
+        if (!data || data.app !== "plinko-physics" || !data.cells || data.cells.length !== COLS * ROWS) {
+          boardSay("That file is not a current Plinko Physics board save — saves from before the axes rebuild (9 lanes, category layers) do not fit the new X/Y/Z block, so nothing changed.");
+          return;
+        }
+        state.seed = data.seed;
+        buildBoard(state.seed);
+        resetCards();
+        data.cells.forEach(function (saved, i) {
+          var c = state.cells[i];
+          c.lit = !!saved.lit; c.blocked = !!saved.blocked;
+          c.attempts = saved.attempts || 0; c.litBy = saved.litBy || null;
+          c.zSides = saved.zSides || {};
+          c.litBatch = -1;
+        });
+        (data.edges || []).forEach(function (pair) {
+          var a = state.cells[pair[0]], b = state.cells[pair[1]];
+          if (a && b) {
+            state.edges.push({ a: a, b: b });
+            state.edgeKeys[pair[0] + ">" + pair[1]] = true;
+          }
+        });
+        state.discs = (data.discs || []).map(function (s) {
+          var t = thinkerByName(s.name);
+          return { thinker: t, batch: 0, col: s.col, row: s.row, x: s.x, y: s.y,
+            fromX: s.x, fromY: s.y, toX: s.x, toY: s.y, t0: 0, dur: 0,
+            state: s.state, lastCell: s.row >= 0 && s.row < ROWS ? cellAt(Math.round(s.col), s.row) : null,
+            targetCell: null, exiting: false, pending: null, squash: 1 };
+        }).filter(function (d) { return d.thinker; });
+        state.dropped = data.dropped || 0;
+        state.deepest = data.deepest != null ? data.deepest : -1;
+        state.dropHistory = data.dropHistory || [];
+        state.pathCells = findPath();
+        (data.cards || []).forEach(function (saved) {
+          var t = thinkerByName(saved.name);
+          if (!t) return;
+          var rec = ensureCard(t);
+          rec.drops = saved.drops; rec.lit = saved.lit; rec.deepest = saved.deepest;
+          rec.outcome = saved.outcome; rec.trace = saved.trace || [];
+          if (saved.deadEnd) {
+            rec.deadEnd = { cell: cellAt(saved.deadEnd.col, saved.deadEnd.row),
+              own: saved.deadEnd.own, syn: saved.deadEnd.syn, needs: saved.deadEnd.needs };
+          }
+        });
+        refreshAllCards();
+        updateStats();
+        boardSay("Board restored: " + state.dropped + " discs dropped, depth row " +
+          Math.max(0, state.deepest + 1) + " of " + ROWS +
+          (state.pathCells ? ", path connected top to bottom." : ", path not yet connected."));
+      }
+      function saveBoardFile() {
+        var blob = new Blob([JSON.stringify(serializeBoard(), null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "plinko-physics-board.json";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        boardSay("Board saved as a file — pegs, trails, dead ends, cards, and drop history. Load it back any time with the Load button.");
+      }
+      function contextPacket() {
+        var lines = [];
+        lines.push("# Plinko Physics — context packet");
+        lines.push("Axes: X = category columns (motion, light, space-time, chance, symmetry, number); " +
+          "Y = depth, 13 rows surface to frontier; Z = maths<->physics spectrum into the page (-1 maths, +1 physics). " +
+          "The 2D board looks down Z, so maths and physics discs overlay; a peg passed from both sides of Z is a convergence point. " +
+          "Discs are thinkers with a strength per category and a Z position; a peg bounces a disc into a neighbouring category; " +
+          "close discs gravitate, lend synergy, and opposite-Z companions earn a convergence bonus; " +
+          "a box that stops a disc cracks. Prize: one lit path top row to bottom row.");
+        lines.push("State: depth row " + Math.max(0, state.deepest + 1) + "/" + ROWS +
+          ", discs dropped " + state.dropped + ", path " +
+          (state.pathCells ? "CONNECTED through " + state.pathCells.length + " boxes: " +
+            state.pathCells.map(function (c) { return c.label; }).join(" -> ") : "not yet connected") + ".");
+        var blocked = state.cells.filter(function (c) { return c.blocked && !c.lit; })
+          .sort(function (a, b) { return b.row - a.row; });
+        lines.push("\n## Dead ends [fact: observed on board]");
+        if (!blocked.length) lines.push("- none yet");
+        blocked.forEach(function (c) {
+          var bridge = bridgeFor(c);
+          lines.push("- " + c.label + " (row " + (c.row + 1) + ", " + DOMAINS[c.domain].name +
+            ", needs " + effDiff(c).toFixed(1) + ", cracked x" + c.attempts + ")" +
+            " | bridge suggestion [conjecture]: " + bridge.t.name +
+            " margin " + (bridge.margin >= 0 ? "+" : "") + bridge.margin.toFixed(1));
+        });
+        var converged = state.cells.filter(function (c) { return c.zSides.maths && c.zSides.physics; });
+        lines.push("\n## Convergence points [fact: observed on board]");
+        if (!converged.length) lines.push("- none yet — no peg passed from both sides of Z");
+        converged.forEach(function (c) {
+          lines.push("- " + c.label + " (X " + DOMAINS[c.domain].short + ", Y row " + (c.row + 1) +
+            ") passed by " + c.zSides.maths + " (maths) and " + c.zSides.physics + " (physics)");
+        });
+        lines.push("\n## Discs dropped");
+        state.cardOrder.forEach(function (n) {
+          var r = state.cards[n];
+          if (r.drops === 0) return;
+          var d = DOSSIER[n];
+          lines.push("\n### " + n + " (" + r.thinker.field + ") — " + r.outcome);
+          lines.push("Work [fact]: " + d.work + ". " + d.blurb);
+          lines.push("Z position [inference: board model]: " + (r.thinker.z >= 0 ? "+" : "") +
+            r.thinker.z.toFixed(2) + " (" + (r.thinker.z < 0 ? "maths side" : "physics side") + ")");
+          lines.push("Category strengths [inference: board model]: " +
+            DOMAINS.map(function (dom, i) { return dom.short + " " + r.thinker.p[i]; }).join(", "));
+          if (r.trace.length) {
+            lines.push("Why this fall: " + r.trace.map(function (s) {
+              return "row " + (s.row + 1) + " " + s.label + " brought " + s.own +
+                (s.syn > 0.15 ? "+" + s.syn.toFixed(1) : "") + " vs " + s.needs.toFixed(1) +
+                " " + s.verdict;
+            }).join("; "));
+          }
+          state.cardOrder.forEach(function (m) {
+            if (m === n || state.cards[m].drops === 0) return;
+            var agree = sharedStrong(r.thinker, thinkerByName(m));
+            var note = linkNote(n, m);
+            var split = splitNote(n, m);
+            if (agree.length) lines.push("- agrees with " + m + " on " + agree.join(", ") + " [inference]");
+            if (note) lines.push("- connection " + n + " x " + m + " [fact]: " + note);
+            if (split) lines.push("- HARD SPLIT " + n + " x " + m + " [fact]: " + split);
+          });
+        });
+        var notDropped = THINKERS.filter(function (t) {
+          var r = state.cards[t.name];
+          return !r || r.drops === 0;
+        }).map(function (t) { return t.name; });
+        lines.push("\n## Not yet dropped\n" + notDropped.join(", "));
+        lines.push("\nAsk: surface connections between the dropped discs and the not-yet-dropped works " +
+          "that this board has not shown. Label every claim fact, inference, or conjecture. " +
+          "Do not invent connections.");
+        return lines.join("\n");
+      }
+      function exportPacket() {
+        var text = contextPacket();
+        function done() {
+          boardSay("Context packet copied — board state, dead ends, every card with its trace, connections and hard splits, each labelled fact / inference / conjecture. Paste it into any AI chat and it has the whole board in its window.");
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* clipboard unavailable */ }
+        ta.remove();
+      }
+      document.getElementById("replayBoard").addEventListener("click", replayDrops);
+      document.getElementById("saveBoard").addEventListener("click", saveBoardFile);
+      document.getElementById("exportPacket").addEventListener("click", exportPacket);
+      var loadFile = document.getElementById("loadFile");
+      document.getElementById("loadBoard").addEventListener("click", function () { loadFile.click(); });
+      loadFile.addEventListener("change", function () {
+        var file = loadFile.files[0];
+        if (!file) return;
+        file.text().then(function (txt) {
+          try { restoreBoard(JSON.parse(txt)); }
+          catch (e) { boardSay("Could not read that file as a board save — nothing changed."); }
+        });
+        loadFile.value = "";
+      });
+
+      /* ================= chat commands ================= */
+      function norm(s) {
+        return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function findThinkers(text) {
+        var n = " " + norm(text).replace(/[^a-z0-9 ]/g, " ") + " ";
+        var found = [];
+        THINKERS.forEach(function (t) {
+          var names = [norm(t.name)].concat(t.alias || []);
+          names.forEach(function (name) {
+            var idx = n.indexOf(" " + name + " ");
+            if (idx >= 0 && !found.some(function (f) { return f.t === t; })) {
+              found.push({ t: t, idx: idx });
+            }
+          });
+        });
+        return found.sort(function (a, b) { return a.idx - b.idx; })
+          .map(function (f) { return f.t; });
+      }
+      function levenshtein(a, b) {
+        var m = [];
+        for (var i = 0; i <= b.length; i++) m[i] = [i];
+        for (var j = 0; j <= a.length; j++) m[0][j] = j;
+        for (i = 1; i <= b.length; i++) for (j = 1; j <= a.length; j++) {
+          m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1,
+            m[i - 1][j - 1] + (b[i - 1] === a[j - 1] ? 0 : 1));
+        }
+        return m[b.length][a.length];
+      }
+      function resetCards() {
+        state.cards = {};
+        state.cardOrder = [];
+        cardsEl.innerHTML = '<div class="cards-empty" id="cardsEmpty">No discs yet. Drop a crew and their cards land here — connections, agreements, hard splits, and related works still waiting to drop.</div>';
+      }
+      function resetBoard(newSeed) {
+        if (newSeed) state.seed = Math.floor(Math.random() * 100000) + 1;
+        buildBoard(state.seed);
+        state.dropped = 0;
+        state.dropHistory = [];
+        resetCards();
+        updateStats();
+        boardSay(newSeed
+          ? "New board dealt — same axes, fresh difficulties in the boxes. Name a crew to drop."
+          : "Trails cleared, discs back at the gate, same board. Name a crew to drop.");
+      }
+      function explainThinker(t) {
+        var rec = ensureCard(t);
+        refreshCard(rec);
+        flashCard(rec);
+        var d = DOSSIER[t.name];
+        var strong = DOMAINS.filter(function (dom, i) { return t.p[i] >= 8; })
+          .map(function (dom) { return dom.short.toLowerCase(); });
+        var weak = DOMAINS.filter(function (dom, i) { return t.p[i] <= 3; })
+          .map(function (dom) { return dom.short.toLowerCase(); });
+        boardSay("<b>" + esc(t.name) + "</b> — <i>" + esc(d.work) + "</i>. " + esc(d.blurb) +
+          " On this board: Z " + (t.z >= 0 ? "+" : "") + t.z.toFixed(2) +
+          (t.z < 0 ? " (maths side)" : " (physics side)") + ", enters over " +
+          DOMAINS[t.primary].short.toLowerCase() + ", strong in " + (strong.join(", ") || "nothing outright") +
+          (weak.length ? ", weak in " + weak.join(", ") : "") +
+          ". The full card is on the side, with connection points, hard splits, and related works to drop next.",
+          rec.drops === 0 ? { label: "Drop " + t.name, run: function () { dropCrew([t]); } } : null);
+      }
+      function reportDeadEnds(named) {
+        if (named && named.length >= 2) {
+          var note = splitNote(named[0].name, named[1].name);
+          var agree = sharedStrong(named[0], named[1]);
+          boardSay(note
+            ? "<b>Hard split — " + esc(named[0].name) + " × " + esc(named[1].name) + ".</b> " + esc(note)
+            : "No hard split between " + esc(named[0].name) + " and " + esc(named[1].name) +
+              (agree.length ? " — they agree on " + agree.join(", ") + "." : " — their gaps cover each other."));
+          named.forEach(function (t) { ensureCard(t); });
+          refreshAllCards();
+          return;
+        }
+        var blocked = state.cells.filter(function (c) { return c.blocked && !c.lit; })
+          .sort(function (a, b) { return b.row - a.row; });
+        var dropped = state.cardOrder.map(function (n) { return state.cards[n]; })
+          .filter(function (r) { return r.drops > 0; }).map(function (r) { return r.thinker; });
+        var splits = [];
+        for (var i = 0; i < dropped.length; i++) for (var j = i + 1; j < dropped.length; j++) {
+          var s = splitNote(dropped[i].name, dropped[j].name);
+          if (s) splits.push("<b>" + esc(dropped[i].name) + " × " + esc(dropped[j].name) + "</b>");
+        }
+        if (!blocked.length && !splits.length) {
+          boardSay("No dead ends yet — no box has stopped a disc and no irreconcilable pair is on the board. Drop a crew and push deep; the ✕ markers show where the path dies.");
+          return;
+        }
+        var html = "";
+        if (blocked.length) {
+          html += "<b>Board dead ends</b> (✕ on the pegs), deepest first:<ul>" +
+            blocked.slice(0, 5).map(function (c) {
+              return "<li><b>" + esc(c.label) + "</b> — row " + (c.row + 1) + ", " +
+                DOMAINS[c.domain].name.toLowerCase() + ", needs " + effDiff(c).toFixed(1) +
+                ", cracked ×" + c.attempts + "</li>";
+            }).join("") + "</ul>";
+        }
+        if (splits.length) {
+          html += "<b>Hard splits on the board:</b> " + splits.join(", ") +
+            ". Each card states the split in full.";
+        }
+        boardSay(html);
+      }
+      function reportStatus() {
+        var front = frontierCells();
+        boardSay("Depth reached: <b>row " + Math.max(0, state.deepest + 1) + " of " + ROWS + "</b>. " +
+          "Discs dropped: " + state.dropped + ". " +
+          (state.pathCells
+            ? "The path <b>runs top to bottom</b> through " + state.pathCells.length + " boxes — prize taken."
+            : "No top-to-bottom path yet." +
+              (front.length
+                ? " The frontier dead end is <b>" + esc(front[0].label) + "</b> (" +
+                  DOMAINS[front[0].domain].name.toLowerCase() + ", needs " + effDiff(front[0]).toFixed(1) + ")."
+                : "")));
+      }
+      function reportSuggestion() {
+        if (state.pathCells) {
+          boardSay("The path already runs top to bottom. Drop anyone to widen it, or say <b>new board</b> and hunt a different route.");
+          return;
+        }
+        var sug = suggestCrew();
+        if (!sug) {
+          boardSay("No frontier yet — start with a complementary crew: two physics, one maths, opposite sides of Z, covering four categories between them.",
+            { label: "Drop Galileo, Einstein, and Ramanujan",
+              run: function () { dropCrew([thinkerByName("Galileo"), thinkerByName("Einstein"), thinkerByName("Ramanujan")]); } });
+          return;
+        }
+        var f = sug.targets[0];
+        boardSay("The path is stopped at <b>" + esc(f.label) + "</b> (" +
+          DOMAINS[f.domain].name.toLowerCase() + ", needs " + effDiff(f).toFixed(1) + "). " +
+          esc(joinNames(sug.crew.map(function (t) { return t.name; }))) +
+          " cover that category and each other's weak ones — dropped together they gravitate, and the synergy is what cracks the box. " +
+          tag("conjecture"),
+          { label: "Drop " + joinNames(sug.crew.map(function (t) { return t.name; })),
+            run: function () { dropCrew(sug.crew); } });
+      }
+      function handleCommand(raw) {
+        var text = raw.trim();
+        if (!text) return;
+        addMsg(esc(text), "user");
+        var n = norm(text);
+        var named = findThinkers(text);
+        if (/\breplay\b/.test(n)) return replayDrops();
+        if (/\b(export|context packet|packet|copy.*board)\b/.test(n)) return exportPacket();
+        if (/\bsave\b/.test(n) && !named.length) return saveBoardFile();
+        if (/\bnew board\b|\breshuffle\b|\bdeal\b/.test(n)) return resetBoard(true);
+        if (/\b(reset|clear|start over|wipe)\b/.test(n)) return resetBoard(false);
+        if (/\brotate\b/.test(n) && !named.length) {
+          setView("3d");
+          var degMatch = n.match(/(-?\d{1,3})\s*(deg|degrees)?/);
+          if (/\bleft\b/.test(n)) setRotation(-90);
+          else if (/\bright\b/.test(n)) setRotation(90);
+          else if (/\b(front|flat|zero|centre|center)\b/.test(n)) lookDownZ();
+          else if (degMatch) setRotation(parseInt(degMatch[1], 10));
+          else setRotation(-90);
+          var nowDeg = Math.round(view3d.az * 180 / Math.PI);
+          return boardSay("Matrix rotated to <b>" + nowDeg + "°</b> — rotation stops at 90° either way, no flipping over. " +
+            (Math.abs(nowDeg) === 90
+              ? "Side-on: the <b>physics sheet (front)</b> and the <b>pure-maths sheet (back)</b> are fully diverged; every disc sits at its own depth between them."
+              : nowDeg === 0
+                ? "Front view: physics and pure maths overlay on the same pegs — the convergence angle."
+                : "The front physics sheet is peeling away from the pure-maths back sheet; drag further to open the divergence fully."));
+        }
+        if (/\b(axes|axis|spectrum|converge|convergence|look down z|down z)\b/.test(n) && !named.length) {
+          if (/look down|converge/.test(n)) { setView("3d"); lookDownZ(); }
+          return boardSay("<b>The three axes.</b> <b>X → categories</b>: motion, light, space·time, chance, symmetry, number — each column is one category and a peg bounces a disc into a neighbouring one. <b>Y ↓ depth</b>: surface concepts at the top to the frontier at the bottom; that has to be the fall. <b>Z ⤢ maths ↔ physics</b>: into the page, each disc and concept sitting somewhere on that spectrum. The flat board is the block seen looking straight down Z — the combined overlay where they all converge in 2D. A peg passed by both a maths disc and a physics disc rings gold: a convergence point. Drag the board sideways — 90° left or right at most — and the semi-transparent matrix turns side-on: physics sheet at the front, pure-maths sheet at the back, divergence fully open.");
+        }
+        if (/\b(3d|block|three.d)\b/.test(n) && !named.length) {
+          setView("3d");
+          if (view3d.az === 0) setRotation(35);
+          return boardSay("The semi-transparent matrix: <b>X</b> categories across, <b>Y</b> depth down, <b>Z</b> maths↔physics through it — <b>physics at the front, pure maths at the back</b>, back cells showing through the front. Drag left or right, 90° at most, to watch the sheets diverge; say <b>rotate left</b>, <b>rotate right</b>, or <b>look down Z</b> for the front angle where they all converge.");
+        }
+        if (/\b(2d|flat board|overlay)\b/.test(n) && !named.length) {
+          setView("2d");
+          return boardSay("Back to the flat board — the block seen looking down Z, maths and physics overlaid. That is the view you play on.");
+        }
+        if (/\b(dead end|dead ends|split|splits|irreconcilable|disagree|disagreement)\b/.test(n)) {
+          return reportDeadEnds(named);
+        }
+        if (/\b(explain|tell me about|who is|who was|about)\b/.test(n) && named.length) {
+          return named.slice(0, 3).forEach(explainThinker);
+        }
+        if (/\b(connect|connection|agree|agreement|related)\b/.test(n)) {
+          if (named.length) return named.slice(0, 2).forEach(explainThinker);
+          var droppedNames = state.cardOrder.filter(function (nm) { return state.cards[nm].drops > 0; });
+          if (droppedNames.length < 2) {
+            return boardSay("Drop at least two discs and their connection points and agreements appear on their cards — shared strong categories, plus the real historical links.");
+          }
+          var pairs = [];
+          for (var i = 0; i < droppedNames.length; i++) for (var j = i + 1; j < droppedNames.length; j++) {
+            var a = thinkerByName(droppedNames[i]), b = thinkerByName(droppedNames[j]);
+            var agree = sharedStrong(a, b);
+            var note = linkNote(a.name, b.name);
+            pairs.push("<li><b>" + esc(a.name) + " × " + esc(b.name) + "</b>" +
+              (agree.length ? " — agree on " + agree.join(", ") : " — cover each other's gaps") +
+              (note ? ". " + esc(note) : "") + "</li>");
+          }
+          return boardSay("<b>Connection points on the board:</b><ul>" + pairs.join("") + "</ul>");
+        }
+        if (/\b(suggest|hint|who next|who should|recommend)\b/.test(n)) return reportSuggestion();
+        if (/\b(list|roster|who can|available|thinkers|discs)\b/.test(n) && !named.length) {
+          var phys = THINKERS.filter(function (t) { return t.field.indexOf("Physics") === 0; });
+          var math = THINKERS.filter(function (t) { return t.field.indexOf("Math") === 0; });
+          return boardSay("<b>Physics discs:</b> " + phys.map(function (t) { return esc(t.name); }).join(", ") +
+            ".<br><b>Math discs:</b> " + math.map(function (t) { return esc(t.name); }).join(", ") +
+            ".<br>Name any of them — alone or as a crew — and they drop.");
+        }
+        if (/\b(status|how deep|depth|frontier|path yet|progress)\b/.test(n) && !named.length) {
+          return reportStatus();
+        }
+        if (/\b(help|how does|how do|what can)\b/.test(n)) {
+          return boardSay("I run the board. Try:<ul>" +
+            "<li><b>Drop Galileo, Einstein, and Ramanujan</b> — any names, any crew size up to eight</li>" +
+            "<li><b>Who should I drop next?</b> — I read the frontier dead end and pick a covering crew</li>" +
+            "<li><b>Explain Ramanujan</b> — card, work, connections, hard splits</li>" +
+            "<li><b>Where are the dead ends?</b> — stalled boxes and irreconcilable pairs, stated plainly</li>" +
+            "<li><b>What are the 3 axes?</b> · <b>rotate left/right</b> (±90°) · <b>look down Z</b> / <b>2D overlay</b></li>" +
+            "<li><b>reset</b> · <b>new board</b></li></ul>");
+        }
+        if (/\b(random|surprise|anyone|someone)\b/.test(n)) {
+          var m = n.match(/\b([1-8])\b/);
+          var count = m ? parseInt(m[1], 10) : 3;
+          var pool = THINKERS.slice();
+          var crew = [];
+          while (crew.length < count && pool.length) {
+            crew.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+          }
+          return dropCrew(crew);
+        }
+        if (/\bphysicists\b/.test(n) && !named.length) {
+          var pp = THINKERS.filter(function (t) { return t.field.indexOf("Physics") >= 0; });
+          return dropCrew(pp.sort(function () { return Math.random() - 0.5; }).slice(0, 3));
+        }
+        if (/\bmathematicians\b/.test(n) && !named.length) {
+          var mm = THINKERS.filter(function (t) { return t.field.indexOf("Math") >= 0; });
+          return dropCrew(mm.sort(function () { return Math.random() - 0.5; }).slice(0, 3));
+        }
+        if (named.length) return dropCrew(named);
+        if (/\b(hi|hello|hey)\b/.test(n)) {
+          return boardSay("Hey. Name a crew and I'll drop them — <b>Galileo, Einstein, and Ramanujan</b> is a fine first fall: two physics, one maths, four categories covered between them, both sides of Z in one fall.");
+        }
+        if (/\bdrop\b/.test(n)) {
+          var words = n.replace(/[^a-z ]/g, " ").split(/\s+/).filter(function (w) {
+            return w.length > 3 && ["drop", "please", "lets", "with", "them", "that"].indexOf(w) < 0;
+          });
+          var bestGuess = null, bestDist = 99;
+          words.forEach(function (w) {
+            THINKERS.forEach(function (t) {
+              var dist = levenshtein(w, norm(t.name));
+              if (dist < bestDist) { bestDist = dist; bestGuess = t; }
+            });
+          });
+          if (bestGuess && bestDist <= 3) {
+            return boardSay("No disc by that name — did you mean <b>" + esc(bestGuess.name) + "</b>?",
+              { label: "Drop " + bestGuess.name, run: function () { dropCrew([bestGuess]); } });
+          }
+          return boardSay("I don't have that disc. Say <b>list</b> for the full roster, or name anyone from Galileo to Hypatia.");
+        }
+        boardSay("I run the board rather than general chat — but I can drop any crew you name, explain any disc, show connections and dead ends, and suggest who cracks the frontier. Try <b>“drop Galileo, Einstein, and Ramanujan”</b>.");
+      }
+      document.getElementById("chatForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = document.getElementById("chatInput");
+        handleCommand(input.value);
+        input.value = "";
+      });
+      var PROMPTS = [
+        "Drop Galileo, Einstein, and Ramanujan",
+        "Who should I drop next?",
+        "Where are the dead ends?",
+        "Explain Ramanujan",
+        "What are the 3 axes?",
+        "Show the 3D block"
+      ];
+      var chipsEl = document.getElementById("promptChips");
+      PROMPTS.forEach(function (p) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = p;
+        btn.addEventListener("click", function () { handleCommand(p); });
+        chipsEl.appendChild(btn);
+      });
+      document.getElementById("resetBoard").addEventListener("click", function () { resetBoard(false); });
+      document.getElementById("newBoard").addEventListener("click", function () { resetBoard(true); });
+
+      /* ================= rendering ================= */
+      var canvas = document.getElementById("board");
+      var ctx = canvas.getContext("2d");
+      var darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      var view3d = { az: 0, el: 0.38, dragging: false, lastX: 0, lastY: 0, startX: 0, startY: 0, moved: 0, lastDragAt: 0 };
+      var CW = 720, CH = 950;
+      function palette() {
+        return darkQuery.matches
+          ? { ink: "#e9edf5", muted: "#94a2b8", line: "rgba(255,255,255,0.10)",
+              faint: "rgba(255,255,255,0.05)", gold: "#e8b64c", split: "#ff8a75", discRing: "rgba(0,0,0,0.35)" }
+          : { ink: "#16202e", muted: "#5b6b7f", line: "rgba(20,35,55,0.13)",
+              faint: "rgba(20,35,55,0.05)", gold: "#a8740f", split: "#b3372a", discRing: "rgba(255,255,255,0.75)" };
+      }
+      function rgba(hex, a) {
+        var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+        return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+      }
+      function rr(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function resize() {
+        var w = canvas.parentElement.clientWidth - 20;
+        if (w < 280) w = 280;
+        CW = w;
+        CH = Math.round(w * 1.24);
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = CW * dpr;
+        canvas.height = CH * dpr;
+        canvas.style.height = CH + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+
+      function geom() {
+        var padL = 38, padR = 12, padT = 86, padB = 48;
+        return {
+          padL: padL, padT: padT,
+          cellW: (CW - padL - padR) / COLS,
+          cellH: (CH - padT - padB) / ROWS
+        };
+      }
+      function center(g, col, row) {
+        return { x: g.padL + (col + 0.5) * g.cellW, y: g.padT + (row + 0.5) * g.cellH };
+      }
+
+      function drawDisc(x, y, r, disc, pal, showName) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, disc.squash || 1);
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = disc.thinker.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.discRing;
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = "800 " + Math.max(9, r * 0.72) + "px Archivo, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(disc.thinker.initials, 0, 0.5);
+        ctx.restore();
+        if (showName) {
+          ctx.font = "700 11px Archivo, sans-serif";
+          var label = disc.thinker.name;
+          var w = ctx.measureText(label).width + 14;
+          var lx = Math.max(4, Math.min(CW - w - 4, x - w / 2));
+          var ly = y - r - 24;
+          if (ly < 4) ly = y + r + 6;
+          rr(lx, ly, w, 18, 9);
+          ctx.fillStyle = pal.ink;
+          ctx.fill();
+          ctx.fillStyle = darkQuery.matches ? "#121826" : "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, lx + w / 2, ly + 9.5);
+        }
+      }
+
+      function draw2D(now) {
+        var pal = palette(), g = geom();
+        ctx.clearRect(0, 0, CW, CH);
+        var front = frontierCells();
+        var pathSet = {};
+        if (state.pathCells) state.pathCells.forEach(function (c) { pathSet[c.row * COLS + c.col] = true; });
+        state.proj = [];
+        /* X axis header: category names over their columns */
+        ctx.textBaseline = "middle";
+        ctx.font = "600 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = pal.muted;
+        ctx.textAlign = "left";
+        ctx.fillText("X → CATEGORIES", g.padL, 14);
+        ctx.textAlign = "right";
+        ctx.fillText(CW < 560 ? "Z ⤢ MATHS↔PHYSICS" : "Z ⤢ MATHS ↔ PHYSICS (INTO PAGE)", CW - 12, 14);
+        ctx.textAlign = "center";
+        for (var c = 0; c < COLS; c++) {
+          var gx = g.padL + (c + 0.5) * g.cellW;
+          var cdom = DOMAINS[X_ORDER[c]];
+          ctx.font = "700 " + Math.min(12, Math.max(9, g.cellW * 0.15)) + "px Archivo, sans-serif";
+          ctx.fillStyle = cdom.color;
+          ctx.fillText((cdom.short === "Space·Time" ? "Space" : cdom.short).toUpperCase(), gx, 38);
+          ctx.font = "500 9.5px 'IBM Plex Mono', monospace";
+          ctx.fillStyle = pal.muted;
+          ctx.fillText("Z " + (cdom.z >= 0 ? "+" : "") + cdom.z.toFixed(2), gx, 53);
+          ctx.beginPath();
+          ctx.arc(gx, 68, 4, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.muted;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        /* Y axis label, rotated down the left edge */
+        ctx.save();
+        ctx.translate(11, g.padT + (ROWS * g.cellH) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = "600 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = pal.muted;
+        ctx.textAlign = "center";
+        ctx.fillText("Y ↓ DEPTH — SURFACE TO FRONTIER", 0, 0);
+        ctx.restore();
+        /* cells */
+        for (var row = 0; row < ROWS; row++) {
+          ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+          ctx.fillStyle = pal.muted;
+          ctx.textAlign = "center";
+          ctx.fillText(String(row + 1), 27, g.padT + (row + 0.5) * g.cellH);
+          for (var col = 0; col < COLS; col++) {
+            var cell = cellAt(col, row);
+            var x = g.padL + col * g.cellW, y = g.padT + row * g.cellH;
+            var dom = DOMAINS[cell.domain];
+            rr(x + 2.5, y + 2.5, g.cellW - 5, g.cellH - 5, 8);
+            ctx.fillStyle = rgba(dom.color, cell.lit ? 0.30 : 0.10);
+            ctx.fill();
+            ctx.strokeStyle = pathSet[row * COLS + col] ? pal.gold : pal.line;
+            ctx.lineWidth = pathSet[row * COLS + col] ? 2 : 1;
+            ctx.stroke();
+            var ctr = center(g, col, row);
+            state.proj.push({ x: ctr.x, y: ctr.y, cell: cell });
+            /* peg */
+            ctx.beginPath();
+            ctx.arc(ctr.x, ctr.y, Math.min(g.cellW, g.cellH) * (cell.lit ? 0.17 : 0.13), 0, Math.PI * 2);
+            ctx.fillStyle = rgba(dom.color, cell.lit ? 1 : 0.65);
+            ctx.fill();
+            if (cell.lit) {
+              ctx.beginPath();
+              ctx.arc(ctr.x, ctr.y, Math.min(g.cellW, g.cellH) * 0.26, 0, Math.PI * 2);
+              ctx.strokeStyle = rgba(pal.gold === "#e8b64c" ? "#e8b64c" : "#a8740f", 0.55);
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+              if (cell.zSides.maths && cell.zSides.physics) {
+                /* convergence point: passed from both sides of Z */
+                ctx.beginPath();
+                ctx.arc(ctr.x, ctr.y, Math.min(g.cellW, g.cellH) * 0.36, 0, Math.PI * 2);
+                ctx.strokeStyle = pal.gold;
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+              }
+            }
+            if (CW > 560) {
+              ctx.font = (cell.lit ? "700 " : "500 ") + "10px Archivo, sans-serif";
+              ctx.fillStyle = cell.lit ? pal.ink : pal.muted;
+              ctx.textAlign = "center";
+              var lbl = cell.label;
+              while (lbl.length > 4 && ctx.measureText(lbl).width > g.cellW - 10) {
+                lbl = lbl.slice(0, -2);
+              }
+              if (lbl !== cell.label) lbl = lbl.trim() + "…";
+              ctx.fillText(lbl, ctr.x, y + g.cellH - 10);
+            }
+            /* dead-end marker */
+            if (cell.blocked && !cell.lit) {
+              var isFront = front.indexOf(cell) >= 0;
+              var pulse = isFront && !reducedMotion ? 0.65 + 0.35 * Math.sin(now / 320) : 0.9;
+              var s = Math.min(g.cellW, g.cellH) * 0.30;
+              ctx.save();
+              ctx.globalAlpha = pulse;
+              ctx.strokeStyle = pal.split;
+              ctx.lineWidth = 2.4;
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(ctr.x - s, ctr.y - s); ctx.lineTo(ctr.x + s, ctr.y + s);
+              ctx.moveTo(ctr.x + s, ctr.y - s); ctx.lineTo(ctr.x - s, ctr.y + s);
+              ctx.stroke();
+              ctx.setLineDash([4, 4]);
+              ctx.lineWidth = 1.4;
+              rr(x + 2.5, y + 2.5, g.cellW - 5, g.cellH - 5, 8);
+              ctx.stroke();
+              ctx.restore();
+              if (cell.attempts > 1) {
+                ctx.font = "600 10px 'IBM Plex Mono', monospace";
+                ctx.fillStyle = pal.split;
+                ctx.textAlign = "center";
+                ctx.fillText("×" + cell.attempts, ctr.x, y + g.cellH - 9);
+              }
+            }
+          }
+        }
+        /* lit trail edges */
+        ctx.lineCap = "round";
+        state.edges.forEach(function (e) {
+          var a = center(g, e.a.col, e.a.row), b = center(g, e.b.col, e.b.row);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = rgba("#e8b64c", 0.5);
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        });
+        if (state.pathCells) {
+          var ribbon = function (width, style, dash, offset) {
+            ctx.beginPath();
+            state.pathCells.forEach(function (cell, i) {
+              var p = center(g, cell.col, cell.row);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.strokeStyle = style;
+            ctx.lineWidth = width;
+            ctx.lineJoin = "round";
+            ctx.setLineDash(dash || []);
+            ctx.lineDashOffset = offset || 0;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          };
+          ctx.shadowColor = rgba("#e8b64c", 0.85);
+          ctx.shadowBlur = 16;
+          ribbon(13, rgba("#e8b64c", 0.28));
+          ribbon(5, pal.gold);
+          ctx.shadowBlur = 0;
+          /* light flowing down the ribbon, top to bottom */
+          if (!reducedMotion) ribbon(2.2, "rgba(255,244,214,0.95)", [3, 17], -now / 28);
+        }
+        /* gravitation lines */
+        var active = state.discs.filter(function (d) { return d.state === "falling" || d.state === "pausing"; });
+        for (var i = 0; i < active.length; i++) for (var j = i + 1; j < active.length; j++) {
+          var d1 = active[i], d2 = active[j];
+          var dist = Math.hypot(d1.x - d2.x, d1.y - d2.y);
+          if (dist > 3.4) continue;
+          var p1 = center(g, d1.x, d1.y), p2 = center(g, d2.x, d2.y);
+          ctx.save();
+          ctx.setLineDash([5, 6]);
+          ctx.lineDashOffset = reducedMotion ? 0 : -now / 40;
+          ctx.strokeStyle = rgba("#e8b64c", Math.max(0.12, 0.65 - dist * 0.16));
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        /* bottom tray */
+        var trayY = g.padT + ROWS * g.cellH + 12;
+        ctx.strokeStyle = pal.gold;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(g.padL, trayY - 6);
+        ctx.lineTo(CW - 12, trayY - 6);
+        ctx.stroke();
+        ctx.font = "600 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = pal.muted;
+        ctx.textAlign = "center";
+        ctx.fillText(state.pathCells ? "PATH CONNECTED — TOP TO BOTTOM ✓" : "BOTTOM — THE PRIZE IS A PATH THAT REACHES HERE",
+          CW / 2, trayY + 16);
+        /* discs: settled first, active on top */
+        var ordered = state.discs.slice().sort(function (a, b) {
+          var rank = function (d) { return d.state === "falling" || d.state === "pausing" ? 2 : d.state === "waiting" ? 0 : 1; };
+          return rank(a) - rank(b);
+        });
+        var cellCounts = {};
+        ordered.forEach(function (disc) {
+          if (disc.state === "waiting" && performance.now() < disc.t0 - 400) return;
+          var key = Math.round(disc.x) + "," + Math.round(disc.y);
+          var idx = cellCounts[key] || 0;
+          cellCounts[key] = idx + 1;
+          var offset = disc.state === "settled" || disc.state === "exited" ? idx * 0.24 : 0;
+          var p = center(g, disc.x + offset, disc.y);
+          var r = Math.min(g.cellW, g.cellH) * 0.40 *
+            (disc.state === "settled" || disc.state === "exited" ? 0.8 : 1);
+          drawDisc(p.x, p.y, r, disc, pal, disc.state === "falling" || disc.state === "pausing");
+        });
+        drawParticles(g, now);
+      }
+
+      function drawParticles(g, now) {
+        state.particles = state.particles.filter(function (p) { return now - p.born < p.life; });
+        state.particles.forEach(function (p) {
+          var t = (now - p.born) / 1000;
+          var px = p.x + p.vx * t, py = p.y + p.vy * t + 1.6 * t * t;
+          var ctr = center(g, px, py);
+          ctx.globalAlpha = Math.max(0, 1 - (now - p.born) / p.life);
+          ctx.beginPath();
+          ctx.arc(ctr.x, ctr.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        });
+      }
+
+      /* ---- 3D block view: X category, Y depth, Z maths<->physics ---- */
+      function project(col, row, zPos) {
+        var x = (col - (COLS - 1) / 2) * 1.05;
+        var y = (row - (ROWS - 1) / 2) * 0.92;
+        var z = zPos * 2.7;
+        var ca = Math.cos(view3d.az), sa = Math.sin(view3d.az);
+        var x1 = x * ca - z * sa, z1 = x * sa + z * ca;
+        var ce = Math.cos(view3d.el), se = Math.sin(view3d.el);
+        var y2 = y * ce - z1 * se, z2 = y * se + z1 * ce;
+        var scale = Math.min(CW / 10, CH / 15.4);
+        return { x: CW / 2 + x1 * scale, y: CH / 2 + y2 * scale, depth: z2, scale: scale };
+      }
+      function draw3D(now) {
+        var pal = palette();
+        ctx.clearRect(0, 0, CW, CH);
+        state.proj = [];
+        var scale = project(0, 0, 0).scale;
+        /* sync the rotation slider (unless the user is holding it) */
+        var range = document.getElementById("rotateRange");
+        var deg = Math.round(view3d.az * 180 / Math.PI);
+        if (range && document.activeElement !== range) range.value = deg;
+        var out = document.getElementById("rotateVal");
+        if (out) out.textContent = deg + "°";
+
+        var quad = function (pts, fill, stroke, width, dash) {
+          ctx.beginPath();
+          pts.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          ctx.closePath();
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) {
+            ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.2;
+            ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+          }
+        };
+        var line = function (a, b, stroke, width, dash) {
+          var pa = project(a[0], a[1], a[2]), pb = project(b[0], b[1], b[2]);
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y);
+          ctx.strokeStyle = stroke; ctx.lineWidth = width || 1;
+          ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+        };
+
+        /* back sheet (pure maths, Z=-1.15) dashed, front sheet
+           (physics, Z=+1.15) solid gold — the two faces of the matrix */
+        var face = function (zPos) {
+          return [[-0.65, -0.65], [COLS - 0.35, -0.65], [COLS - 0.35, ROWS - 0.35], [-0.65, ROWS - 0.35]]
+            .map(function (c) { return project(c[0], c[1], zPos); });
+        };
+        quad(face(-1.15), rgba("#2fa866", 0.05), pal.muted, 1.2, [5, 5]);
+        quad(face(1.15), rgba("#e8b64c", 0.045), rgba("#e8b64c", 0.55), 1.4);
+        /* depth edges joining front to back */
+        [[-0.65, -0.65], [COLS - 0.35, -0.65], [COLS - 0.35, ROWS - 0.35], [-0.65, ROWS - 0.35]]
+          .forEach(function (c) { line([c[0], c[1], -1.15], [c[0], c[1], 1.15], pal.line, 1); });
+
+        /* category sheets: one semi-transparent vertical plane per X
+           column, gridded by depth row and Z tick, so the back of the
+           matrix stays visible through the front */
+        for (var colI = 0; colI < COLS; colI++) {
+          var domI = DOMAINS[X_ORDER[colI]];
+          var corners = [[-1.15, -0.65], [1.15, -0.65], [1.15, ROWS - 0.35], [-1.15, ROWS - 0.35]]
+            .map(function (c) { return project(colI, c[1], c[0]); });
+          quad(corners, rgba(domI.color, 0.055), rgba(domI.color, 0.34), 1.1);
+          for (var rI = 0; rI < ROWS; rI++) {
+            line([colI, rI, -1.15], [colI, rI, 1.15], rgba(domI.color, 0.10), 1);
+          }
+          [-1, -0.5, 0, 0.5, 1].forEach(function (zt) {
+            line([colI, -0.65, zt], [colI, ROWS - 0.35, zt], rgba(domI.color, 0.10), 1);
+          });
+          var lp = project(colI, -1.25, domI.z);
+          ctx.font = "700 10.5px Archivo, sans-serif";
+          ctx.fillStyle = domI.color;
+          ctx.textAlign = "center";
+          ctx.fillText(domI.short.toUpperCase(), lp.x, lp.y);
+        }
+
+        /* matrix cells, back to front: translucent boxes so pure-maths
+           cells (back) show through physics cells (front) */
+        var pegs = state.cells.map(function (cell) {
+          return { cell: cell, p: project(cell.col, cell.row, cell.z) };
+        }).sort(function (a, b) { return a.p.depth - b.p.depth; });
+        pegs.forEach(function (item) {
+          var cell = item.cell, p = item.p;
+          state.proj.push({ x: p.x, y: p.y, cell: cell });
+          var dom = DOMAINS[cell.domain];
+          var frontness = (cell.z + 1) / 2;   /* 0 pure maths back, 1 physics front */
+          var w = scale * 0.58 * (0.86 + 0.2 * frontness);
+          var h = scale * 0.60 * (0.86 + 0.2 * frontness);
+          rr(p.x - w / 2, p.y - h / 2, w, h, Math.min(9, w * 0.22));
+          ctx.fillStyle = rgba(dom.color, cell.lit ? 0.40 : 0.09 + 0.10 * frontness);
+          ctx.fill();
+          ctx.strokeStyle = rgba(dom.color, cell.lit ? 0.95 : 0.42);
+          ctx.lineWidth = cell.lit ? 1.8 : 1.1;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(2, scale * (cell.lit ? 0.085 : 0.06)), 0, Math.PI * 2);
+          ctx.fillStyle = rgba(dom.color, cell.lit ? 1 : 0.62);
+          ctx.fill();
+          if (cell.zSides.maths && cell.zSides.physics) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, scale * 0.17, 0, Math.PI * 2);
+            ctx.strokeStyle = pal.gold; ctx.lineWidth = 2.2; ctx.stroke();
+          }
+          if (cell.blocked && !cell.lit) {
+            var s = scale * 0.16;
+            ctx.strokeStyle = pal.split; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(p.x - s, p.y - s); ctx.lineTo(p.x + s, p.y + s);
+            ctx.moveTo(p.x + s, p.y - s); ctx.lineTo(p.x - s, p.y + s);
+            ctx.stroke();
+          }
+          if (cell.lit && scale > 52) {
+            ctx.font = "700 9.5px Archivo, sans-serif";
+            ctx.fillStyle = pal.ink; ctx.textAlign = "center";
+            var lbl = cell.label;
+            while (lbl.length > 4 && ctx.measureText(lbl).width > w + 14) lbl = lbl.slice(0, -2);
+            if (lbl !== cell.label) lbl = lbl.trim() + "…";
+            ctx.fillText(lbl, p.x, p.y + h / 2 + 11);
+          }
+        });
+
+        /* lit trail + prize path, threading front to back */
+        ctx.lineCap = "round";
+        state.edges.forEach(function (e) {
+          var a = project(e.a.col, e.a.row, e.a.z);
+          var b = project(e.b.col, e.b.row, e.b.z);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = rgba("#e8b64c", 0.55); ctx.lineWidth = 2.6; ctx.stroke();
+        });
+        if (state.pathCells) {
+          var ribbon3 = function (width, style, dash, offset) {
+            ctx.beginPath();
+            state.pathCells.forEach(function (cell, i) {
+              var p = project(cell.col, cell.row, cell.z);
+              if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            });
+            ctx.strokeStyle = style; ctx.lineWidth = width; ctx.lineJoin = "round";
+            ctx.setLineDash(dash || []); ctx.lineDashOffset = offset || 0;
+            ctx.stroke(); ctx.setLineDash([]);
+          };
+          ctx.shadowColor = rgba("#e8b64c", 0.85); ctx.shadowBlur = 14;
+          ribbon3(11, rgba("#e8b64c", 0.28));
+          ribbon3(4.5, pal.gold);
+          ctx.shadowBlur = 0;
+          if (!reducedMotion) ribbon3(2, "rgba(255,244,214,0.95)", [3, 15], -now / 28);
+        }
+
+        /* discs back to front: maths discs behind, physics in front */
+        state.discs.slice()
+          .sort(function (a, b) { return a.thinker.z - b.thinker.z; })
+          .forEach(function (disc) {
+            if (disc.state === "waiting") return;
+            var p = project(disc.x, Math.max(-1.1, Math.min(ROWS - 0.2, disc.y)), disc.thinker.z);
+            drawDisc(p.x, p.y, Math.max(11, Math.min(19, scale * 0.27)), disc, pal,
+              disc.state === "falling" || disc.state === "pausing");
+          });
+
+        /* front / back labels — where the divergence opens */
+        ctx.font = "700 11px 'IBM Plex Mono', monospace";
+        ctx.textAlign = "center";
+        var backLbl = project(2.5, -1.85, -1.15);
+        ctx.fillStyle = "#2fa866";
+        ctx.fillText("PURE MATHS — BACK", backLbl.x, Math.max(14, backLbl.y));
+        var frontLbl = project(2.5, ROWS + 0.45, 1.15);
+        ctx.fillStyle = pal.gold;
+        ctx.fillText("PHYSICS — FRONT", frontLbl.x, Math.min(CH - 30, frontLbl.y));
+        ctx.font = "600 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = pal.muted;
+        ctx.fillText(CW < 560
+          ? "DRAG ⟲ " + deg + "° ⟳ · MAX ±90°"
+          : "SEMI-TRANSPARENT MATRIX · ROTATION " + deg + "° OF ±90° · DRAG LEFT / RIGHT · ✕ = DEAD END",
+          CW / 2, CH - 12);
+      }
+
+      function setView(v) {
+        state.view = v;
+        document.getElementById("view2d").setAttribute("aria-pressed", v === "2d" ? "true" : "false");
+        document.getElementById("view3d").setAttribute("aria-pressed", v === "3d" ? "true" : "false");
+        canvas.classList.toggle("three-d", v === "3d");
+        document.getElementById("boardHint").textContent =
+          v === "3d" ? "drag left/right ±90° · physics front, pure maths back"
+                     : "front view · drag sideways to rotate ±90°";
+      }
+      document.getElementById("view2d").addEventListener("click", function () { setView("2d"); });
+      document.getElementById("view3d").addEventListener("click", function () {
+        setView("3d");
+        if (view3d.az === 0) setRotation(35);   /* open the divergence at once */
+      });
+      /* rotation is yaw only, clamped to 90 degrees left or right:
+         front view (0) is the readable overlay; at either stop the
+         matrix is side-on and the physics front sheet has diverged
+         fully from the pure-maths back sheet. No flipping over. */
+      function setRotation(deg) {
+        deg = Math.max(-90, Math.min(90, deg));
+        view3d.az = deg * Math.PI / 180;
+        if (view3d.el === 0 && deg !== 0) view3d.el = 0.38;
+        view3d.lastDragAt = performance.now();
+      }
+      document.getElementById("rotateRange").addEventListener("input", function (e) {
+        if (state.view !== "3d") setView("3d");
+        setRotation(parseFloat(e.target.value));
+      });
+      /* the convergence angle: sight straight down Z so the spectrum
+         collapses and maths/physics discs overlay on the same pegs */
+      function lookDownZ() {
+        view3d.az = 0;
+        view3d.el = 0;
+        view3d.lastDragAt = performance.now();
+      }
+      document.getElementById("lookDownZ").addEventListener("click", function () {
+        setView("3d");
+        lookDownZ();
+        boardSay("Looking straight down <b>Z</b> — the maths↔physics spectrum collapses into the page and every disc overlays on the category/depth grid. That flat picture is the 2D board; gold-ringed pegs are where both sides have already converged.");
+      });
+
+      /* inspector + 3D drag */
+      var inspector = document.getElementById("inspector");
+      function inspectCell(cell) {
+        var strong = THINKERS.slice()
+          .sort(function (a, b) { return b.p[cell.domain] - a.p[cell.domain]; })
+          .slice(0, 3)
+          .map(function (t) { return t.name + " (" + t.p[cell.domain] + ")"; }).join(", ");
+        var status = cell.lit
+          ? "Lit by " + esc(cell.litBy || "a disc") + " — part of the trail."
+          : cell.blocked
+            ? "<strong style='color:var(--split)'>✕ Dead end.</strong> Stopped a disc here; cracked ×" +
+              cell.attempts + ", so it now needs " + effDiff(cell).toFixed(1) + " instead of " + cell.diff.toFixed(1) + "."
+            : "Not reached yet.";
+        var convTxt = cell.zSides.maths && cell.zSides.physics
+          ? " <strong style='color:var(--gold)'>◎ Convergence point</strong> — passed by " +
+            esc(cell.zSides.maths) + " (maths) and " + esc(cell.zSides.physics) + " (physics)."
+          : "";
+        inspector.innerHTML = "<strong>" + esc(cell.label) + "</strong> " +
+          "<span class='mono'>X " + DOMAINS[cell.domain].short + " · Y row " + (cell.row + 1) +
+          " · Z " + (cell.z >= 0 ? "+" : "") + cell.z.toFixed(2) +
+          " · needs " + effDiff(cell).toFixed(1) + "</span><br>" +
+          status + convTxt + " Strongest discs for this category: " + strong + ".";
+      }
+      canvas.addEventListener("pointerdown", function (e) {
+        view3d.dragging = true;
+        view3d.moved = 0;
+        view3d.lastX = e.clientX;
+        view3d.lastY = e.clientY;
+        view3d.startX = e.clientX;
+        view3d.startY = e.clientY;
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!view3d.dragging) return;
+        var dx = e.clientX - view3d.lastX;
+        view3d.moved += Math.abs(dx) + Math.abs(e.clientY - view3d.lastY);
+        if (state.view !== "3d") {
+          /* a sideways drag on the flat front view turns the matrix;
+             a tap still inspects a peg, vertical drag still scrolls */
+          if (Math.abs(e.clientX - view3d.startX) < 26 ||
+              Math.abs(e.clientX - view3d.startX) < Math.abs(e.clientY - view3d.startY)) {
+            view3d.lastX = e.clientX; view3d.lastY = e.clientY;
+            return;
+          }
+          setView("3d");
+          view3d.el = 0.38;
+          setRotation(view3d.az * 180 / Math.PI + (e.clientX - view3d.startX) * 0.35);
+        } else {
+          setRotation(view3d.az * 180 / Math.PI + dx * 0.35);
+        }
+        view3d.lastX = e.clientX;
+        view3d.lastY = e.clientY;
+      });
+      canvas.addEventListener("pointerup", function (e) {
+        view3d.dragging = false;
+        if (view3d.moved > 6) return;
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        var best = null, bestDist = 40;
+        (state.proj || []).forEach(function (p) {
+          var d = Math.hypot(p.x - mx, p.y - my);
+          if (d < bestDist) { bestDist = d; best = p.cell; }
+        });
+        if (best) inspectCell(best);
+      });
+
+      /* ================= init ================= */
+      buildBoard(state.seed);
+      resize();
+      updateStats();
+      boardSay("You were basically right — one swap. <b>X → categories</b> across, exactly as you guessed. " +
+        "But <b>Y ↓ has to be depth</b>, because that is the fall, so your <b>maths↔physics spectrum becomes Z</b> — physics at the front of the block, pure maths at the back. " +
+        "And your overlay idea is the 2D board itself: looking straight down Z, maths and physics discs land on the same pegs — where both pass one, it rings gold as a convergence point. " +
+        "Name a crew and I'll drop them; the prize is still one lit path from the top row to the bottom.",
+        { label: "Drop Galileo, Einstein, and Ramanujan",
+          run: function () {
+            dropCrew([thinkerByName("Galileo"), thinkerByName("Einstein"), thinkerByName("Ramanujan")]);
+          } });
+      function loop(now) {
+        state.discs.forEach(function (d) { stepDisc(d, now); });
+        if (state.view === "3d") draw3D(now); else draw2D(now);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+</script>
+  </body>
+</html>
