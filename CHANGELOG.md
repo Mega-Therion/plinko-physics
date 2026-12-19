@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — Chat-matrix sync (BLK-3425 / BLK-3441)
+
+- Synced Muse's exported Plinko Physics chat-driven 3D matrix prototype (`hood/artifacts/2026-12-17__muse__plinko-physics-chat-matrix` @f7f89f393a20ab6ecd85489072ee25ec912ccacd) into production as `chat-matrix.html`: chat-driven disc drops, 3D matrix under the 2D board (X categories · Y depth · Z maths↔physics rotation), gravitational disc clustering with stall/dead-end states, and a prize condition on a continuous top-to-bottom path — the ratified shape from BLK-3422.
+- Side explainer cards (BLK-3423): each dropped disc gets a connected card explaining connection points and agreements, fact/inference/conjecture receipts, and suggested next drops; clicking a card queues the suggested drop.
+- Topbar gains a MATRIX link from the 2D lab to the chat-matrix workspace.
+
 ## 0.8.0 — Production hardening and release gate
 
 - Single-sourced the release version from `package.json` across the companion, the MCP server, and `GET /api/health`.
