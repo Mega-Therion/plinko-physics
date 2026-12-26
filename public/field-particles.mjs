@@ -22,7 +22,8 @@ export function fieldParticles(count, width, height, time, pointer) {
     dots.push({
       x,
       y,
-      r: 1.1 + (i % 3) * 0.35,
+      r: 0.7 + (i % 3) * 0.22,
+      alpha: 0.16,
       gold: i % 2 === 0,
     });
   }
