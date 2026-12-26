@@ -50,7 +50,11 @@ const NEON = Object.freeze([
   "#9dff3d",
 ]);
 
+export const YETT_GOLD = "#ffd60a";
+
 export function neonPathwayFor(name, index = 0) {
+  // Space design: the R.W. Yett coin and its pathway are gold, always.
+  if (normName(name) === normName(YETT_NAME)) return YETT_GOLD;
   const text = String(name || "");
   let hash = index * 17;
   for (let i = 0; i < text.length; i++) hash = (hash * 33 + text.charCodeAt(i)) >>> 0;

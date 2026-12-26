@@ -9,6 +9,7 @@ import {
   isYett,
   yettShouldStall,
   neonPathwayFor,
+  YETT_GOLD,
   distinctPathways,
 } from '../public/space-yett-coin.mjs';
 
@@ -50,6 +51,8 @@ test('each coin gets a neon pathway hue', () => {
   assert.equal(colors.length, 3);
   assert.equal(new Set(colors).size, 3);
   assert.match(neonPathwayFor('Einstein', 0), /^#[0-9a-f]{6}$/i);
+  assert.equal(YETT_GOLD, '#ffd60a');
+  for (let i = 0; i < 12; i++) assert.equal(neonPathwayFor('R.W. Yett', i), '#ffd60a');
 });
 
 test('chat-matrix adds Yett as 386 and wires drop, neon, and layer popouts', async () => {
