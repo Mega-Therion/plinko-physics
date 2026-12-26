@@ -177,6 +177,42 @@
         font-size: 13.5px; line-height: 1.5; min-height: 44px;
       }
       .inspector .mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); }
+
+      /* PR3 interaction chrome: focus, concise inspector, reward framing. No new panels. */
+      .inspector {
+        position: relative;
+        background: rgba(5, 5, 8, 0.9);
+        border: 1px solid rgba(201, 162, 39, 0.38);
+        border-left: 3px solid #c9a227;
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.18);
+        font-size: 13px;
+        line-height: 1.42;
+      }
+      .inspector::before {
+        content: "☧";
+        float: right;
+        margin-left: 8px;
+        color: #c9a227;
+        font-size: 14px;
+        line-height: 1;
+        opacity: 0.85;
+      }
+      .inspector.is-focused {
+        border-color: rgba(230, 195, 92, 0.72);
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.28), 0 0 0 1px rgba(201, 162, 39, 0.25);
+      }
+      .chat:focus-within {
+        border-color: rgba(230, 195, 92, 0.7);
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.24), var(--shadow);
+      }
+      .explainers, .snapshots, .roster, .how, .duel {
+        border-color: rgba(201, 162, 39, 0.16);
+      }
+      .panel.reward-merged {
+        border-color: rgba(230, 195, 92, 0.78);
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.4), 0 0 0 1px rgba(201, 162, 39, 0.35), var(--shadow);
+      }
+      .stat .v.gold { color: #e6c35c; }
       .inspector strong { font-weight: 800; }
 
       .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 16px 16px; }
@@ -439,6 +475,45 @@
         .chip { min-height: 42px; }
         .kbd-hint { display: none; }
       }
+
+      /* Dark glass chrome for the existing panels. Does not add panels. */
+      html, body { background: #040407; color: #f3efe4; }
+      body { color-scheme: dark; }
+      .panel {
+        background: linear-gradient(180deg, rgba(230,195,92,0.05), transparent 26%), rgba(10, 11, 16, 0.82);
+        border-color: rgba(201, 162, 39, 0.32);
+        color: #f3efe4;
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.2), 0 22px 54px rgba(0,0,0,0.5);
+      }
+      .lede h1, .chat-head h2, .panel h2 { color: #f3efe4; }
+      .lede p, .chat-head p, .axis p, .panel p { color: #b7b1a4; }
+
+      .axis p strong, .lede p strong, .panel p strong { color: #f3efe4; }
+      .axis b, .stat .k { color: #c9a227; }
+      .stat .v { color: #f3efe4; }
+      .messages { background: rgba(5, 5, 8, 0.55); }
+      .msg.board { background: rgba(10, 11, 16, 0.95); color: #f3efe4; border: 1px solid rgba(201,162,39,0.22); }
+      .msg.user { background: #c9a227; color: #1a1406; }
+      .prompt-chips button, .tool-btn, .seg, .chat-form input, .snap-form input, .roster-tools input, .roster-tools select {
+        background: rgba(5, 5, 8, 0.88);
+        color: #f3efe4;
+        border-color: rgba(201, 162, 39, 0.28);
+      }
+      .seg button { color: #b7b1a4; }
+      .seg button[aria-pressed="true"] { background: #c9a227; color: #1a1406; }
+      .inspector {
+        background: rgba(5, 5, 8, 0.94);
+        color: #f3efe4;
+      }
+      .cards-empty, .snap-list { color: #b7b1a4; }
+
+      .history-strip, .roster-grid, .cards, .code-box, .duel-pickers select {
+        background: rgba(5, 5, 8, 0.9);
+        color: #f3efe4;
+        border-color: rgba(201, 162, 39, 0.28);
+      }
+      .history-strip h3 { color: #c9a227; }
+      .chip { background: rgba(10, 11, 16, 0.92); color: #f3efe4; }
     </style>
   </head>
   <body>
@@ -2256,6 +2331,8 @@
         var pathEl = document.getElementById("statPath");
         pathEl.textContent = state.pathCells ? "Connected ✓" : "Not yet";
         pathEl.className = "v" + (state.pathCells ? " gold" : "");
+        var boardPanel = document.querySelector('section.panel[aria-label="Plinko board"]');
+        if (boardPanel) boardPanel.classList.toggle("reward-merged", !!state.pathCells);
         document.getElementById("statDiscs").textContent = state.dropped;
         var front = frontierCells();
         document.getElementById("statFrontier").textContent =
@@ -3935,6 +4012,8 @@
           " · needs " + effDiff(cell).toFixed(1) + "</span><br>" +
           status + convTxt + " Strongest discs for this category: " + strong + ".";
         state.cursor = { col: cell.col, row: cell.row };
+        inspector.classList.add("is-focused");
+        inspector.setAttribute("data-layer", String(cell.row + 1));
         if (cell.blocked && !cell.lit) {
           var cands = bridgeCandidates(cell, 3);
           var div = document.createElement("div");
