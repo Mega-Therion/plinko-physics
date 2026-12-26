@@ -138,3 +138,12 @@ test('one combined view with filters underneath, earned depth in integer rows, n
   assert.equal(html.includes('.toFixed(1)}%'), false, 'no fake one-decimal percentages remain in index.html');
   assert.equal(school.includes('toFixed(1)}%'), false, 'school evidence uses integer spectrum, not a fake percentage');
 });
+
+test('inspector popout stays the existing inspector and reward framing uses the connected path', async () => {
+  const html = await (await import('node:fs/promises')).readFile(new URL('../public/chat-matrix.html', import.meta.url), 'utf8');
+  assert.match(html, /id="inspector"/);
+  assert.match(html, /inspector\.is-focused/);
+  assert.match(html, /reward-merged/);
+  assert.match(html, /aria-label="Board chat"/);
+  assert.equal(html.includes('id="trainingGamePanel"'), false);
+});
