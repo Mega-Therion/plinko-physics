@@ -12,20 +12,21 @@
     <style>
       * { box-sizing: border-box; }
       :root {
-        --bg: #edf0f5;
-        --panel: #ffffff;
-        --panel-2: #f4f6fa;
-        --ink: #16202e;
-        --muted: #5b6b7f;
-        --line: rgba(20, 35, 55, 0.13);
-        --gold: #a8740f;
-        --gold-soft: rgba(196, 138, 28, 0.14);
-        --split: #b3372a;
-        --split-soft: rgba(179, 55, 42, 0.08);
-        --bubble-user: #16202e;
-        --bubble-user-ink: #f2f5fa;
-        --bubble-board: #f0f3f8;
-        --shadow: 0 18px 44px rgba(22, 36, 58, 0.13);
+        color-scheme: dark;
+        --bg: #040407;
+        --panel: rgba(10, 11, 16, 0.78);
+        --panel-2: rgba(5, 5, 8, 0.88);
+        --ink: #f3efe4;
+        --muted: #b7b1a4;
+        --line: rgba(201, 162, 39, 0.28);
+        --gold: #c9a227;
+        --gold-soft: rgba(201, 162, 39, 0.14);
+        --split: #ff7185;
+        --split-soft: rgba(255, 113, 133, 0.1);
+        --bubble-user: #c9a227;
+        --bubble-user-ink: #1a1406;
+        --bubble-board: rgba(10, 11, 16, 0.92);
+        --shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
         --radius: 18px;
         /* Dark glass + luminous gold glyph tokens (design-system.mjs). */
         --color-void: #040407;
@@ -35,24 +36,25 @@
         --color-gold-luminous: #e6c35c;
         --color-bronze: #8a6f28;
         --color-pathway: #35E7F2;
+        --pathway: #35e7f2;
         --glass-blur: 18px;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0a0d13;
-          --panel: #121826;
-          --panel-2: #0e1320;
-          --ink: #e9edf5;
-          --muted: #94a2b8;
-          --line: rgba(255, 255, 255, 0.1);
-          --gold: #e8b64c;
-          --gold-soft: rgba(232, 182, 76, 0.13);
-          --split: #ff8a75;
-          --split-soft: rgba(255, 122, 102, 0.1);
-          --bubble-user: #e8b64c;
-          --bubble-user-ink: #221a08;
-          --bubble-board: #1a2233;
-          --shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+          --bg: #040407;
+          --panel: rgba(10, 11, 16, 0.78);
+          --panel-2: rgba(5, 5, 8, 0.88);
+          --ink: #f3efe4;
+          --muted: #b7b1a4;
+          --line: rgba(201, 162, 39, 0.28);
+          --gold: #e6c35c;
+          --gold-soft: rgba(230, 195, 92, 0.12);
+          --split: #ff7185;
+          --split-soft: rgba(255, 113, 133, 0.1);
+          --bubble-user: #c9a227;
+          --bubble-user-ink: #1a1406;
+          --bubble-board: rgba(10, 11, 16, 0.92);
+          --shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
         }
       }
       html, body { margin: 0; padding: 0; }
@@ -82,6 +84,34 @@
         border-radius: var(--radius);
         box-shadow: var(--shadow);
       }
+
+      /* Flattened glass: dark obsidian pane, gold hairline, drawn tilt stays on the canvas so taps still hit pegs. */
+      body {
+        background:
+          radial-gradient(1200px 600px at 50% -10%, rgba(201, 162, 39, 0.07), transparent 60%),
+          var(--bg);
+      }
+      .panel {
+        background: linear-gradient(180deg, rgba(230, 195, 92, 0.06), transparent 28%), var(--panel);
+        border: 1px solid rgba(201, 162, 39, 0.34);
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.22), var(--shadow);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
+      .canvas-box { position: relative; }
+      .canvas-box::before {
+        content: "☧";
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        transform: translate(-50%, -50%);
+        font-size: 180px;
+        line-height: 1;
+        color: rgba(201, 162, 39, 0.045);
+        pointer-events: none;
+        z-index: 0;
+      }
+      canvas#board { position: relative; z-index: 1; background: transparent; }
 
       /* ---------- stats ---------- */
       .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
@@ -3230,11 +3260,9 @@
       var view3d = { az: 0, el: 0.38, dragging: false, lastX: 0, lastY: 0, startX: 0, startY: 0, moved: 0, lastDragAt: 0 };
       var CW = 720, CH = 950;
       function palette() {
-        return darkQuery.matches
-          ? { ink: "#e9edf5", muted: "#94a2b8", line: "rgba(255,255,255,0.10)",
-              faint: "rgba(255,255,255,0.05)", gold: "#e8b64c", split: "#ff8a75", discRing: "rgba(0,0,0,0.35)" }
-          : { ink: "#16202e", muted: "#5b6b7f", line: "rgba(20,35,55,0.13)",
-              faint: "rgba(20,35,55,0.05)", gold: "#a8740f", split: "#b3372a", discRing: "rgba(255,255,255,0.75)" };
+        return { ink: "#f3efe4", muted: "#b7b1a4", line: "rgba(201,162,39,0.22)",
+              faint: "rgba(201,162,39,0.06)", gold: "#e6c35c", split: "#ff7185", discRing: "rgba(201,162,39,0.85)",
+              pathway: "#35e7f2", bronze: "#8a6f28", glass: "#0a0b10" };
       }
       function rgba(hex, a) {
         var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
@@ -3274,6 +3302,49 @@
         return { x: g.padL + (col + 0.5) * g.cellW, y: g.padT + (row + 0.5) * g.cellH };
       }
 
+      var HEBREW_LAYERS = ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י", "יא", "יב", "יג"];
+
+      function drawGlassPlate() {
+        /* Drawn tilt of a few degrees: top edge slightly narrower, no CSS transform, so peg hits stay aligned. */
+        var inset = Math.min(18, CW * 0.028);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(inset, 6);
+        ctx.lineTo(CW - inset, 6);
+        ctx.lineTo(CW - 4, CH - 6);
+        ctx.lineTo(4, CH - 6);
+        ctx.closePath();
+        var glass = ctx.createLinearGradient(0, 0, 0, CH);
+        glass.addColorStop(0, "rgba(16, 17, 24, 0.92)");
+        glass.addColorStop(0.45, "rgba(8, 9, 14, 0.88)");
+        glass.addColorStop(1, "rgba(5, 5, 8, 0.94)");
+        ctx.fillStyle = glass;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(201, 162, 39, 0.55)";
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(inset + 8, 8);
+        ctx.lineTo(CW - inset - 8, 8);
+        ctx.strokeStyle = "rgba(230, 195, 92, 0.38)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        /* quiet seal watermark */
+        ctx.globalAlpha = 0.07;
+        ctx.strokeStyle = "#c9a227";
+        ctx.lineWidth = 1;
+        var sx = CW / 2, sy = CH * 0.48, sr = Math.min(CW, CH) * 0.22;
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx, sy, sr * 0.72, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.08;
+        ctx.fillStyle = "#c9a227";
+        ctx.font = "600 " + Math.round(sr * 0.7) + "px serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("☧", sx, sy + 2);
+        ctx.restore();
+      }
+
       function drawDisc(x, y, r, disc, pal, showName) {
         ctx.save();
         ctx.translate(x, y);
@@ -3282,11 +3353,30 @@
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fillStyle = disc.thinker.color;
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = pal.discRing;
+        /* milled gold rim */
+        ctx.lineWidth = Math.max(1.6, r * 0.16);
+        ctx.strokeStyle = "#c9a227";
         ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.font = "800 " + Math.max(9, r * 0.72) + "px Archivo, sans-serif";
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(230, 195, 92, 0.7)";
+        ctx.stroke();
+        for (var m = 0; m < 18; m++) {
+          var a = (m / 18) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 0.86, Math.sin(a) * r * 0.86);
+          ctx.lineTo(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98);
+          ctx.strokeStyle = "rgba(230, 195, 92, 0.55)";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(-r * 0.28, -r * 0.32, r * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 248, 230, 0.28)";
+        ctx.fill();
+        ctx.fillStyle = "#fff8ea";
+        ctx.font = "800 " + Math.max(9, r * 0.68) + "px Archivo, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(disc.thinker.initials, 0, 0.5);
@@ -3299,9 +3389,12 @@
           var ly = y - r - 24;
           if (ly < 4) ly = y + r + 6;
           rr(lx, ly, w, 18, 9);
-          ctx.fillStyle = pal.ink;
+          ctx.fillStyle = "rgba(5, 5, 8, 0.92)";
           ctx.fill();
-          ctx.fillStyle = darkQuery.matches ? "#121826" : "#ffffff";
+          ctx.strokeStyle = "rgba(201, 162, 39, 0.7)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = "#f3efe4";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(label, lx + w / 2, ly + 9.5);
@@ -3311,6 +3404,7 @@
       function draw2D(now) {
         var pal = palette(), g = geom();
         ctx.clearRect(0, 0, CW, CH);
+        drawGlassPlate();
         var front = frontierCells();
         var pathSet = {};
         if (state.pathCells) state.pathCells.forEach(function (c) { pathSet[c.row * COLS + c.col] = true; });
@@ -3353,13 +3447,15 @@
           ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
           ctx.fillStyle = pal.muted;
           ctx.textAlign = "center";
-          ctx.fillText(String(row + 1), 27, g.padT + (row + 0.5) * g.cellH);
+          ctx.fillStyle = pal.bronze || "#8a6f28";
+          ctx.font = "600 12px serif";
+          ctx.fillText(HEBREW_LAYERS[row] || String(row + 1), 27, g.padT + (row + 0.5) * g.cellH);
           for (var col = 0; col < COLS; col++) {
             var cell = cellAt(col, row);
             var x = g.padL + col * g.cellW, y = g.padT + row * g.cellH;
             var dom = DOMAINS[cell.domain];
             rr(x + 2.5, y + 2.5, g.cellW - 5, g.cellH - 5, 8);
-            ctx.fillStyle = rgba(dom.color, cell.lit ? 0.30 : 0.10);
+            ctx.fillStyle = rgba(dom.color, cell.lit ? 0.22 : 0.055);
             ctx.fill();
             ctx.strokeStyle = pathSet[row * COLS + col] ? pal.gold : pal.line;
             ctx.lineWidth = pathSet[row * COLS + col] ? 2 : 1;
@@ -3450,13 +3546,13 @@
             ctx.stroke();
             ctx.setLineDash([]);
           };
-          ctx.shadowColor = rgba("#e8b64c", 0.85);
-          ctx.shadowBlur = 16;
-          ribbon(13, rgba("#e8b64c", 0.28));
-          ribbon(5, pal.gold);
+          ctx.shadowColor = rgba("#35e7f2", 0.9);
+          ctx.shadowBlur = 18;
+          ribbon(14, rgba("#35e7f2", 0.28));
+          ribbon(4.5, "#35e7f2");
           ctx.shadowBlur = 0;
           /* light flowing down the ribbon, top to bottom */
-          if (!reducedMotion) ribbon(2.2, "rgba(255,244,214,0.95)", [3, 17], -now / 28);
+          if (!reducedMotion) ribbon(2.2, "rgba(220, 252, 255, 0.95)", [3, 17], -now / 28);
         }
         /* gravitation lines */
         var active = state.discs.filter(function (d) { return d.state === "falling" || d.state === "pausing"; });
@@ -3568,6 +3664,7 @@
       function draw3D(now) {
         var pal = palette();
         ctx.clearRect(0, 0, CW, CH);
+        drawGlassPlate();
         /* depth-fog backdrop: far corner of the block melts into the panel */
         var bg = ctx.createRadialGradient(CW / 2, CH * 0.42, CH * 0.1, CW / 2, CH * 0.5, CH * 0.85);
         bg.addColorStop(0, darkQuery.matches ? "rgba(232,182,76,0.07)" : "rgba(168,116,15,0.06)");
@@ -3699,11 +3796,11 @@
             ctx.setLineDash(dash || []); ctx.lineDashOffset = offset || 0;
             ctx.stroke(); ctx.setLineDash([]);
           };
-          ctx.shadowColor = rgba("#e8b64c", 0.85); ctx.shadowBlur = 14;
-          ribbon3(11, rgba("#e8b64c", 0.28));
-          ribbon3(4.5, pal.gold);
+          ctx.shadowColor = rgba("#35e7f2", 0.9); ctx.shadowBlur = 16;
+          ribbon3(12, rgba("#35e7f2", 0.28));
+          ribbon3(4.2, "#35e7f2");
           ctx.shadowBlur = 0;
-          if (!reducedMotion) ribbon3(2, "rgba(255,244,214,0.95)", [3, 15], -now / 28);
+          if (!reducedMotion) ribbon3(2, "rgba(220,252,255,0.95)", [3, 15], -now / 28);
           /* glowing nodes along the ribbon; replay step burns brightest */
           state.pathCells.forEach(function (cell, i) {
             var p = project(cell.col, cell.row, cell.z);

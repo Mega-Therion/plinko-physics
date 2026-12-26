@@ -23,3 +23,11 @@ test('the field is a drawing and the page does not call it a body', async () => 
   assert.match(html, /fieldParticles\(/);
   assert.match(html, /class="aurora"/);
 });
+
+test('ambient dots stay calm and smaller than the active drop', () => {
+  const dots = fieldParticles(6, 400, 600, 0, null);
+  for (const dot of dots) {
+    assert.ok(dot.r <= 1.2);
+    assert.equal(dot.alpha, 0.16);
+  }
+});

@@ -17,3 +17,6 @@ export function trailBrightness(depthFractionValue) {
     widthScale: 0.85 + t * 0.7,
   };
 }
+
+// The active drop pathway is neon cyan, distinct from gold glyph work.
+export const PATHWAY_NEON = '#35E7F2';
