@@ -514,9 +514,60 @@
       }
       .history-strip h3 { color: #c9a227; }
       .chip { background: rgba(10, 11, 16, 0.92); color: #f3efe4; }
+
+      /* Muse Space: panel + chat only. Secondary sections stay in the DOM for existing hooks. */
+      body.space-panel-chat .lede,
+      body.space-panel-chat .stats,
+      body.space-panel-chat .axes,
+      body.space-panel-chat .board-tools,
+      body.space-panel-chat .history-strip,
+      body.space-panel-chat .legend,
+      body.space-panel-chat .kbd-hint,
+      body.space-panel-chat .explainers,
+      body.space-panel-chat .snapshots,
+      body.space-panel-chat .duel,
+      body.space-panel-chat .roster,
+      body.space-panel-chat .how,
+      body.space-panel-chat .mobile-bar {
+        display: none !important;
+      }
+      body.space-panel-chat .layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); }
+      .spring-controls {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+        padding: 10px 14px 8px;
+        border-bottom: 1px solid rgba(201, 162, 39, 0.22);
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted);
+      }
+      .spring-controls label { display: inline-flex; align-items: center; gap: 6px; }
+      .spring-controls input[type="range"] { width: 92px; accent-color: #c9a227; }
+      .spring-controls button {
+        border: 1px solid rgba(201, 162, 39, 0.55); color: #e6c35c; background: rgba(201, 162, 39, 0.08);
+        border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer;
+      }
+      .spring-controls .spring-readout { color: #e6c35c; min-width: 4.5em; }
+      .canvas-box { perspective: 1100px; }
+      #spaceGlassTilt {
+        position: absolute; inset: 8px 10px 6px;
+        pointer-events: none; z-index: 2;
+        border-radius: 14px;
+        border: 1px solid rgba(230, 195, 92, 0.42);
+        background:
+          linear-gradient(180deg, rgba(230, 195, 92, 0.07), rgba(8, 9, 14, 0.08) 36%, rgba(5, 5, 8, 0.16)),
+          linear-gradient(115deg, rgba(255, 248, 230, 0.05), transparent 42%);
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.28), 0 18px 40px rgba(0, 0, 0, 0.28);
+        transform-origin: 50% 80%;
+        transform: rotateX(6deg) rotateZ(-2.4deg);
+      }
+      #spaceGlassTilt::after {
+        content: "☧";
+        position: absolute; left: 50%; top: 48%;
+        transform: translate(-50%, -50%);
+        color: rgba(201, 162, 39, 0.10);
+        font-size: 120px; line-height: 1;
+      }
     </style>
   </head>
-  <body>
+  <body class="space-panel-chat">
     <div class="wrap">
       <div class="lede">
         <h1>Drop the thinkers. Find the path.</h1>
@@ -580,7 +631,16 @@
             </div>
           </div>
 
+          <div class="spring-controls" id="springControls" aria-label="Glass tilt spring controls">
+            <span>Glass tilt</span>
+            <label>tilt <input id="springTilt" type="range" min="0" max="14" step="0.5" value="6" aria-label="Glass tilt in degrees" /></label>
+            <label>stiffness <input id="springStiffness" type="range" min="20" max="280" step="5" value="140" aria-label="Spring stiffness" /></label>
+            <label>damping <input id="springDamping" type="range" min="2" max="40" step="1" value="16" aria-label="Spring damping" /></label>
+            <button type="button" id="springReset">Reset</button>
+            <span class="spring-readout" id="springReadout">6.0°</span>
+          </div>
           <div class="canvas-box">
+            <div id="spaceGlassTilt" aria-hidden="true"></div>
             <canvas id="board" width="720" height="940" tabindex="0" aria-label="Plinko board: X is six category columns, Y is thirteen rows of depth, Z is the maths to physics spectrum into the page. Discs fall from the top; lit pegs mark the path."></canvas>
           </div>
 
@@ -4150,5 +4210,48 @@
       }
       requestAnimationFrame(loop);
 </script>
-  </body>
+  
+  <script type="module">
+    import {
+      createSpring, stepSpring, setSpringTarget, setSpringParams, resetSpring
+    } from "./space-spring.mjs";
+
+    const spring = createSpring();
+    const plate = document.getElementById("spaceGlassTilt");
+    const readout = document.getElementById("springReadout");
+    const tilt = document.getElementById("springTilt");
+    const stiffness = document.getElementById("springStiffness");
+    const damping = document.getElementById("springDamping");
+    const reset = document.getElementById("springReset");
+    let last = performance.now();
+
+    function paint() {
+      const deg = spring.value;
+      if (plate) plate.style.transform = "rotateX(" + deg.toFixed(2) + "deg) rotateZ(" + (-deg * 0.4).toFixed(2) + "deg)";
+      if (readout) readout.textContent = deg.toFixed(1) + "°";
+      window.SpaceTilt = deg;
+    }
+
+    tilt.addEventListener("input", function () { setSpringTarget(spring, tilt.value); });
+    stiffness.addEventListener("input", function () { setSpringParams(spring, { stiffness: stiffness.value }); });
+    damping.addEventListener("input", function () { setSpringParams(spring, { damping: damping.value }); });
+    reset.addEventListener("click", function () {
+      resetSpring(spring);
+      tilt.value = String(spring.target);
+      stiffness.value = String(spring.stiffness);
+      damping.value = String(spring.damping);
+    });
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      stepSpring(spring, dt);
+      paint();
+      requestAnimationFrame(frame);
+    }
+    paint();
+    requestAnimationFrame(frame);
+    window.SpaceSpring = spring;
+  </script>
+</body>
 </html>
