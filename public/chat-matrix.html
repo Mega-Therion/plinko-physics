@@ -565,6 +565,12 @@
         color: rgba(201, 162, 39, 0.10);
         font-size: 120px; line-height: 1;
       }
+
+      .inspector.layer-popout {
+        background: rgba(5, 5, 8, 0.94);
+        border: 1px solid rgba(230, 195, 92, 0.62);
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.22);
+      }
     </style>
   </head>
   <body class="space-panel-chat">
@@ -1192,6 +1198,13 @@
       MORE.forEach(function (m) {
         THINKERS.push({ name: m[0], field: m[1], p: m[2], alias: m[6] });
       });
+      /* Coin #386: R.W. Yett. Existing 385 stay in production order. */
+      if (!THINKERS.some(function (t) { return t.name === "R.W. Yett"; })) {
+        THINKERS.push({
+          name: "R.W. Yett", field: "Physics · Math", p: [7, 6, 9, 8, 9, 5],
+          alias: ["yett", "rw yett", "r w yett"], number: 386, gold: true, provisional: true
+        });
+      }
       THINKERS.forEach(function (t) {
         var best = 0;
         t.p.forEach(function (v, i) { if (v > t.p[best]) best = i; });
@@ -2143,8 +2156,9 @@
             return o.entryCol === t.entryCol;
           }).length;
           var entryCol = Math.max(0, Math.min(COLS - 1, t.entryCol + sameBefore * 0.18));
+          if (window.SpaceYett) t.neon = window.SpaceYett.neonPathwayFor(t.name, state.dropped + i);
           state.discs.push({
-            thinker: t, batch: batchId,
+            thinker: t, batch: batchId, neon: t.neon || null,
             col: entryCol, row: -1,
             x: entryCol, y: -1.25,
             fromX: entryCol, fromY: -1.25, toX: entryCol, toY: -1.25,
@@ -2342,6 +2356,19 @@
         }
         if (disc.state === "pausing") {
           if (now - disc.t0 < disc.dur) return;
+          if (window.SpaceYett && window.SpaceYett.yettShouldStall(disc.thinker, disc.row)) {
+            disc.state = "settled";
+            disc.yettStall = true;
+            var recYett = state.cards[disc.thinker.name];
+            if (recYett) {
+              recYett.outcome = "stalled at layer 9";
+              refreshAllCards();
+            }
+            eventSay("<b>stall</b> — " + esc(disc.thinker.name) + " follows the same fall rules and stalls at layer 9.");
+            updateStats();
+            finishDisc(disc);
+            return;
+          }
           var d = decide(disc);
           if (d.exit) {
             disc.exiting = true;
@@ -3163,6 +3190,21 @@
       function handleCommand(raw) {
         var text = raw.trim();
         if (!text) return;
+        if (window.SpaceDrop && /^\s*drop\b/i.test(text) && !/\b(random|physicists|mathematicians)\b/i.test(text)) {
+          var parsed = window.SpaceDrop.parseNaturalDrop(text, THINKERS);
+          if (parsed && parsed.ok) {
+            addMsg(esc(text), "user");
+            dropCrew(parsed.thinkers);
+            boardSay("Dropped " + parsed.names.map(function (n) { return "<b>" + esc(n) + "</b>"; }).join(" and ") +
+              (parsed.names.indexOf("R.W. Yett") >= 0 ? ". R.W. Yett is coin #386, gold, same fall rules, stalls at layer 9." : "."));
+            return;
+          }
+          if (parsed && parsed.reason === "unknown") {
+            addMsg(esc(text), "user");
+            boardSay("No roster coin matched " + parsed.missing.map(esc).join(", ") + ".");
+            return;
+          }
+        }
         addMsg(esc(text), "user");
         var n = norm(text);
         var named = findThinkers(text);
@@ -3488,7 +3530,7 @@
         ctx.scale(1, disc.squash || 1);
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fillStyle = disc.thinker.color;
+        ctx.fillStyle = disc.thinker.gold ? "#e6c35c" : disc.thinker.color;
         ctx.fill();
         /* milled gold rim */
         ctx.lineWidth = Math.max(1.6, r * 0.16);
@@ -3719,7 +3761,7 @@
               var b = center(g, pts[ti].x, pts[ti].y);
               var f = ti / pts.length;
               ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-              ctx.strokeStyle = rgba(disc.thinker.color, 0.05 + 0.4 * f);
+              ctx.strokeStyle = rgba(disc.neon || disc.thinker.color, 0.08 + 0.72 * f);
               ctx.lineWidth = 1 + 4.5 * f;
               ctx.stroke();
             }
@@ -3753,7 +3795,7 @@
           var p = center(g, disc.x + offset, disc.y);
           var r = Math.min(g.cellW, g.cellH) * 0.40 *
             (disc.state === "settled" || disc.state === "exited" ? 0.8 : 1);
-          drawDisc(p.x, p.y, r, disc, pal, disc.state === "falling" || disc.state === "pausing");
+          drawDisc(p.x, p.y, r, disc, pal, disc.state !== "waiting");
         });
         /* keyboard cursor + path-replay step ring */
         var ringCell = null, ringColor = pal.ink;
@@ -4051,7 +4093,33 @@
 
       /* inspector + 3D drag */
       var inspector = document.getElementById("inspector");
+      function inspectLayer(row) {
+        var layer = row + 1;
+        var glyph = HEBREW_LAYERS[row] || String(layer);
+        var concepts = [];
+        for (var col = 0; col < COLS; col++) concepts.push(cellAt(col, row).label);
+        var coins = state.discs.filter(function (d) {
+          return Math.round(d.row) === row && d.state !== "waiting";
+        }).map(function (d) { return d.thinker.name; });
+        var lit = 0, blocked = 0;
+        for (var c = 0; c < COLS; c++) {
+          var cell = cellAt(c, row);
+          if (cell.lit) lit++;
+          if (cell.blocked && !cell.lit) blocked++;
+        }
+        inspector.innerHTML =
+          "<strong>Layer " + layer + " · " + glyph + "</strong>" +
+          "<div class='mono'>" + concepts.slice(0, 3).join(" · ") + "</div>" +
+          "<div>" + (coins.length ? "Coins here: " + coins.map(esc).join(", ") : "No coin on this layer.") +
+          " · lit " + lit + "/" + COLS + (blocked ? " · dead ends " + blocked : "") + "</div>";
+        inspector.classList.add("is-focused", "layer-popout");
+        inspector.setAttribute("data-layer", String(layer));
+        state.cursor = { col: 0, row: row };
+      }
+
       function inspectCell(cell) {
+        inspectLayer(cell.row);
+        return;
         var strong = THINKERS.slice()
           .sort(function (a, b) { return b.p[cell.domain] - a.p[cell.domain]; })
           .slice(0, 3)
@@ -4252,6 +4320,13 @@
     paint();
     requestAnimationFrame(frame);
     window.SpaceSpring = spring;
+  </script>
+
+  <script type="module">
+    import { parseNaturalDrop, resolveThinker } from "./space-nl-drop.mjs";
+    import { yettShouldStall, neonPathwayFor, isYett, YETT_NUMBER, YETT_STALL_LAYER } from "./space-yett-coin.mjs";
+    window.SpaceDrop = { parseNaturalDrop, resolveThinker };
+    window.SpaceYett = { yettShouldStall, neonPathwayFor, isYett, YETT_NUMBER, YETT_STALL_LAYER };
   </script>
 </body>
 </html>
