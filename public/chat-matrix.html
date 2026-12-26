@@ -571,6 +571,34 @@
         border: 1px solid rgba(230, 195, 92, 0.62);
         box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.22);
       }
+
+      #spaceTrainingReward {
+        display: none;
+        margin: 0 14px 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(5, 5, 8, 0.92);
+        border: 1px solid rgba(230, 195, 92, 0.55);
+        color: #f3efe4;
+      }
+      #spaceTrainingReward.open { display: block; }
+      #spaceTrainingReward h3 {
+        margin: 0 0 6px;
+        font: 700 12px "IBM Plex Mono", monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #e6c35c;
+      }
+      #spaceTrainingReward p { margin: 0 0 8px; font-size: 13px; color: #f3efe4; }
+      #spaceTrainingReward .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+      #spaceTrainingReward button {
+        border: 1px solid rgba(201, 162, 39, 0.55);
+        color: #e6c35c;
+        background: rgba(201, 162, 39, 0.08);
+        border-radius: 999px;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
     </style>
   </head>
   <body class="space-panel-chat">
@@ -677,6 +705,11 @@
           </div>
           <div class="messages" id="messages" aria-live="polite"></div>
           <div class="prompt-chips" id="promptChips"></div>
+          <div id="spaceTrainingReward" aria-live="polite">
+            <h3>☧ Training reward</h3>
+            <p id="spaceTrainingPrompt">The connected path unlocks a short training challenge.</p>
+            <div class="choices" id="spaceTrainingChoices"></div>
+          </div>
           <form class="chat-form" id="chatForm">
             <input id="chatInput" type="text" autocomplete="off" enterkeyhint="send"
               placeholder="Drop Galileo, Einstein, and Ramanujan…" aria-label="Message the board" />
@@ -2420,6 +2453,7 @@
         pathEl.className = "v" + (state.pathCells ? " gold" : "");
         var boardPanel = document.querySelector('section.panel[aria-label="Plinko board"]');
         if (boardPanel) boardPanel.classList.toggle("reward-merged", !!state.pathCells);
+        if (window.SpaceTraining) window.SpaceTraining.sync(!!state.pathCells);
         document.getElementById("statDiscs").textContent = state.dropped;
         var front = frontierCells();
         document.getElementById("statFrontier").textContent =
@@ -4327,6 +4361,60 @@
     import { yettShouldStall, neonPathwayFor, isYett, YETT_NUMBER, YETT_STALL_LAYER } from "./space-yett-coin.mjs";
     window.SpaceDrop = { parseNaturalDrop, resolveThinker };
     window.SpaceYett = { yettShouldStall, neonPathwayFor, isYett, YETT_NUMBER, YETT_STALL_LAYER };
+  </script>
+
+  <script type="module">
+    import {
+      createTrainingReward, unlockTrainingReward, currentQuestion, answerTrainingReward
+    } from "./space-training-reward.mjs";
+
+    const reward = createTrainingReward();
+    const box = document.getElementById("spaceTrainingReward");
+    const prompt = document.getElementById("spaceTrainingPrompt");
+    const choices = document.getElementById("spaceTrainingChoices");
+    let announced = false;
+
+    function render() {
+      if (!box) return;
+      box.classList.toggle("open", reward.unlocked);
+      if (!reward.unlocked) return;
+      choices.innerHTML = "";
+      if (reward.done) {
+        prompt.textContent = "Training complete: " + reward.correct + " / 3.";
+        return;
+      }
+      const q = currentQuestion(reward);
+      prompt.textContent = q.prompt;
+      q.choices.forEach(function (choice) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = choice;
+        btn.addEventListener("click", function () {
+          const result = answerTrainingReward(reward, choice);
+          if (typeof boardSay === "function") {
+            boardSay(result.correct ? "Correct." : "Not that one.");
+          }
+          render();
+        });
+        choices.appendChild(btn);
+      });
+    }
+
+    window.SpaceTraining = {
+      reward,
+      sync(connected) {
+        const was = reward.unlocked;
+        unlockTrainingReward(reward, connected);
+        if (reward.unlocked && !was && !announced) {
+          announced = true;
+          if (typeof boardSay === "function") {
+            boardSay("Path connected. Training reward unlocked in the chat.");
+          }
+        }
+        render();
+      }
+    };
+    render();
   </script>
 </body>
 </html>
