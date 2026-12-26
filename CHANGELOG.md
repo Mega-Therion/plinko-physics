@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — Space port, Vercel production (2026-12-26)
+
+- Muse Space design ported faithfully: panel + chat only, flattened sprung tilted glass panel, full 13-layer matrix underneath, labeled coins with distinct neon pathways, concise layer popouts, natural-language drops.
+- Roster 386 with R.W. Yett gold coin, same rules, stalls at layer 9. Training challenge merged as connected-path reward inside chat.
+- Dark-glass/gold visual detail upgrade: semantic colors, seal/Chi-Rho/Hebrew layer indices.
+- Hosting: Vercel production (plinko-physics.vercel.app), GitHub master auto-deploy. Base44 removed from the path; no Base44 references in repo.
+
 ## 0.9.0 — Chat-matrix sync (BLK-3425 / BLK-3441)
 
 - Synced Muse's exported Plinko Physics chat-driven 3D matrix prototype (`hood/artifacts/2026-12-17__muse__plinko-physics-chat-matrix` @f7f89f393a20ab6ecd85489072ee25ec912ccacd) into production as `chat-matrix.html`: chat-driven disc drops, 3D matrix under the 2D board (X categories · Y depth · Z maths↔physics rotation), gravitational disc clustering with stall/dead-end states, and a prize condition on a continuous top-to-bottom path — the ratified shape from BLK-3422.
