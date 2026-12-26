@@ -96,3 +96,14 @@ test('the page keeps the drawings honest', async () => {
   assert.match(html, /id="mathBoxes" class="box-grid" data-catalog="math"/);
   assert.match(html, /id="fusionMap" class="fusion-list" data-catalog="fusion"/);
 });
+
+test('chat-matrix draws a glass plate, Hebrew layer indices, milled coins, and a neon pathway', async () => {
+  const html = await readFile(new URL('../public/chat-matrix.html', import.meta.url), 'utf8');
+  assert.match(html, /function drawGlassPlate/);
+  assert.match(html, /HEBREW_LAYERS/);
+  assert.match(html, /milled gold rim/);
+  assert.match(html, /#35e7f2/);
+  assert.match(html, /var COLS = 6, ROWS = 13/);
+  assert.match(html, /aria-label="Plinko board"/);
+  assert.match(html, /aria-label="Board chat"/);
+});

@@ -29,3 +29,9 @@ test('the board paints trails from the deepest point a disk has reached', async 
   assert.match(html, /maxDepthY/);
   assert.match(html, /trailBrightness\(depthFraction/);
 });
+
+import { PATHWAY_NEON } from '../public/trail-glow.mjs';
+
+test('the active pathway neon is cyan and distinct from antique gold', () => {
+  assert.equal(PATHWAY_NEON, '#35E7F2');
+});
