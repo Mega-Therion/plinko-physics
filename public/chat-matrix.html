@@ -6,9 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Plinko Physics</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Zero external CDN fonts: crisp local geometric sans + mono stack -->
     <style>
       * { box-sizing: border-box; }
       :root {
@@ -693,6 +691,84 @@
         padding: 5px 10px;
         cursor: pointer;
       }
+      /* Plinko Physics 10x telemetry & rigid-body burst HUD */
+      .physics10x-hud {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(10, 11, 16, 0.94);
+        border: 1px solid rgba(201, 162, 39, 0.34);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: #f3efe4;
+      }
+      .physics10x-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .physics10x-btn {
+        appearance: none;
+        border: 1px solid rgba(53, 231, 242, 0.58);
+        background: rgba(53, 231, 242, 0.14);
+        color: #f3efe4;
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        min-height: 34px;
+        cursor: pointer;
+        transition: background 140ms ease, border-color 140ms ease;
+      }
+      .physics10x-btn:hover, .physics10x-btn:focus-visible {
+        background: rgba(53, 231, 242, 0.26);
+        border-color: #35e7f2;
+        outline: none;
+      }
+      .physics10x-btn.secondary {
+        border-color: rgba(201, 162, 39, 0.42);
+        background: rgba(201, 162, 39, 0.10);
+        color: #f3efe4;
+      }
+      .physics10x-metrics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        align-items: center;
+      }
+      .physics10x-pill {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        padding: 3px 7px;
+        color: #f3efe4;
+        white-space: nowrap;
+      }
+      .physics10x-pill strong {
+        color: #35e7f2;
+        font-weight: 600;
+      }
+      .physics10x-pill.gold strong {
+        color: #e6c35c;
+      }
+      .physics10x-galton {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px 12px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 11.5px;
+        color: #d6d1c4;
+      }
     </style>
   </head>
   <body class="space-panel-chat">
@@ -790,6 +866,24 @@
           <div class="canvas-box">
             <div id="spaceGlassTilt" aria-hidden="true"></div>
             <canvas id="board" width="720" height="940" tabindex="0" aria-label="Plinko board: X is six category columns, Y is thirteen rows of depth, Z is the maths to physics spectrum into the page. Discs fall from the top; lit pegs mark the path."></canvas>
+          </div>
+
+          <div class="physics10x-hud" id="physics10xHud" aria-label="240 Hz CCD Physics Engine Telemetry">
+            <div class="physics10x-actions">
+              <button type="button" class="physics10x-btn" id="burst24Btn" title="Drop 24 rigid-body coins with 240 Hz CCD, Coulomb spin, and coin-to-coin collisions">⚡ 24-Coin Burst</button>
+              <button type="button" class="physics10x-btn secondary" id="burstClearBtn">Clear Burst</button>
+            </div>
+            <div class="physics10x-metrics">
+              <span class="physics10x-pill gold">Engine <strong>240 Hz CCD</strong></span>
+              <span class="physics10x-pill">Active <strong id="p10Active">0</strong></span>
+              <span class="physics10x-pill">Hits/s <strong id="p10Hits">0</strong></span>
+              <span class="physics10x-pill">KE+Rot <strong id="p10Energy">0</strong></span>
+              <span class="physics10x-pill">Spin <strong id="p10Spin">0.0 rad/s</strong></span>
+            </div>
+            <div class="physics10x-galton">
+              <span>Galton Empirical vs Binomial (6 slots): <strong id="p10Galton">waiting for burst</strong></span>
+              <span id="p10CollisionSummary">Peg: 0 · Coin-Coin: 0 · SpatialHash O(N)</span>
+            </div>
           </div>
 
           <div class="inspector" id="inspector">
@@ -2322,6 +2416,7 @@
             fromX: entryCol, fromY: -1.25, toX: entryCol, toY: -1.25,
             t0: now + i * (reducedMotion ? 60 : 430),
             dur: FALL_MS, state: "waiting",
+            angle: 0, omega: (i % 2 === 0 ? 1 : -1) * 3.4, flash: 0,
             lastCell: null, targetCell: null, exiting: false, pending: null, trail: []
           });
         });
@@ -2411,7 +2506,13 @@
               state.edges.push({ a: disc.lastCell, b: cell });
             }
           }
-          spawnParticles(cell.col, cell.row, DOMAINS[cell.domain].color, 7);
+          spawnParticles(cell.col, cell.row, disc.neon || DOMAINS[cell.domain].color, 7);
+          disc.flash = 1;
+          if (window.Plinko10x && window.Plinko10x.onMatrixPegHit) {
+            var hitG = geom();
+            var hitCtr = center(hitG, cell.col, cell.row);
+            window.Plinko10x.onMatrixPegHit(cell.col, cell.row, hitCtr.x, hitCtr.y, disc.neon || DOMAINS[cell.domain].color, disc.omega || 2.5);
+          }
         }
         disc.lastCell = cell;
         var rec = state.cards[disc.thinker.name];
@@ -2485,6 +2586,10 @@
           var bounce = Math.sin(t * Math.PI) * 0.16;
           disc.x = disc.fromX + (disc.toX - disc.fromX) * e;
           disc.y = disc.fromY + (disc.toY - disc.fromY) * e - bounce * 0.35;
+          var dxStep = disc.toX - disc.fromX;
+          disc.omega = (dxStep === 0 ? 1.8 : dxStep * 7.5) * (1 - 0.35 * t);
+          disc.angle = (disc.angle || 0) + disc.omega * 0.016;
+          if (disc.flash > 0) disc.flash = Math.max(0, disc.flash - 0.045);
           if (state.trails) {
             var lastPt = disc.trail[disc.trail.length - 1];
             if (!lastPt || Math.hypot(disc.x - lastPt.x, disc.y - lastPt.y) > 0.09) {
@@ -3669,6 +3774,9 @@
         glass.addColorStop(1, "rgba(5, 5, 8, 0.94)");
         ctx.fillStyle = glass;
         ctx.fill();
+        if (window.Plinko10x && window.Plinko10x.drawGlassAtmosphere) {
+          window.Plinko10x.drawGlassAtmosphere(ctx, CW, CH, { accent: "#E6C35C", gridStep: 36 });
+        }
         ctx.strokeStyle = "rgba(201, 162, 39, 0.55)";
         ctx.lineWidth = 1.15;
         ctx.stroke();
@@ -3695,41 +3803,29 @@
       }
 
       function drawDisc(x, y, r, disc, pal, showName) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(1, disc.squash || 1);
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fillStyle = disc.thinker.gold ? "#e6c35c" : disc.thinker.color;
-        ctx.fill();
-        /* milled gold rim */
-        ctx.lineWidth = Math.max(1.6, r * 0.16);
-        ctx.strokeStyle = "#c9a227";
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = "rgba(230, 195, 92, 0.7)";
-        ctx.stroke();
-        for (var m = 0; m < 18; m++) {
-          var a = (m / 18) * Math.PI * 2;
+        /* milled gold rim + rotating anodized specular bevel via Plinko10x.drawStudioCoin */
+        var coinColor = disc.neon || disc.thinker.color;
+        if (window.Plinko10x && window.Plinko10x.drawStudioCoin) {
+          window.Plinko10x.drawStudioCoin(ctx, x, y, r, {
+            color: coinColor,
+            angle: disc.angle || 0,
+            flash: disc.flash || 0,
+            label: disc.thinker.initials,
+            badge: disc.thinker.number ? "#" + disc.thinker.number : null,
+            isGold: !!disc.thinker.gold,
+            active: disc.state === "falling" || disc.state === "pausing",
+            squash: disc.squash || 1,
+          });
+        } else {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(1, disc.squash || 1);
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * r * 0.86, Math.sin(a) * r * 0.86);
-          ctx.lineTo(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98);
-          ctx.strokeStyle = "rgba(230, 195, 92, 0.55)";
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fillStyle = disc.thinker.gold ? "#e6c35c" : disc.thinker.color;
+          ctx.fill();
+          ctx.restore();
         }
-        ctx.beginPath();
-        ctx.arc(-r * 0.28, -r * 0.32, r * 0.22, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 248, 230, 0.28)";
-        ctx.fill();
-        ctx.fillStyle = "#fff8ea";
-        ctx.font = "800 " + Math.max(9, r * 0.68) + "px Archivo, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(disc.thinker.initials, 0, 0.5);
-        ctx.restore();
         if (showName) {
           ctx.font = "700 10.5px Archivo, sans-serif";
           var label = disc.thinker.name +
@@ -3812,11 +3908,24 @@
             ctx.stroke();
             var ctr = center(g, col, row);
             state.proj.push({ x: ctr.x, y: ctr.y, cell: cell });
-            /* peg */
-            ctx.beginPath();
-            ctx.arc(ctr.x, ctr.y, Math.min(g.cellW, g.cellH) * (cell.lit ? 0.17 : 0.13), 0, Math.PI * 2);
-            ctx.fillStyle = rgba(dom.color, cell.lit ? 1 : 0.65);
-            ctx.fill();
+            /* reactive machined peg with spring micro-recoil */
+            var pegR = Math.min(g.cellW, g.cellH) * (cell.lit ? 0.18 : 0.135);
+            var recoil = window.Plinko10x && window.Plinko10x.getMatrixPegRecoil
+              ? window.Plinko10x.getMatrixPegRecoil(col, row)
+              : { dx: 0, dy: 0, energy: 0, color: dom.color };
+            if (window.Plinko10x && window.Plinko10x.drawReactivePeg) {
+              window.Plinko10x.drawReactivePeg(ctx, ctr.x + recoil.dx, ctr.y + recoil.dy, pegR, {
+                color: recoil.energy > 0.08 ? recoil.color : dom.color,
+                energy: recoil.energy,
+                lit: cell.lit,
+                isPath: !!pathSet[row * COLS + col],
+              });
+            } else {
+              ctx.beginPath();
+              ctx.arc(ctr.x, ctr.y, pegR, 0, Math.PI * 2);
+              ctx.fillStyle = rgba(dom.color, cell.lit ? 1 : 0.65);
+              ctx.fill();
+            }
             if (cell.lit) {
               ctx.beginPath();
               ctx.arc(ctr.x, ctr.y, Math.min(g.cellW, g.cellH) * 0.26, 0, Math.PI * 2);
@@ -3921,20 +4030,20 @@
           ctx.stroke();
           ctx.restore();
         }
-        /* fall trails: fading ribbons of each disc's route (visual only) */
+        /* fall trails: luminous tapered neon comet ribbons */
         if (state.trails) {
-          ctx.lineCap = "round"; ctx.lineJoin = "round";
           state.discs.forEach(function (disc) {
             if (!disc.trail || disc.trail.length < 2) return;
-            var pts = disc.trail.concat([{ x: disc.x, y: disc.y }]);
-            for (var ti = 1; ti < pts.length; ti++) {
-              var a = center(g, pts[ti - 1].x, pts[ti - 1].y);
-              var b = center(g, pts[ti].x, pts[ti].y);
-              var f = ti / pts.length;
-              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-              ctx.strokeStyle = rgba(disc.neon || disc.thinker.color, 0.08 + 0.72 * f);
-              ctx.lineWidth = 1 + 4.5 * f;
-              ctx.stroke();
+            var pts = disc.trail.concat([{ x: disc.x, y: disc.y }]).map(function (pt) {
+              return center(g, pt.x, pt.y);
+            });
+            var trailColor = disc.neon || disc.thinker.color;
+            if (window.Plinko10x && window.Plinko10x.drawNeonRibbonTrail) {
+              window.Plinko10x.drawNeonRibbonTrail(ctx, pts, trailColor, {
+                maxWidth: 6.4,
+                intensity: 1,
+                reducedMotion: reducedMotion,
+              });
             }
           });
         }
@@ -3982,6 +4091,9 @@
           ctx.strokeStyle = ringColor; ctx.lineWidth = 2.6; ctx.stroke();
         }
         drawParticles(g, now);
+        if (window.Plinko10x && window.Plinko10x.renderOverlay) {
+          window.Plinko10x.renderOverlay(ctx, CW, CH, g, now, reducedMotion);
+        }
       }
 
       function drawParticles(g, now) {
@@ -4447,7 +4559,13 @@
           if (crew.length) dropCrew(crew);
         }
       }, 60);
+      var lastLoopNow = performance.now();
       function loop(now) {
+        var dtSec = Math.min(0.05, Math.max(0, (now - lastLoopNow) / 1000));
+        lastLoopNow = now;
+        if (window.Plinko10x && window.Plinko10x.step) {
+          window.Plinko10x.step(dtSec, now, reducedMotion);
+        }
         state.discs.forEach(function (d) { stepDisc(d, now); });
         if (state.view === "3d") draw3D(now); else draw2D(now);
         requestAnimationFrame(loop);
@@ -4579,6 +4697,233 @@
       }
     };
     render();
+  </script>
+  <script type="module">
+    import { PlinkoPhysicsEngine } from "./plinko-physics-engine.mjs";
+    import {
+      drawGlassAtmosphere,
+      drawReactivePeg,
+      drawNeonRibbonTrail,
+      drawStudioCoin,
+      drawShockwaves,
+      drawSparks,
+      drawGaltonTray,
+      hexToRgba,
+    } from "./plinko-visuals.mjs";
+
+    const engine = new PlinkoPhysicsEngine({
+      width: 720,
+      height: 940,
+      padL: 38,
+      padR: 10,
+      padT: 66,
+      padB: 54,
+      cols: 6,
+      rows: 13,
+      substepHz: 240,
+      coinRadius: 12.5,
+      pegRadius: 8,
+      seed: 386137,
+    });
+
+    const matrixRecoil = new Map();
+    const shockwaves = [];
+    const sparks = [];
+    const reducedMq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function pushShockwave(x, y, color, r0, r1, now) {
+      if (reducedMq && reducedMq.matches) return;
+      if (shockwaves.length > 64) shockwaves.shift();
+      shockwaves.push({ x, y, color, r0, r1, born: now, life: 440, alpha: 0.78 });
+    }
+
+    function pushSparks(x, y, color, count, speedScale, now) {
+      if (reducedMq && reducedMq.matches) return;
+      for (let i = 0; i < count; i++) {
+        if (sparks.length > 220) sparks.shift();
+        const a = Math.random() * Math.PI * 2;
+        const sp = (60 + Math.random() * 165) * speedScale;
+        sparks.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 45,
+          color,
+          size: 1.6 + Math.random() * 1.4,
+          born: now,
+          life: 360 + Math.random() * 280,
+        });
+      }
+    }
+
+    function onMatrixPegHit(col, row, px, py, color, omega) {
+      const key = col + "," + row;
+      const dir = omega >= 0 ? 1 : -1;
+      matrixRecoil.set(key, {
+        dx: dir * 2.2,
+        dy: 3.4,
+        dvx: dir * 18,
+        dvy: 32,
+        energy: 1.0,
+        color,
+      });
+      const now = performance.now();
+      pushShockwave(px, py, color, 6, 36, now);
+      pushSparks(px, py, color, 7, 1.0, now);
+    }
+
+    function getMatrixPegRecoil(col, row) {
+      return matrixRecoil.get(col + "," + row) || { dx: 0, dy: 0, energy: 0, color: "#35E7F2" };
+    }
+
+    let lastHudUpdate = 0;
+    function updateHud(now) {
+      if (now - lastHudUpdate < 90) return;
+      lastHudUpdate = now;
+      const tel = engine.getTelemetry();
+      const elActive = document.getElementById("p10Active");
+      const elHits = document.getElementById("p10Hits");
+      const elEnergy = document.getElementById("p10Energy");
+      const elSpin = document.getElementById("p10Spin");
+      const elGalton = document.getElementById("p10Galton");
+      const elSummary = document.getElementById("p10CollisionSummary");
+      if (elActive) elActive.textContent = String(tel.activeCoins);
+      if (elHits) elHits.textContent = String(tel.collisionsPerSec);
+      if (elEnergy) elEnergy.textContent = Math.round((tel.kineticEnergy + tel.rotationalEnergy) / 1000) + " kJ";
+      if (elSpin) elSpin.textContent = tel.meanSpinRadPerSec.toFixed(1) + " rad/s";
+      if (elSummary) {
+        elSummary.textContent = "Peg: " + tel.pegCollisions + " · Coin-Coin: " + tel.coinCoinCollisions + " · SpatialHash O(N)";
+      }
+      if (elGalton) {
+        const settled = tel.bucketCounts.reduce((a, b) => a + b, 0);
+        if (settled === 0) {
+          elGalton.textContent = tel.totalCoins > 0 ? "falling (" + tel.activeCoins + " active)" : "click ⚡ 24-Coin Burst";
+        } else {
+          elGalton.textContent = "[" + tel.bucketCounts.join(" · ") + "] (" + settled + " settled)";
+        }
+      }
+    }
+
+    function step(dt, now, reducedMotion) {
+      for (const [key, r] of matrixRecoil.entries()) {
+        const ax = -420 * r.dx - 22 * r.dvx;
+        const ay = -420 * r.dy - 22 * r.dvy;
+        r.dvx += ax * dt;
+        r.dvy += ay * dt;
+        r.dx += r.dvx * dt;
+        r.dy += r.dvy * dt;
+        r.energy = Math.max(0, r.energy - dt * 1.45);
+        if (r.energy <= 0.005 && Math.hypot(r.dx, r.dy) < 0.03) {
+          matrixRecoil.delete(key);
+        }
+      }
+
+      if (engine.coins.length > 0) {
+        const events = engine.step(dt);
+        if (!reducedMotion) {
+          for (let i = 0; i < events.length; i++) {
+            const ev = events[i];
+            if (ev.type === "peg" && ev.speed > 75) {
+              const scale = Math.min(1.6, ev.speed / 280);
+              pushShockwave(ev.x, ev.y, ev.color, 5, 22 + 16 * scale, now);
+              pushSparks(ev.x, ev.y, ev.color, Math.min(8, Math.ceil(3 * scale)), scale, now);
+            } else if (ev.type === "coin" && ev.speed > 95) {
+              pushSparks(ev.x, ev.y, "#FFFFFF", 3, 0.7, now);
+            }
+          }
+        }
+      }
+      updateHud(now);
+    }
+
+    function renderOverlay(ctx, cw, ch, g, now, reducedMotion) {
+      const sx = cw / engine.config.width;
+      const sy = ch / engine.config.height;
+
+      drawShockwaves(ctx, shockwaves, now, reducedMotion);
+      drawSparks(ctx, sparks, now, reducedMotion);
+
+      if (engine.coins.length === 0) return;
+
+      ctx.save();
+      ctx.scale(sx, sy);
+
+      const pf = engine.getPlayfield();
+      const tel = engine.getTelemetry();
+      drawGaltonTray(ctx, {
+        left: pf.left,
+        bottom: pf.floorY - 4,
+        width: pf.usableW,
+        height: 44,
+      }, tel.bucketCounts, tel.theoreticalProbs, {
+        barColor: "#35E7F2",
+        theoryColor: "#E6C35C",
+      });
+
+      ctx.strokeStyle = hexToRgba("#E6C35C", 0.52);
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < engine.segments.length; i++) {
+        const seg = engine.segments[i];
+        if (seg.kind !== "divider") continue;
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < engine.coins.length; i++) {
+        const c = engine.coins[i];
+        if (c.trail.length > 1) {
+          drawNeonRibbonTrail(ctx, c.trail, c.color, {
+            maxWidth: 4.8,
+            intensity: c.settled ? 0.35 : 0.92,
+            reducedMotion,
+          });
+        }
+      }
+
+      for (let i = 0; i < engine.coins.length; i++) {
+        const c = engine.coins[i];
+        drawStudioCoin(ctx, c.x, c.y, c.radius, {
+          color: c.color,
+          angle: c.angle,
+          flash: c.flash,
+          label: c.label,
+          active: !c.settled,
+          isGold: c.color === "#E6C35C",
+        });
+      }
+
+      ctx.restore();
+    }
+
+    const burstBtn = document.getElementById("burst24Btn");
+    const clearBtn = document.getElementById("burstClearBtn");
+    if (burstBtn) {
+      burstBtn.addEventListener("click", () => {
+        if (engine.coins.length > 96) engine.reset();
+        engine.spawnBurst(24);
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        engine.reset();
+        updateHud(performance.now() + 200);
+      });
+    }
+
+    window.Plinko10x = {
+      engine,
+      step,
+      renderOverlay,
+      onMatrixPegHit,
+      getMatrixPegRecoil,
+      spawnBurst: (n = 24) => engine.spawnBurst(n),
+      getTelemetry: () => engine.getTelemetry(),
+      drawGlassAtmosphere,
+      drawReactivePeg,
+      drawNeonRibbonTrail,
+      drawStudioCoin,
+    };
   </script>
 </body>
 </html>
