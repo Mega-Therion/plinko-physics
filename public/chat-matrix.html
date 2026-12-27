@@ -531,39 +531,133 @@
       body.space-panel-chat .mobile-bar {
         display: none !important;
       }
-      body.space-panel-chat .layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); }
+      /* HERO04 keyboard focus & skip navigation */
+      .skip-link {
+        position: absolute; left: -9999px; top: 8px; z-index: 999;
+        background: #e6c35c; color: #050508; font-weight: 800; font-size: 13px;
+        padding: 8px 14px; border-radius: 999px; text-decoration: none;
+      }
+      .skip-link:focus { left: 12px; }
+      button:focus-visible, input:focus-visible, select:focus-visible,
+      textarea:focus-visible, a:focus-visible, canvas[tabindex]:focus-visible {
+        outline: 2px solid #e6c35c;
+        outline-offset: 2px;
+      }
+
+      /* HERO04 showcase header strip — calm, literal, epistemic anchor first */
+      .hero04-bar {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px 16px;
+        margin: 0 0 10px;
+        padding: 9px 15px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(230, 195, 92, 0.07), rgba(10, 11, 16, 0.88));
+        border: 1px solid rgba(201, 162, 39, 0.34);
+        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.22);
+      }
+      .hero04-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+      .hero04-seal { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+      .hero04-brand h1 {
+        margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.04em;
+        text-transform: uppercase; color: #f3efe4;
+      }
+      .hero04-sub {
+        font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.1em;
+        text-transform: uppercase; color: #c9a227;
+        padding: 2px 8px; border-radius: 999px;
+        border: 1px solid rgba(201, 162, 39, 0.32);
+        background: rgba(201, 162, 39, 0.08);
+      }
+      .hero04-meta { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .hero04-epistemic {
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; font-weight: 600;
+        letter-spacing: 0.04em; color: #f3efe4;
+        padding: 4px 11px; border-radius: 999px;
+        border: 1px solid rgba(230, 195, 92, 0.48);
+        background: rgba(230, 195, 92, 0.1);
+      }
+      .hero04-lab-link {
+        font-family: "IBM Plex Mono", monospace; font-size: 11px; color: #b7b1a4;
+        text-decoration: none; padding: 5px 10px; border-radius: 999px;
+        border: 1px solid rgba(201, 162, 39, 0.26);
+      }
+      .hero04-lab-link:hover { color: #e6c35c; border-color: rgba(230, 195, 92, 0.58); }
+
+      html, body { overflow-x: hidden; }
+      body.space-panel-chat .wrap { max-width: 1380px; padding: 10px 18px 16px; }
+      body.space-panel-chat .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 372px);
+        gap: 14px;
+        align-items: stretch;
+      }
+      body.space-panel-chat .side { height: 100%; }
+      body.space-panel-chat .chat {
+        display: flex; flex-direction: column;
+        height: 100%; max-height: 814px;
+      }
+      body.space-panel-chat .chat-head { padding: 12px 14px 8px; }
+      body.space-panel-chat .chat-head h2 { font-size: 15px; margin: 0 0 3px; }
+      body.space-panel-chat .chat-head p { font-size: 12px; line-height: 1.4; margin: 0; }
+      body.space-panel-chat .messages {
+        flex: 1 1 auto; min-height: 160px; max-height: 460px; overflow-y: auto;
+        padding: 10px 12px;
+      }
+      body.space-panel-chat .prompt-chips {
+        padding: 8px 12px; gap: 6px;
+      }
+      body.space-panel-chat .prompt-chips button {
+        font-size: 11.5px; padding: 5px 10px; min-height: 32px;
+      }
+      .hero04-chat-rule {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 6px 14px;
+        border-top: 1px solid rgba(201, 162, 39, 0.18);
+        font-family: "IBM Plex Mono", monospace; font-size: 10.5px; color: #b7b1a4;
+        background: rgba(5, 5, 8, 0.65);
+      }
+      .hero04-chat-rule strong { color: #e6c35c; font-weight: 600; }
+
       .spring-controls {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
-        padding: 10px 14px 8px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+        padding: 7px 14px;
         border-bottom: 1px solid rgba(201, 162, 39, 0.22);
         font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted);
       }
       .spring-controls label { display: inline-flex; align-items: center; gap: 6px; }
-      .spring-controls input[type="range"] { width: 92px; accent-color: #c9a227; }
+      .spring-controls input[type="range"] { width: 84px; accent-color: #c9a227; }
       .spring-controls button {
         border: 1px solid rgba(201, 162, 39, 0.55); color: #e6c35c; background: rgba(201, 162, 39, 0.08);
-        border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer;
+        border-radius: 999px; padding: 3px 10px; min-height: 28px; font: inherit; cursor: pointer;
       }
-      .spring-controls .spring-readout { color: #e6c35c; min-width: 4.5em; }
-      .canvas-box { perspective: 1100px; }
+      .spring-controls .spring-readout { color: #e6c35c; min-width: 3.8em; }
+      .canvas-box { perspective: 1200px; overflow: hidden; padding: 4px 8px 4px; }
       #spaceGlassTilt {
-        position: absolute; inset: 8px 10px 6px;
+        position: absolute; inset: 6px 10px;
         pointer-events: none; z-index: 2;
         border-radius: 14px;
-        border: 1px solid rgba(230, 195, 92, 0.42);
+        border: 1px solid rgba(230, 195, 92, 0.44);
         background:
-          linear-gradient(180deg, rgba(230, 195, 92, 0.07), rgba(8, 9, 14, 0.08) 36%, rgba(5, 5, 8, 0.16)),
-          linear-gradient(115deg, rgba(255, 248, 230, 0.05), transparent 42%);
-        box-shadow: inset 0 1px 0 rgba(230, 195, 92, 0.28), 0 18px 40px rgba(0, 0, 0, 0.28);
-        transform-origin: 50% 80%;
-        transform: rotateX(6deg) rotateZ(-2.4deg);
+          linear-gradient(180deg, rgba(230, 195, 92, 0.06), rgba(8, 9, 14, 0.04) 32%, rgba(5, 5, 8, 0.12)),
+          linear-gradient(128deg, rgba(255, 248, 230, 0.07) 0%, transparent 38%);
+        box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.34), 0 16px 34px rgba(0, 0, 0, 0.28);
+        transform-origin: 50% 60%;
+        transform: rotateX(6deg) rotateY(-1.5deg);
       }
-      #spaceGlassTilt::after {
-        content: "☧";
-        position: absolute; left: 50%; top: 48%;
-        transform: translate(-50%, -50%);
-        color: rgba(201, 162, 39, 0.10);
-        font-size: 120px; line-height: 1;
+      @media (max-width: 980px) {
+        body.space-panel-chat .wrap { padding: 8px 10px 20px; }
+        body.space-panel-chat .layout { grid-template-columns: minmax(0, 1fr); }
+        body.space-panel-chat .chat { max-height: none; }
+        body.space-panel-chat .messages { max-height: 300px; }
+        .hero04-bar { padding: 8px 12px; gap: 6px 10px; }
+        .hero04-brand h1 { font-size: 15px; }
+        .hero04-epistemic { font-size: 11px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
       }
 
       .inspector.layer-popout {
@@ -602,7 +696,27 @@
     </style>
   </head>
   <body class="space-panel-chat">
+    <a class="skip-link" href="#board">Skip to matrix</a>
     <div class="wrap">
+      <header class="hero04-bar" aria-label="Plinko Physics showcase header">
+        <div class="hero04-brand">
+          <!-- Plain geometric fallback seal placeholder: no real רωy seal asset exists in this repository -->
+          <span class="hero04-seal" title="Geometric fallback seal placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" data-seal-placeholder="true" role="img" aria-label="Geometric fallback seal placeholder">
+              <circle cx="16" cy="16" r="14" fill="rgba(10,11,16,0.9)" stroke="#c9a227" stroke-width="1.2"/>
+              <circle cx="16" cy="16" r="10" fill="none" stroke="rgba(230,195,92,0.45)" stroke-width="0.9"/>
+              <polygon points="16,7 24,16 16,25 8,16" fill="none" stroke="#e6c35c" stroke-width="1.1"/>
+              <circle cx="16" cy="16" r="2.1" fill="#e6c35c"/>
+            </svg>
+          </span>
+          <h1>Plinko Physics</h1>
+          <span class="hero04-sub">13-layer matrix</span>
+        </div>
+        <div class="hero04-meta">
+          <span class="hero04-epistemic" id="hero04Epistemic">Falling is not proving.</span>
+          <a class="hero04-lab-link" href="./index.html">2D Lab</a>
+        </div>
+      </header>
       <div class="lede">
         <h1>Drop the thinkers. Find the path.</h1>
         <p>Tell the board who to drop — <strong>“drop Galileo, Einstein, and Ramanujan”</strong> — and watch their discs fall the pegs. Close discs gravitate and lend each other strength. The prize is one lit path running all the way from the top of the board to the bottom, by any route.</p>
@@ -710,9 +824,13 @@
             <p id="spaceTrainingPrompt">The connected path unlocks a short training challenge.</p>
             <div class="choices" id="spaceTrainingChoices"></div>
           </div>
+          <div class="hero04-chat-rule" aria-label="Physics and epistemic invariant">
+            <span>Same fall rules · <strong>#386 gold</strong></span>
+            <span>Falling is not proving.</span>
+          </div>
           <form class="chat-form" id="chatForm">
             <input id="chatInput" type="text" autocomplete="off" enterkeyhint="send"
-              placeholder="Drop Galileo, Einstein, and Ramanujan…" aria-label="Message the board" />
+              placeholder="Drop Einstein / R.W. Yett…" aria-label="Message the board" />
             <button type="submit">Send</button>
           </form>
         </section>
@@ -1591,16 +1709,21 @@
           return o !== disc && o.state !== "waiting" &&
             Math.abs(o.row - disc.row) <= 3 && Math.abs(o.col - disc.col) <= 4;
         });
+        var candidates = [];
+        for (var dc = -1; dc <= 1; dc += 2) {
+          var c = Math.round(disc.col) + dc;
+          if (c >= 0 && c < COLS) candidates.push(cellAt(c, nextRow));
+        }
+        if (window.SpaceHero && window.SpaceHero.evaluatePegStep) {
+          return window.SpaceHero.evaluatePegStep(disc, candidates, { others: others }, Math.random);
+        }
         var active = others.filter(function (o) { return o.state === "falling" || o.state === "pausing"; });
         var centroid = disc.col;
         if (active.length) {
           centroid = active.reduce(function (s, o) { return s + o.col; }, 0) / active.length;
         }
         var best = null;
-        for (var dc = -1; dc <= 1; dc += 2) {
-          var c = Math.round(disc.col) + dc;
-          if (c < 0 || c >= COLS) continue;
-          var cell = cellAt(c, nextRow);
+        candidates.forEach(function (cell) {
           var own = disc.thinker.p[cell.domain];
           var syn = 0;
           others.forEach(function (o) {
@@ -1612,17 +1735,15 @@
           var conv = Math.min(0.7, 0.35 * active.filter(function (o) {
             return o.thinker.z * disc.thinker.z < 0;
           }).length);
-          /* foothold bonus only from earlier drops, not the leader
-             of this same fall — companions help via synergy instead */
           var foothold = cell.lit && cell.litBatch !== disc.batch ? 1.2 : 0;
           var margin = own + syn + cluster + conv + foothold
             - effDiff(cell)
-            - (active.length ? 0.12 * Math.abs(c - centroid) : 0)
+            - (active.length ? 0.12 * Math.abs(cell.col - centroid) : 0)
             + (Math.random() - 0.5) * 0.5;
           if (!best || margin > best.margin) {
             best = { cell: cell, margin: margin, own: own, syn: syn + cluster, conv: conv };
           }
-        }
+        });
         return best;
       }
 
@@ -2182,6 +2303,9 @@
           gravitated: false
         };
         var now = performance.now();
+        var batchColors = window.SpaceHero && window.SpaceHero.assignDistinctPathways
+          ? window.SpaceHero.assignDistinctPathways(thinkers)
+          : null;
         thinkers.forEach(function (t, i) {
           /* enter above the disc's strongest category (X); discs sharing
              a category fan out slightly so they do not stack invisibly */
@@ -2189,7 +2313,8 @@
             return o.entryCol === t.entryCol;
           }).length;
           var entryCol = Math.max(0, Math.min(COLS - 1, t.entryCol + sameBefore * 0.18));
-          if (window.SpaceYett) t.neon = window.SpaceYett.neonPathwayFor(t.name, state.dropped + i);
+          if (batchColors) t.neon = batchColors[i];
+          else if (window.SpaceYett) t.neon = window.SpaceYett.neonPathwayFor(t.name, state.dropped + i);
           state.discs.push({
             thinker: t, batch: batchId, neon: t.neon || null,
             col: entryCol, row: -1,
@@ -3441,20 +3566,27 @@
         handleCommand(input.value);
         input.value = "";
       });
-      var PROMPTS = [
-        "Drop Galileo, Einstein, and Ramanujan",
-        "Who should I drop next?",
-        "Where are the dead ends?",
-        "Explain Ramanujan",
-        "Drop Lorentz, Poincaré, and Einstein",
-        "Drop Meitner, Wu, and Rubin",
-        "Drop 5 random",
-        "Duel Einstein and Bohr",
-        "Timeline mode",
-        "Who is the bridge?",
-        "What are the 3 axes?",
-        "Show the 3D block"
-      ];
+      var PROMPTS = document.body.classList.contains("space-panel-chat")
+        ? [
+            "Drop Galileo, Einstein, and R.W. Yett",
+            "Drop Newton / Maxwell",
+            "Where are the dead ends?",
+            "Show the 3D block"
+          ]
+        : [
+            "Drop Galileo, Einstein, and Ramanujan",
+            "Who should I drop next?",
+            "Where are the dead ends?",
+            "Explain Ramanujan",
+            "Drop Lorentz, Poincaré, and Einstein",
+            "Drop Meitner, Wu, and Rubin",
+            "Drop 5 random",
+            "Duel Einstein and Bohr",
+            "Timeline mode",
+            "Who is the bridge?",
+            "What are the 3 axes?",
+            "Show the 3D block"
+          ];
       var chipsEl = document.getElementById("promptChips");
       PROMPTS.forEach(function (p) {
         var btn = document.createElement("button");
@@ -3491,10 +3623,14 @@
         ctx.closePath();
       }
       function resize() {
-        var w = canvas.parentElement.clientWidth - 20;
+        var w = canvas.parentElement.clientWidth - 16;
         if (w < 280) w = 280;
         CW = w;
-        CH = Math.round(w * 1.24);
+        if (window.innerWidth > 980) {
+          CH = Math.min(Math.round(w * 0.96), Math.max(640, window.innerHeight - 178));
+        } else {
+          CH = Math.round(w * 1.48);
+        }
         var dpr = Math.min(2, window.devicePixelRatio || 1);
         canvas.width = CW * dpr;
         canvas.height = CH * dpr;
@@ -3504,7 +3640,7 @@
       window.addEventListener("resize", resize);
 
       function geom() {
-        var padL = 38, padR = 12, padT = 86, padB = 48;
+        var padL = CW < 420 ? 28 : 38, padR = 10, padT = CW < 420 ? 58 : 66, padB = 18;
         return {
           padL: padL, padT: padT,
           cellW: (CW - padL - padR) / COLS,
@@ -3595,8 +3731,9 @@
         ctx.fillText(disc.thinker.initials, 0, 0.5);
         ctx.restore();
         if (showName) {
-          ctx.font = "700 11px Archivo, sans-serif";
-          var label = disc.thinker.name;
+          ctx.font = "700 10.5px Archivo, sans-serif";
+          var label = disc.thinker.name +
+            (disc.yettStall ? " · stall L9" : (disc.state === "settled" ? " · stall" : ""));
           var w = ctx.measureText(label).width + 14;
           var lx = Math.max(4, Math.min(CW - w - 4, x - w / 2));
           var ly = y - r - 24;
@@ -4295,16 +4432,21 @@
       updateStats();
       renderHistory();
       updatePathTools();
-      boardSay("You were basically right — one swap. <b>X → categories</b> across, exactly as you guessed. " +
-        "But <b>Y ↓ has to be depth</b>, because that is the fall, so your <b>maths↔physics spectrum becomes Z</b> — physics at the front of the block, pure maths at the back. " +
-        "And your overlay idea is the 2D board itself: looking straight down Z, maths and physics discs land on the same pegs — where both pass one, it rings gold as a convergence point. " +
-        "The roster now holds <b>" + THINKERS.length + " discs</b> — every physicist and mathematician we could round up, Thales to Tao; search it under the board by name or subject. " +
-        "Name a crew and I'll drop them; the prize is still one lit path from the top row to the bottom. " +
-        "New tools: <b>timeline</b> roster by era, <b>duel Einstein and Bohr</b>, bridge maths on every stall, fall trails, saved-board snapshots and shareable board codes — say <b>help</b> for the list.",
-        { label: "Drop Galileo, Einstein, and Ramanujan",
+      boardSay("Drop any thinker or pair — e.g. <b>drop Einstein / R.W. Yett</b>. " +
+        "Each coin traces its own pathway through the 13-layer matrix under the exact same fall rules — no special gravity, honest stalls. " +
+        "<b>Falling is not proving.</b>",
+        { label: "Drop Galileo, Einstein, and R.W. Yett",
           run: function () {
-            dropCrew([thinkerByName("Galileo"), thinkerByName("Einstein"), thinkerByName("Ramanujan")]);
+            dropCrew([thinkerByName("Galileo"), thinkerByName("Einstein"), thinkerByName("R.W. Yett")]);
           } });
+      /* Showcase initial drop so the hero opens alive with 3 distinct coin pathways + honest stall. */
+      setTimeout(function () {
+        if (state.dropped === 0) {
+          var showcaseNames = (window.SpaceHero && window.SpaceHero.HERO04_SHOWCASE_CREW) || ["Galileo", "R.W. Yett", "Ramanujan"];
+          var crew = showcaseNames.map(function (n) { return thinkerByName(n); }).filter(Boolean);
+          if (crew.length) dropCrew(crew);
+        }
+      }, 60);
       function loop(now) {
         state.discs.forEach(function (d) { stepDisc(d, now); });
         if (state.view === "3d") draw3D(now); else draw2D(now);
@@ -4327,9 +4469,10 @@
     const reset = document.getElementById("springReset");
     let last = performance.now();
 
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
     function paint() {
       const deg = spring.value;
-      if (plate) plate.style.transform = "rotateX(" + deg.toFixed(2) + "deg) rotateZ(" + (-deg * 0.4).toFixed(2) + "deg)";
+      if (plate) plate.style.transform = "rotateX(" + deg.toFixed(2) + "deg) rotateY(" + (-deg * 0.25).toFixed(2) + "deg)";
       if (readout) readout.textContent = deg.toFixed(1) + "°";
       window.SpaceTilt = deg;
     }
@@ -4347,7 +4490,12 @@
     function frame(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      stepSpring(spring, dt);
+      if (prefersReduced && prefersReduced.matches) {
+        spring.value = spring.target;
+        spring.velocity = 0;
+      } else {
+        stepSpring(spring, dt);
+      }
       paint();
       requestAnimationFrame(frame);
     }
@@ -4359,8 +4507,24 @@
   <script type="module">
     import { parseNaturalDrop, resolveThinker } from "./space-nl-drop.mjs";
     import { yettShouldStall, neonPathwayFor, isYett, YETT_NUMBER, YETT_STALL_LAYER } from "./space-yett-coin.mjs";
+    import {
+      HERO04_EPISTEMIC_ANCHOR,
+      HERO04_SEAL_PLACEHOLDER,
+      HERO04_SHOWCASE_CREW,
+      evaluatePegStep,
+      resolveStallState,
+      assignDistinctPathways,
+    } from "./space-hero-physics.mjs";
     window.SpaceDrop = { parseNaturalDrop, resolveThinker };
     window.SpaceYett = { yettShouldStall, neonPathwayFor, isYett, YETT_NUMBER, YETT_STALL_LAYER };
+    window.SpaceHero = {
+      HERO04_EPISTEMIC_ANCHOR,
+      HERO04_SEAL_PLACEHOLDER,
+      HERO04_SHOWCASE_CREW,
+      evaluatePegStep,
+      resolveStallState,
+      assignDistinctPathways,
+    };
   </script>
 
   <script type="module">

@@ -5,7 +5,7 @@
 - Muse Space design ported faithfully: panel + chat only, flattened sprung tilted glass panel, full 13-layer matrix underneath, labeled coins with distinct neon pathways, concise layer popouts, natural-language drops.
 - Roster 386 with R.W. Yett gold coin, same rules, stalls at layer 9. Training challenge merged as connected-path reward inside chat.
 - Dark-glass/gold visual detail upgrade: semantic colors, seal/Chi-Rho/Hebrew layer indices.
-- Hosting: Vercel production (plinko-physics.vercel.app), GitHub master auto-deploy. Base44 removed from the path; no Base44 references in repo.
+- Hosting: Vercel production (plinko-physics.vercel.app), GitHub master auto-deploy. Legacy external host removed from the path; zero legacy-host references in repo.
 
 ## 0.9.0 — Chat-matrix sync (BLK-3425 / BLK-3441)
 
