@@ -8,9 +8,7 @@
   <title>Spectral Plinko Lab</title>
   <script>if(location.pathname==='/plinko'){const b=document.createElement('base');b.href='/plinko/';document.head.appendChild(b);}</script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%2367e8f9'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Zero external CDN fonts: offline-first local sans + mono stack -->
   <script src="./vendor/matter.min.js"></script>
   <script src="./vendor/math.js"></script>
   <style>
@@ -556,6 +554,7 @@
   </dialog>
 <script type="module">
 import { createXorshift32 } from './seeded-rng.mjs';
+import { drawGlassAtmosphere, drawReactivePeg } from './plinko-visuals.mjs';
 import { buildCatalog, theoriesForFilter, defaultPair, partnerFor, combinedView, rowRole } from './theory-bridge.mjs';
 import { bridgeWaypoints, waypointExplanation } from './bridge-waypoints.mjs';
 import { claimForTheory, verdictForClaim } from './claim-verdicts.mjs';
@@ -720,10 +719,10 @@ import { HISTORY_COPY, timelineRecords, replayPath, shareDrop, sharedDropView, p
   }
   function withCamera(camera){const c=clampCamera(camera,state.width,state.height);ctx.save();ctx.translate(state.width/2,state.height/2);ctx.scale(c.scale,c.scale);ctx.translate(-state.width/2+c.x,-state.height/2+c.y);}
   function drawTravelV(w,h){const mark=travelMark(w,h);ctx.save();ctx.beginPath();ctx.moveTo(mark.left.x,mark.left.y);ctx.lineTo(mark.prize.x,mark.prize.y);ctx.lineTo(mark.right.x,mark.right.y);ctx.strokeStyle='rgba(251,191,36,.32)';ctx.lineWidth=1.25;ctx.setLineDash([4,7]);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(mark.prize.x,mark.prize.y,6,0,Math.PI*2);ctx.strokeStyle='rgba(251,191,36,.8)';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(mark.prize.x,mark.prize.y,1.8,0,Math.PI*2);ctx.fillStyle='rgba(251,191,36,.95)';ctx.fill();ctx.font='9px JetBrains Mono,monospace';ctx.fillStyle='rgba(251,191,36,.72)';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('UNCLAIMED',mark.prize.x,mark.prize.y-10);ctx.restore();}
-  function render(){const w=state.width,h=state.height;state.bridgePoints=null;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.4,10,w*.5,h*.52,w*.78);bg.addColorStop(0,'rgba(20,35,57,.38)');bg.addColorStop(1,'rgba(6,8,13,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);paintAurora();const parallax=parallaxOf(state.camera,.4);withCamera(parallax);const nudge=state.pointer?screenToWorld(state.pointer.x,state.pointer.y,w,h,parallax):null;for(const dot of fieldParticles(36,w,h,state.fieldTime||0,nudge)){ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);ctx.globalAlpha=dot.alpha??0.16;ctx.fillStyle=dot.gold?'rgba(201,162,39,.32)':'rgba(183,177,164,.16)';ctx.fill();ctx.globalAlpha=1;}ctx.restore();withCamera(state.camera);drawTravelV(w,h);
+  function render(){const w=state.width,h=state.height;state.bridgePoints=null;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.4,10,w*.5,h*.52,w*.78);bg.addColorStop(0,'rgba(20,35,57,.38)');bg.addColorStop(1,'rgba(6,8,13,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);drawGlassAtmosphere(ctx,w,h,{accent:'#E6C35C',gridStep:42});paintAurora();const parallax=parallaxOf(state.camera,.4);withCamera(parallax);const nudge=state.pointer?screenToWorld(state.pointer.x,state.pointer.y,w,h,parallax):null;for(const dot of fieldParticles(36,w,h,state.fieldTime||0,nudge)){ctx.beginPath();ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);ctx.globalAlpha=dot.alpha??0.16;ctx.fillStyle=dot.gold?'rgba(201,162,39,.32)':'rgba(183,177,164,.16)';ctx.fill();ctx.globalAlpha=1;}ctx.restore();withCamera(state.camera);drawTravelV(w,h);
     ctx.font='9px JetBrains Mono,monospace';ctx.textBaseline='middle';
     for(let r=1;r<=11;r++){const y=state.rowY[r];ctx.strokeStyle='rgba(148,163,184,.075)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(18,y);ctx.lineTo(w-18,y);ctx.stroke();ctx.fillStyle='rgba(148,163,184,.42)';ctx.textAlign='left';ctx.fillText(`R${String(r).padStart(2,'0')} · ${TIERS[r-1].toUpperCase()}`,22,y-10);}
-    for(const b of state.staticBodies){if(!state.pegs.has(b.id))continue;const p=b.position,pulse=state.pegPulses.get(b.id)||0;ctx.beginPath();ctx.arc(p.x,p.y,3.4+pulse*4,0,Math.PI*2);ctx.fillStyle=pulse?`rgba(103,232,249,${.18+pulse*.25})`:'rgba(203,213,225,.34)';ctx.fill();if(pulse){ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,Math.PI*2);ctx.fillStyle='#a5f3fc';ctx.fill();}}
+    for(const b of state.staticBodies){if(!state.pegs.has(b.id))continue;const p=b.position,pulse=state.pegPulses.get(b.id)||0;drawReactivePeg(ctx,p.x,p.y,3.8,{color:'#35E7F2',energy:pulse,lit:pulse>0.12});}
     for(const p of state.particles){ctx.globalAlpha=Math.max(0,p.life*1.6);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,1.7,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
     for(const rel of RELATIONSHIPS){const a=[...state.discs.values()].find(d=>!d.archived&&d.name.toLowerCase().includes(rel.source.toLowerCase())),b=[...state.discs.values()].find(d=>!d.archived&&d.name.toLowerCase().includes(rel.target.toLowerCase()));if(a&&b){const ap=a.body.position,bp=b.body.position;ctx.save();ctx.beginPath();ctx.moveTo(ap.x,ap.y);ctx.quadraticCurveTo((ap.x+bp.x)/2,Math.min(ap.y,bp.y)-28,bp.x,bp.y);ctx.strokeStyle='rgba(103,232,249,.78)';ctx.lineWidth=1.6;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#a5f3fc';ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(rel.type,(ap.x+bp.x)/2,Math.min(ap.y,bp.y)-31);ctx.restore();}}
     for(const d of state.discs.values()){
