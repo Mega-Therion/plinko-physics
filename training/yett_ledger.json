@@ -1,0 +1,104 @@
+{
+ "disc": "R.W. Yett",
+ "status": "machine-verified, peerless — self-adjudicating",
+ "design": {
+  "agreed_with": "R.W. Yett, 2026-12-26 (verbatim direction: no self-grading; machine-verified maths side; adjudicable physics-mapping side; metaphysical residue stays postulated)",
+  "principle": "no human assigns this disc's numbers. Verified strengths derive only from machine-checked evidence mapped to board concepts. Postulated physics-mapping claims are visible but never affect margins, scoring, or passes.",
+  "strength_rule": "verified_strength(domain) = round((deepest_verified_row + 1) / 13 * 10); 0 where no verified receipt exists. Row credit never exceeds a receipt's own declared boundary (the NOT-claimed lists rule).",
+  "adjudication": "a postulated claim converts to verified when a machine-check receipt is filed against it: Lean gate pass, verify-claim converged verdict, or numeric consistency check against measured values. Use adjudicate_yett.py.",
+  "caveat": "initial ledger compiled by devin_cli from res-nova CURRENT_STATE_READ_THIS_FIRST.md and TARGET_* receipts on 2026-12-26; the Lean gate was not re-run in this session — entries cite the recorded receipts, and the adjudication mechanism exists precisely so corrections land as data"
+ },
+ "strength_scale_note": "game scale is 1-10 historiographic; 0 here means 'no machine-verified claim in this domain' — outside that scale by design, because the disc makes no claim it cannot evidence",
+ "domains": {
+  "0": {
+   "name": "Motion & Gravity",
+   "verified": [],
+   "postulated": [
+    {
+     "claim": "the geometrodynamic action with measured a0 reproduces galaxy rotation (the mu_std galaxy law)",
+     "target_row": 7,
+     "target_concept": "Gravitation",
+     "evidence_status": "[D] empirical scoring on the SPARC catalog under ruling R1 — evidence-level, not machine-proof",
+     "receipts": ["res-nova/RULINGS.md R1", "res-nova/02_galaxy_dynamics/GALAXY_LAW_SCOPE_2026-11-21.md"]
+    }
+   ],
+   "strength": 0
+  },
+  "1": {
+   "name": "Light & Fields",
+   "verified": [],
+   "postulated": [],
+   "strength": 0
+  },
+  "2": {
+   "name": "Space & Time",
+   "verified": [],
+   "postulated": [
+    {
+     "claim": "covariant completion of the action: foliation anchoring, PPN reduction, FLRW projected-gradient identities — physics-mapping layer, algebra machine-checked, derivation open",
+     "target_row": 5,
+     "target_concept": "Horizons",
+     "evidence_status": "algebraic identities proved in Lean with literature formulas as input; the modules' own NOT-claimed lists exclude derivation from the action — this is the adjudicable physics-mapping layer, not verified depth",
+     "receipts": ["res-nova/CURRENT_STATE_READ_THIS_FIRST.md 2026-12-13 O1 entries", "res-nova/TARGET_D7_COVARIANT_COMPLETION.md", "res-nova/05_lean_formalization/HorizonScale.lean"]
+    },
+    {
+     "claim": "the R1-scoped theory is the low-acceleration completion of gravity (the unification postulate)",
+     "target_row": 12,
+     "target_concept": "Emergent time",
+     "evidence_status": "[O]/[I] interpretive — the metaphysical residue; visible, claimed, unscored",
+     "receipts": ["res-nova/CANON.md"]
+    }
+   ],
+   "strength": 0
+  },
+  "3": {
+   "name": "Number & Pattern",
+   "verified": [
+    {
+     "receipt": "res-nova/05_lean_formalization/E8ThetaRamanujanBridge.lean + E8ThetaRamanujanHeckeReceipt.lean + EisensteinDeltaCoefficients.lean",
+     "target": "res-nova/TARGET_NT1_E8_THETA_RAMANUJAN.md + TARGET_EISENSTEIN_DELTA_COEFFICIENTS.md",
+     "verified_row": 5,
+     "concept": "Modular forms",
+     "boundary": "exact integer coefficient arithmetic through q^6 for E4^3-E6^2 = 1728·Delta and finite tau spot-checks; NOT claimed: theta modularity, the full Theta_E8=E4 identity, general Hecke theory — credit stops at coefficient level",
+     "evidence_class": "[P] adjacent"
+    }
+   ],
+   "postulated": [],
+   "strength": 5
+  },
+  "4": {
+   "name": "Symmetry & Structure",
+   "verified": [
+    {
+     "receipt": "res-nova/05_lean_formalization/E8SimpleRoot*.lean, E8Cartan*.lean, E8Normalized*.lean (9 modules, 2026-12-15/16 receipts)",
+     "target": "res-nova/TARGET_E8_SIMPLE_ROOT_COVOLUME.md + TARGET_E8_NORMALIZED_LATTICE_SELF_DUALITY.md + companions",
+     "verified_row": 7,
+     "concept": "The E8 lattice",
+     "boundary": "covolume, generation, independence, lattice basis, Gram integrality, and the self-duality converse for the corpus' doubled E8 lattice; NOT claimed: theta modularity, Poisson summation, unimodularity as a volume theorem beyond the covolume-1 span, or any physics",
+     "evidence_class": "[P] adjacent"
+    }
+   ],
+   "postulated": [],
+   "strength": 6
+  },
+  "5": {
+   "name": "Chance & Heat",
+   "verified": [],
+   "postulated": [
+    {
+     "claim": "horizon thermodynamics connects the acceleration scale to the Hubble scale",
+     "target_row": 10,
+     "target_concept": "Black-hole entropy",
+     "evidence_status": "[O] — O1 closure 2026-12-13: the 1/(2pi) derivation search stopped; a0 stays the empirical scale, xi = 0.177 is a measured ratio, not a coupling",
+     "receipts": ["res-nova/CURRENT_STATE_READ_THIS_FIRST.md 2026-12-13 O1/O2 closures", "res-nova/OPEN_PROBLEMS_AND_TESTS.md"]
+    }
+   ],
+   "strength": 0
+  }
+ },
+ "computed": {
+  "verified_strengths": [0, 0, 0, 5, 6, 0],
+  "z_by_production_rule": 0.05,
+  "note": "z = clamp(0.25 + 0.2*((p0+p1)-(p3+p4))/(p0+p1+p3+p4)) with the verified strengths = 0.25 + 0.2*(-1.0) = 0.05 — near dead centre, slightly physics-side"
+ }
+}

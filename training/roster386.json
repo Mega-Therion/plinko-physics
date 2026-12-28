@@ -1,0 +1,5742 @@
+{
+ "provenance": {
+  "source_repo": "Mega-Therion/plinko-physics",
+  "source_commit": "d8bd483",
+  "source_file": "public/chat-matrix.html",
+  "source_note": "approved 385-disc production build (BLK-3543/BLK-3561, live since 2026-12-19): 31 founding + 354 wider, in production order",
+  "extraction_script": "extract_roster.mjs (this artifact)",
+  "yett_disc": "386th disc added per BLK-4020 'roster 386+Yett'; strengths provisional [C] — adjustable by ry",
+  "strength_scale": "1-10 per domain, order: Motion, Light, Space-Time, Number, Symmetry, Chance"
+ },
+ "thinkers": [
+  {
+   "name": "Galileo",
+   "field": "Physics",
+   "p": [
+    9,
+    4,
+    3,
+    5,
+    4,
+    2
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Newton",
+   "field": "Physics · Math",
+   "p": [
+    10,
+    6,
+    5,
+    8,
+    6,
+    3
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Einstein",
+   "field": "Physics",
+   "p": [
+    8,
+    9,
+    10,
+    6,
+    8,
+    5
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Ramanujan",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    2,
+    10,
+    7,
+    6
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Euler",
+   "field": "Math",
+   "p": [
+    7,
+    4,
+    3,
+    10,
+    8,
+    5
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Gauss",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    5,
+    4,
+    10,
+    7,
+    8
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Noether",
+   "field": "Math · Physics",
+   "p": [
+    5,
+    4,
+    6,
+    7,
+    10,
+    3
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Curie",
+   "field": "Physics",
+   "p": [
+    4,
+    7,
+    3,
+    5,
+    4,
+    7
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Maxwell",
+   "field": "Physics",
+   "p": [
+    6,
+    10,
+    5,
+    7,
+    8,
+    6
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Lorentz",
+   "field": "Physics",
+   "p": [
+    6,
+    10,
+    9,
+    7,
+    8,
+    4
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Planck",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    5,
+    7,
+    6,
+    9
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Bohr",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    6,
+    6,
+    7,
+    9
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Heisenberg",
+   "field": "Physics",
+   "p": [
+    5,
+    7,
+    6,
+    7,
+    8,
+    10
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Schrödinger",
+   "field": "Physics",
+   "p": [
+    6,
+    7,
+    6,
+    8,
+    8,
+    9
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Dirac",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    9,
+    8,
+    9,
+    10,
+    8
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Feynman",
+   "field": "Physics",
+   "p": [
+    8,
+    10,
+    7,
+    8,
+    7,
+    9
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Turing",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    4,
+    9,
+    8,
+    7
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Gödel",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    5,
+    9,
+    9,
+    4
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Cantor",
+   "field": "Math",
+   "p": [
+    1,
+    1,
+    4,
+    10,
+    8,
+    5
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Euclid",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    4,
+    8,
+    10,
+    2
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Archimedes",
+   "field": "Math · Physics",
+   "p": [
+    9,
+    3,
+    3,
+    8,
+    7,
+    3
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Leibniz",
+   "field": "Math · Physics",
+   "p": [
+    7,
+    4,
+    5,
+    9,
+    7,
+    6
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Faraday",
+   "field": "Physics",
+   "p": [
+    6,
+    10,
+    4,
+    4,
+    5,
+    4
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Hubble",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    9,
+    5,
+    4,
+    5
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Hawking",
+   "field": "Physics",
+   "p": [
+    8,
+    7,
+    10,
+    7,
+    7,
+    8
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Lovelace",
+   "field": "Math",
+   "p": [
+    2,
+    2,
+    3,
+    9,
+    8,
+    6
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Riemann",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    9,
+    10,
+    9,
+    4
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Poincaré",
+   "field": "Math · Physics",
+   "p": [
+    7,
+    5,
+    8,
+    9,
+    9,
+    8
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Boltzmann",
+   "field": "Physics",
+   "p": [
+    6,
+    5,
+    4,
+    7,
+    6,
+    10
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Kepler",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    5,
+    5,
+    8,
+    7,
+    4
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Hypatia",
+   "field": "Math",
+   "p": [
+    5,
+    4,
+    4,
+    8,
+    7,
+    3
+   ],
+   "origin": "founding"
+  },
+  {
+   "name": "Thales",
+   "field": "Math · Physics",
+   "p": [
+    4,
+    3,
+    4,
+    7,
+    7,
+    2
+   ],
+   "work": "Theorems of elementary geometry (c. 600 BC)",
+   "blurb": "Credited as the first to prove geometric claims rather than merely use them — the angle in a semicircle, equal base angles of an isosceles triangle. He predicted an eclipse and measured a pyramid by its shadow.",
+   "origin": "wider"
+  },
+  {
+   "name": "Pythagoras",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    8,
+    2
+   ],
+   "work": "The Pythagorean theorem (tradition, c. 530 BC)",
+   "blurb": "His school found that musical harmony is whole-number ratios, and that the square on a hypotenuse equals the sum of the squares on the other sides. The discovery that √2 is irrational reportedly shook the cult of number.",
+   "origin": "wider"
+  },
+  {
+   "name": "Plato",
+   "field": "Math",
+   "p": [
+    3,
+    4,
+    6,
+    7,
+    9,
+    2
+   ],
+   "work": "Timaeus; the Academy (c. 360 BC)",
+   "blurb": "Made the five regular solids the building blocks of the elements and put 'let no one ignorant of geometry enter' over his Academy. Mathematics as the road from appearance to reality starts here.",
+   "origin": "wider"
+  },
+  {
+   "name": "Aristotle",
+   "field": "Physics",
+   "p": [
+    7,
+    3,
+    5,
+    5,
+    6,
+    3
+   ],
+   "work": "Physics; On the Heavens (c. 340 BC)",
+   "blurb": "Systematised motion, place, and the elements into the framework Europe used for nearly two thousand years: heavy things fall to their natural place, the heavens turn in perfect circles. Wrong in detail, unmatched in influence.",
+   "origin": "wider"
+  },
+  {
+   "name": "Democritus",
+   "field": "Physics",
+   "p": [
+    4,
+    3,
+    4,
+    6,
+    5,
+    7
+   ],
+   "work": "Atomism (fragments, c. 420 BC)",
+   "blurb": "Everything is atoms and void: indivisible particles in ceaseless motion, differing only in shape, size, and arrangement. A guess with no experiment behind it that turned out to be the shape of the truth.",
+   "origin": "wider"
+  },
+  {
+   "name": "Apollonius",
+   "field": "Math",
+   "p": [
+    6,
+    4,
+    5,
+    8,
+    8,
+    3
+   ],
+   "work": "Conics (c. 200 BC)",
+   "blurb": "Named and classified the ellipse, parabola, and hyperbola as slices of a cone, 1,800 years before Kepler found planets moving on one of them.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ptolemy",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    5,
+    7,
+    7,
+    6,
+    3
+   ],
+   "work": "Almagest (c. 150 AD)",
+   "blurb": "The geocentric system with epicycles that predicted planetary positions well enough to rule astronomy for fourteen centuries. Superb mathematical modelling of a cosmos arranged the wrong way round.",
+   "origin": "wider"
+  },
+  {
+   "name": "Diophantus",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    2,
+    9,
+    6,
+    3
+   ],
+   "work": "Arithmetica (c. 250 AD)",
+   "blurb": "Sought whole-number solutions to equations — the problems that still bear his name. Fermat's famous margin note was scribbled in a copy of this book.",
+   "origin": "wider"
+  },
+  {
+   "name": "Pappus",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    4,
+    8,
+    8,
+    3
+   ],
+   "work": "Collection (c. 340 AD)",
+   "blurb": "Gathered and extended Greek geometry as the ancient world faded — theorems on centroids and projective configurations that still carry his name.",
+   "origin": "wider"
+  },
+  {
+   "name": "Liu Hui",
+   "field": "Math",
+   "p": [
+    4,
+    2,
+    3,
+    8,
+    7,
+    3
+   ],
+   "work": "Commentary on the Nine Chapters (263 AD)",
+   "blurb": "Computed π by doubling polygon sides, used negative numbers and elimination methods for equations, and explained why the old recipes worked — proof entering Chinese mathematics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Zu Chongzhi",
+   "field": "Math · Physics",
+   "p": [
+    5,
+    3,
+    5,
+    8,
+    6,
+    3
+   ],
+   "work": "π to seven places; calendar reform (5th century)",
+   "blurb": "Gave π as 355/113, accurate to six decimal places and unbeaten for a thousand years, and built a calendar tracking precession.",
+   "origin": "wider"
+  },
+  {
+   "name": "Aryabhata",
+   "field": "Math · Physics",
+   "p": [
+    7,
+    4,
+    7,
+    9,
+    7,
+    4
+   ],
+   "work": "Aryabhatiya (499 AD)",
+   "blurb": "Computed π, sine tables, and planetary motions, and said the Earth rotates on its axis while the stars only appear to turn. Zero and place value were taking shape in his notation.",
+   "origin": "wider"
+  },
+  {
+   "name": "Brahmagupta",
+   "field": "Math",
+   "p": [
+    4,
+    2,
+    4,
+    9,
+    6,
+    4
+   ],
+   "work": "Brahmasphutasiddhanta (628 AD)",
+   "blurb": "First to give rules for arithmetic with zero and negative numbers — debts and fortunes — and to solve quadratic equations in general form.",
+   "origin": "wider"
+  },
+  {
+   "name": "Al-Khwarizmi",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    7,
+    4
+   ],
+   "work": "The Compendious Book on Calculation by Completion and Balancing (c. 820)",
+   "blurb": "His name became 'algorithm' and his book's title gave us 'algebra'. He systematised solving equations and spread Indian numerals through the Islamic world toward Europe.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ibn al-Haytham",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    10,
+    4,
+    7,
+    6,
+    4
+   ],
+   "work": "Book of Optics (c. 1021)",
+   "blurb": "Rebuilt optics on experiment: light travels from object to eye, not the reverse; reflection, refraction, and the camera obscura measured and modelled. A founder of the experimental method itself.",
+   "origin": "wider"
+  },
+  {
+   "name": "Al-Biruni",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    5,
+    8,
+    8,
+    6,
+    4
+   ],
+   "work": "The Masudic Canon (1037)",
+   "blurb": "Measured Earth's radius from a mountaintop with trigonometry, catalogued stars, and wrote on everything from mineral densities to the history of India — a one-man academy.",
+   "origin": "wider"
+  },
+  {
+   "name": "Omar Khayyam",
+   "field": "Math",
+   "p": [
+    4,
+    2,
+    4,
+    8,
+    7,
+    3
+   ],
+   "work": "Treatise on Demonstration of Problems of Algebra (c. 1070)",
+   "blurb": "Solved cubic equations geometrically by intersecting conic sections and classified them all — centuries before radicals cracked the cubic. Also the Rubaiyat's poet.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bhaskara",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    3,
+    5,
+    9,
+    7,
+    4
+   ],
+   "work": "Lilavati; Siddhanta Shiromani (1150)",
+   "blurb": "Gave the derivative-like idea that a function's change vanishes at its peak, divided by zero toward infinity, and computed planetary motions — calculus stirring five centuries early.",
+   "origin": "wider"
+  },
+  {
+   "name": "Madhava",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    4,
+    10,
+    7,
+    4
+   ],
+   "work": "Kerala school series (c. 1400)",
+   "blurb": "Found infinite series for π, sine, and cosine — the 'Taylor series' two to three centuries before Taylor — founding the Kerala school of analysis.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fibonacci",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    7,
+    5
+   ],
+   "work": "Liber Abaci (1202)",
+   "blurb": "Brought Hindu-Arabic numerals to European merchants and posed the rabbit problem whose sequence — each term the sum of the two before — turns up across nature.",
+   "origin": "wider"
+  },
+  {
+   "name": "al-Tusi",
+   "field": "Math · Physics",
+   "p": [
+    8,
+    5,
+    7,
+    8,
+    7,
+    3
+   ],
+   "work": "Treatise on the Quadrilateral (c. 1260)",
+   "blurb": "Made trigonometry a subject in its own right and devised the Tusi couple — two circles rolling to make straight-line motion — which Copernicus later used.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ulugh Beg",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    6,
+    7,
+    7,
+    6,
+    3
+   ],
+   "work": "Zij-i Sultani star catalogue (1437)",
+   "blurb": "A prince who built a giant sextant in Samarkand and catalogued 1,018 stars with positions better than Ptolemy's, plus sine tables to eight places.",
+   "origin": "wider"
+  },
+  {
+   "name": "Seki",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    7,
+    4
+   ],
+   "work": "Wasan methods; determinants (c. 1680)",
+   "blurb": "Japan's Seki Takakazu developed determinants, elimination theory, and series methods in isolation from Europe — parallel mathematics of the first rank.",
+   "origin": "wider"
+  },
+  {
+   "name": "Copernicus",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    5,
+    8,
+    7,
+    6,
+    2
+   ],
+   "work": "De revolutionibus orbium coelestium (1543)",
+   "blurb": "Moved the Earth from the centre and set it orbiting the Sun. The system was no more accurate than Ptolemy's at first — but it was the right shape, and everything since is commentary.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cardano",
+   "field": "Math",
+   "p": [
+    4,
+    2,
+    3,
+    8,
+    6,
+    8
+   ],
+   "work": "Ars Magna (1545); Liber de Ludo Aleae",
+   "blurb": "Published the solutions of cubic and quartic equations, worked with imaginary numbers, and wrote the first serious analysis of gambling odds — probability born at the gaming table.",
+   "origin": "wider"
+  },
+  {
+   "name": "Viète",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    8,
+    3
+   ],
+   "work": "In artem analyticam isagoge (1591)",
+   "blurb": "François Viète introduced letters for unknowns and parameters alike — symbolic algebra begins — and found an infinite product for π.",
+   "origin": "wider"
+  },
+  {
+   "name": "Napier",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    6,
+    5
+   ],
+   "work": "Mirifici Logarithmorum Canonis Descriptio (1614)",
+   "blurb": "John Napier's logarithms turned multiplication into addition and gave astronomers years of life back; Kepler said they doubled his working time.",
+   "origin": "wider"
+  },
+  {
+   "name": "Brahe",
+   "field": "Physics",
+   "p": [
+    8,
+    6,
+    7,
+    6,
+    5,
+    4
+   ],
+   "work": "Astronomiae instauratae mechanica (1598)",
+   "blurb": "Tycho Brahe built the finest naked-eye observatory ever and measured planetary positions to an arcminute. He kept Earth central with the Sun orbiting it — but his data killed the circles.",
+   "origin": "wider"
+  },
+  {
+   "name": "Gilbert",
+   "field": "Physics",
+   "p": [
+    4,
+    8,
+    3,
+    5,
+    5,
+    3
+   ],
+   "work": "De Magnete (1600)",
+   "blurb": "William Gilbert showed Earth itself is a great magnet, coined 'electric' from amber, and modelled the planet with a spherical lodestone — experimental physics before Galileo's telescope.",
+   "origin": "wider"
+  },
+  {
+   "name": "Snell",
+   "field": "Physics · Math",
+   "p": [
+    3,
+    9,
+    3,
+    7,
+    6,
+    3
+   ],
+   "work": "Law of refraction (1621)",
+   "blurb": "Willebrord Snell found the sine law governing how light bends entering water or glass — the rule every lens is ground by.",
+   "origin": "wider"
+  },
+  {
+   "name": "Descartes",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    5,
+    7,
+    9,
+    8,
+    4
+   ],
+   "work": "La Géométrie (1637)",
+   "blurb": "Fused algebra and geometry: every curve an equation, every equation a curve. Coordinates, the exponent notation, and a vortex cosmology that Newton dismantled.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fermat",
+   "field": "Math · Physics",
+   "p": [
+    4,
+    6,
+    3,
+    10,
+    7,
+    8
+   ],
+   "work": "Last Theorem margin note (1637); correspondence with Pascal",
+   "blurb": "Pierre de Fermat founded modern number theory, co-founded probability with Pascal, and gave optics its least-time principle — publishing almost nothing, proving in margins.",
+   "origin": "wider"
+  },
+  {
+   "name": "Pascal",
+   "field": "Math · Physics",
+   "p": [
+    5,
+    4,
+    4,
+    9,
+    7,
+    9
+   ],
+   "work": "Pensées; treatises on pressure and probability (1650s)",
+   "blurb": "Blaise Pascal proved air has weight and pressure transmits through fluids, built a calculating machine at nineteen, and co-founded probability — then wagered on God.",
+   "origin": "wider"
+  },
+  {
+   "name": "Torricelli",
+   "field": "Physics",
+   "p": [
+    7,
+    3,
+    3,
+    7,
+    6,
+    4
+   ],
+   "work": "Barometer experiments (1643)",
+   "blurb": "Evangelista Torricelli inverted a mercury tube and made a vacuum, proving we live at the bottom of an ocean of air.",
+   "origin": "wider"
+  },
+  {
+   "name": "Boyle",
+   "field": "Physics",
+   "p": [
+    6,
+    5,
+    3,
+    6,
+    5,
+    7
+   ],
+   "work": "The Sceptical Chymist (1661); Boyle's law",
+   "blurb": "Robert Boyle showed gas pressure and volume trade off exactly, and argued matter is corpuscles in motion — chemistry and kinetic theory both descend from him.",
+   "origin": "wider"
+  },
+  {
+   "name": "Huygens",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    9,
+    6,
+    8,
+    7,
+    7
+   ],
+   "work": "Horologium Oscillatorium (1673); Treatise on Light (1690)",
+   "blurb": "Christiaan Huygens built the pendulum clock, derived centripetal force, proposed light as waves, and wrote the first probability textbook. Newton's great contemporary and foil.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hooke",
+   "field": "Physics",
+   "p": [
+    8,
+    7,
+    4,
+    6,
+    6,
+    4
+   ],
+   "work": "Micrographia (1665); Hooke's law",
+   "blurb": "Robert Hooke coined 'cell' from cork under his microscope, stated the spring law F = kx, and guessed gravity weakens with distance — then fought Newton over who thought of it first.",
+   "origin": "wider"
+  },
+  {
+   "name": "Halley",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    5,
+    7,
+    7,
+    6,
+    6
+   ],
+   "work": "Astronomiae Cometicae Synopsis (1705)",
+   "blurb": "Edmond Halley computed comet orbits, predicted his comet's return, mapped Earth's magnetic field and trade winds — and paid for Newton's Principia out of his own pocket.",
+   "origin": "wider"
+  },
+  {
+   "name": "Jakob Bernoulli",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    3,
+    9,
+    7,
+    9
+   ],
+   "work": "Ars Conjectandi (1713)",
+   "blurb": "Proved the law of large numbers, named the Bernoulli numbers, and studied the logarithmic spiral he wanted carved on his tomb.",
+   "origin": "wider"
+  },
+  {
+   "name": "Johann Bernoulli",
+   "field": "Math · Physics",
+   "p": [
+    7,
+    4,
+    3,
+    9,
+    7,
+    5
+   ],
+   "work": "Calculus lectures; brachistochrone problem (1696)",
+   "blurb": "Jakob's brother and rival: taught l'Hôpital (and sold him the rule), posed the fastest-descent curve problem, and spread Leibniz's calculus across Europe.",
+   "origin": "wider"
+  },
+  {
+   "name": "Daniel Bernoulli",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    4,
+    3,
+    8,
+    6,
+    7
+   ],
+   "work": "Hydrodynamica (1738)",
+   "blurb": "Johann's son: Bernoulli's principle for flowing fluids, kinetic theory of gases a century early, and the expected-utility idea behind modern decision theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Taylor",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    3,
+    9,
+    7,
+    4
+   ],
+   "work": "Methodus Incrementorum (1715)",
+   "blurb": "Brook Taylor gave the series that approximates any smooth function by its derivatives — the workhorse of all applied mathematics — and founded the mathematics of perspective.",
+   "origin": "wider"
+  },
+  {
+   "name": "Maclaurin",
+   "field": "Math",
+   "p": [
+    6,
+    3,
+    3,
+    9,
+    7,
+    4
+   ],
+   "work": "Treatise of Fluxions (1742)",
+   "blurb": "Colin Maclaurin defended Newton's calculus with geometry, studied rotating fluid spheroids, and lent his name to the Taylor series about zero.",
+   "origin": "wider"
+  },
+  {
+   "name": "de Moivre",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    7,
+    10
+   ],
+   "work": "The Doctrine of Chances (1718)",
+   "blurb": "Abraham de Moivre found the normal curve as the limit of coin-flip distributions and the formula linking complex numbers to trigonometry.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bayes",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    2,
+    8,
+    6,
+    10
+   ],
+   "work": "An Essay towards solving a Problem in the Doctrine of Chances (1763)",
+   "blurb": "Thomas Bayes, a Presbyterian minister, left one posthumous essay: how to update belief with evidence. Bayes' theorem now runs spam filters, medical tests, and machine learning.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lagrange",
+   "field": "Math · Physics",
+   "p": [
+    10,
+    4,
+    6,
+    9,
+    9,
+    5
+   ],
+   "work": "Mécanique analytique (1788)",
+   "blurb": "Joseph-Louis Lagrange rewrote mechanics as pure analysis — no diagrams, just energies and coordinates — and founded the calculus of variations. The Lagrangian still runs particle physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Laplace",
+   "field": "Math · Physics",
+   "p": [
+    9,
+    5,
+    8,
+    9,
+    8,
+    10
+   ],
+   "work": "Mécanique céleste (1799–1825); Théorie analytique des probabilités",
+   "blurb": "Pierre-Simon Laplace proved the solar system stable, proposed the nebular origin of planets, and built probability into a science. His demon — knowing every atom, foreseeing everything — still haunts determinism.",
+   "origin": "wider"
+  },
+  {
+   "name": "Legendre",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    4,
+    9,
+    8,
+    6
+   ],
+   "work": "Éléments de géométrie (1794); Essai sur la théorie des nombres",
+   "blurb": "Adrien-Marie Legendre systematised geometry textbooks, elliptic integrals, and number theory; his polynomials solve Laplace's equation on spheres.",
+   "origin": "wider"
+  },
+  {
+   "name": "Monge",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    5,
+    7,
+    9,
+    3
+   ],
+   "work": "Géométrie descriptive (1799)",
+   "blurb": "Gaspard Monge invented descriptive geometry — engineering drawing as mathematics — and differential geometry of surfaces, founding the École Polytechnique.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fourier",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    7,
+    4,
+    9,
+    8,
+    6
+   ],
+   "work": "Théorie analytique de la chaleur (1822)",
+   "blurb": "Joseph Fourier showed any signal is a sum of sines and cosines while solving heat flow. Fourier analysis now underlies audio, imaging, quantum mechanics, and the FFT in every phone.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cauchy",
+   "field": "Math",
+   "p": [
+    4,
+    4,
+    3,
+    9,
+    8,
+    5
+   ],
+   "work": "Cours d'analyse (1821)",
+   "blurb": "Augustin-Louis Cauchy made calculus rigorous with limits and epsilon arguments, and built complex analysis — contour integrals, residues — almost single-handedly.",
+   "origin": "wider"
+  },
+  {
+   "name": "Abel",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    10,
+    8,
+    4
+   ],
+   "work": "Memoir on algebraic equations (1824)",
+   "blurb": "Niels Henrik Abel proved no formula solves the general quintic, founded elliptic function theory, and died at 26 in poverty, two days before a professorship arrived.",
+   "origin": "wider"
+  },
+  {
+   "name": "Galois",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    2,
+    9,
+    10,
+    4
+   ],
+   "work": "Memoir on the conditions for solvability by radicals (1831)",
+   "blurb": "Évariste Galois, dead in a duel at 20, invented group theory to decide which equations radicals can solve. Symmetry as an algebraic object starts with him.",
+   "origin": "wider"
+  },
+  {
+   "name": "Jacobi",
+   "field": "Math",
+   "p": [
+    7,
+    3,
+    4,
+    9,
+    8,
+    5
+   ],
+   "work": "Fundamenta nova theoriae functionum ellipticarum (1829)",
+   "blurb": "Carl Gustav Jacobi co-founded elliptic functions, gave mechanics the Hamilton–Jacobi equation, and insisted mathematics' honour lies in its uselessness.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hamilton",
+   "field": "Math · Physics",
+   "p": [
+    9,
+    6,
+    6,
+    8,
+    9,
+    5
+   ],
+   "work": "Lectures on Quaternions (1853); Hamiltonian mechanics (1834)",
+   "blurb": "William Rowan Hamilton carved i² = j² = k² = ijk = −1 into a Dublin bridge — quaternions, the first non-commutative algebra — and recast mechanics in the form quantum theory uses.",
+   "origin": "wider"
+  },
+  {
+   "name": "Grassmann",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    5,
+    7,
+    10,
+    3
+   ],
+   "work": "Die lineale Ausdehnungslehre (1844)",
+   "blurb": "Hermann Grassmann invented vector spaces and exterior algebra decades before anyone wanted them. Differential forms, tensors, and much of modern geometry are his language.",
+   "origin": "wider"
+  },
+  {
+   "name": "Boole",
+   "field": "Math",
+   "p": [
+    2,
+    2,
+    3,
+    9,
+    9,
+    7
+   ],
+   "work": "An Investigation of the Laws of Thought (1854)",
+   "blurb": "George Boole turned logic into algebra — AND, OR, NOT as arithmetic. Every digital circuit ever built computes in Boole's algebra.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cayley",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    4,
+    8,
+    10,
+    4
+   ],
+   "work": "Memoir on the Theory of Matrices (1858)",
+   "blurb": "Arthur Cayley founded matrix algebra and abstract group theory, and wrote some 900 papers while practising law for his first fourteen years.",
+   "origin": "wider"
+  },
+  {
+   "name": "Sylvester",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    8,
+    9,
+    4
+   ],
+   "work": "Invariant theory papers (1850s)",
+   "blurb": "James Joseph Sylvester coined 'matrix', 'invariant', and 'discriminant', and built invariant theory with Cayley — the algebra of what symmetry preserves.",
+   "origin": "wider"
+  },
+  {
+   "name": "Weierstrass",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    8,
+    4
+   ],
+   "work": "Analysis lectures, Berlin (1860s)",
+   "blurb": "Karl Weierstrass gave analysis its epsilon-delta rigor and shocked everyone with a function continuous everywhere and differentiable nowhere — monsters that turned out to be typical.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kronecker",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    2,
+    9,
+    8,
+    3
+   ],
+   "work": "Algebraic number theory papers (1880s)",
+   "blurb": "Leopold Kronecker: 'God made the integers, all else is the work of man.' He built algebraic number theory while warring against Cantor's infinities.",
+   "origin": "wider"
+  },
+  {
+   "name": "Dedekind",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    4,
+    9,
+    9,
+    3
+   ],
+   "work": "Continuity and Irrational Numbers (1872)",
+   "blurb": "Richard Dedekind defined real numbers as cuts in the rationals and founded ideal theory — the rigorous number line and modern algebra both start here.",
+   "origin": "wider"
+  },
+  {
+   "name": "Klein",
+   "field": "Math",
+   "p": [
+    5,
+    4,
+    6,
+    8,
+    10,
+    3
+   ],
+   "work": "Erlangen Program (1872)",
+   "blurb": "Felix Klein unified geometry as the study of what transformations preserve — Euclidean, projective, hyperbolic as one subject. The Klein bottle bears his name.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lie",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    5,
+    7,
+    10,
+    3
+   ],
+   "work": "Theory of transformation groups (1888–93)",
+   "blurb": "Sophus Lie created continuous symmetry groups — Lie groups and algebras — to do for differential equations what Galois did for polynomial ones. Particle physics runs on them.",
+   "origin": "wider"
+  },
+  {
+   "name": "Desargues",
+   "field": "Math",
+   "p": [
+    3,
+    4,
+    5,
+    7,
+    9,
+    3
+   ],
+   "work": "Brouillon projet (1639)",
+   "blurb": "Girard Desargues founded projective geometry — the geometry of perspective, where parallels meet at infinity — two centuries before it was appreciated.",
+   "origin": "wider"
+  },
+  {
+   "name": "Poncelet",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    5,
+    7,
+    9,
+    3
+   ],
+   "work": "Traité des propriétés projectives des figures (1822)",
+   "blurb": "Jean-Victor Poncelet revived projective geometry from a Russian prison camp, with duality — points and lines swapping roles — at its heart.",
+   "origin": "wider"
+  },
+  {
+   "name": "Plücker",
+   "field": "Math",
+   "p": [
+    4,
+    4,
+    5,
+    7,
+    9,
+    3
+   ],
+   "work": "Analytisch-geometrische Entwicklungen (1828)",
+   "blurb": "Julius Plücker put coordinates on lines themselves, not just points, and later discovered spectral lines of gases — geometry and physics in one career.",
+   "origin": "wider"
+  },
+  {
+   "name": "Dirichlet",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    4,
+    10,
+    8,
+    5
+   ],
+   "work": "Lectures on Number Theory (1863)",
+   "blurb": "Peter Gustav Dirichlet proved primes fill every arithmetic progression that can contain them, defined 'function' in the modern sense, and set boundary-value problems still named for him.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kummer",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    10,
+    8,
+    4
+   ],
+   "work": "Ideal numbers papers (1840s)",
+   "blurb": "Ernst Kummer invented ideal numbers to rescue unique factorisation and proved Fermat's Last Theorem for a large class of exponents.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hermite",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    4,
+    9,
+    8,
+    5
+   ],
+   "work": "Proof that e is transcendental (1873)",
+   "blurb": "Charles Hermite proved e is transcendental — no polynomial equation captures it — and shaped analysis, number theory, and the education of Poincaré.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lindemann",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    7,
+    4
+   ],
+   "work": "Proof that π is transcendental (1882)",
+   "blurb": "Ferdinand von Lindemann proved π transcendental, so no compass-and-straightedge construction can square the circle — a 2,000-year problem closed.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hadamard",
+   "field": "Math",
+   "p": [
+    5,
+    4,
+    5,
+    10,
+    8,
+    5
+   ],
+   "work": "Prime Number Theorem proof (1896)",
+   "blurb": "Jacques Hadamard proved primes thin out like x/log x, founded functional analysis ideas, and wrote on how mathematicians invent.",
+   "origin": "wider"
+  },
+  {
+   "name": "Germain",
+   "field": "Math",
+   "p": [
+    6,
+    3,
+    3,
+    9,
+    7,
+    4
+   ],
+   "work": "Memoir on elastic surfaces (1816); Fermat work",
+   "blurb": "Sophie Germain, barred from the École Polytechnique as a woman, corresponded as 'M. Le Blanc', won the Academy's prize on vibrating plates, and advanced Fermat's Last Theorem.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kovalevskaya",
+   "field": "Math",
+   "p": [
+    8,
+    3,
+    4,
+    8,
+    8,
+    5
+   ],
+   "work": "Cauchy–Kovalevskaya theorem (1875); rigid body rotation (1888)",
+   "blurb": "Sofia Kovalevskaya proved when partial differential equations have solutions and found a new integrable case of a spinning top, winning the Prix Bordin.",
+   "origin": "wider"
+  },
+  {
+   "name": "Agnesi",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    8,
+    7,
+    3
+   ],
+   "work": "Instituzioni analitiche (1748)",
+   "blurb": "Maria Gaetana Agnesi wrote the first textbook covering differential and integral calculus together; the 'witch of Agnesi' curve is a mistranslation of her word for a rope.",
+   "origin": "wider"
+  },
+  {
+   "name": "Somerville",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    6,
+    6,
+    8,
+    6,
+    4
+   ],
+   "work": "The Mechanism of the Heavens (1831)",
+   "blurb": "Mary Somerville translated and expanded Laplace for English readers, predicted a planet beyond Uranus from its perturbations, and gave 'scientist' its first famous bearer.",
+   "origin": "wider"
+  },
+  {
+   "name": "Babbage",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    4,
+    8,
+    8,
+    5
+   ],
+   "work": "Difference Engine designs (1822); Analytical Engine (1837)",
+   "blurb": "Charles Babbage designed mechanical computers a century before electronics — the Analytical Engine had memory, loops, and conditional branching in brass.",
+   "origin": "wider"
+  },
+  {
+   "name": "Young",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    10,
+    4,
+    7,
+    7,
+    5
+   ],
+   "work": "Lectures on Natural Philosophy (1807)",
+   "blurb": "Thomas Young showed light interferes like waves with his double slit, defined Young's modulus of elasticity, and helped decipher Egyptian hieroglyphs. A polymath even by the era's standards.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fresnel",
+   "field": "Physics · Math",
+   "p": [
+    4,
+    10,
+    4,
+    8,
+    8,
+    4
+   ],
+   "work": "Memoir on diffraction (1818)",
+   "blurb": "Augustin-Jean Fresnel built wave optics into mathematics — diffraction integrals, polarisation, the lighthouse lens — and predicted the bright spot at a shadow's centre that bears Poisson's name.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fraunhofer",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    3,
+    6,
+    6,
+    4
+   ],
+   "work": "Diffraction and spectral lines (1814–23)",
+   "blurb": "Joseph von Fraunhofer mapped the dark lines in the Sun's spectrum and built the diffraction grating — spectroscopy, the tool that reads stars' chemistry, starts with him.",
+   "origin": "wider"
+  },
+  {
+   "name": "Oersted",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    3,
+    5,
+    5,
+    4
+   ],
+   "work": "Experiments on the Conflict of Electricity and Magnetism (1820)",
+   "blurb": "Hans Christian Ørsted noticed a compass needle jump when current flowed nearby: electricity makes magnetism. Electromagnetism — and every motor — starts with that twitch.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ampère",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    3,
+    7,
+    7,
+    4
+   ],
+   "work": "Mathematical Theory of Electrodynamic Phenomena (1827)",
+   "blurb": "André-Marie Ampère founded electrodynamics: currents attract and repel by exact laws, and magnetism itself is circulating electric current. The ampere is his unit.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ohm",
+   "field": "Physics",
+   "p": [
+    4,
+    8,
+    3,
+    6,
+    5,
+    4
+   ],
+   "work": "The Galvanic Circuit Investigated Mathematically (1827)",
+   "blurb": "Georg Ohm found voltage, current, and resistance locked in V = IR, modelling electricity on heat flow. The establishment ignored him for years; the ohm is now his monument.",
+   "origin": "wider"
+  },
+  {
+   "name": "Henry",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    3,
+    5,
+    5,
+    4
+   ],
+   "work": "Electromagnetic induction experiments (1831)",
+   "blurb": "Joseph Henry discovered self-induction and built electromagnets strong enough to lift a ton, a year before Faraday published induction. The henry unit remembers him.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kirchhoff",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    9,
+    3,
+    7,
+    6,
+    5
+   ],
+   "work": "Circuit laws (1845); spectrum analysis with Bunsen (1859)",
+   "blurb": "Gustav Kirchhoff wrote the circuit laws, proved good absorbers are good emitters, and with Bunsen read elements in the Sun's spectrum — astrophysics begins.",
+   "origin": "wider"
+  },
+  {
+   "name": "Helmholtz",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    8,
+    5,
+    8,
+    7,
+    7
+   ],
+   "work": "On the Conservation of Force (1847)",
+   "blurb": "Hermann von Helmholtz stated energy conservation generally, founded physiological optics and acoustics, and did vortex mathematics that fed weather science.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kelvin",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    7,
+    6,
+    8,
+    7,
+    9
+   ],
+   "work": "On an Absolute Thermometric Scale (1848)",
+   "blurb": "William Thomson, Lord Kelvin, defined absolute zero and the kelvin scale, formulated thermodynamics with Clausius, and laid the transatlantic cable. Also wrongly capped Earth's age.",
+   "origin": "wider"
+  },
+  {
+   "name": "Clausius",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    5,
+    4,
+    7,
+    6,
+    10
+   ],
+   "work": "On the Moving Force of Heat (1850); entropy (1865)",
+   "blurb": "Rudolf Clausius named entropy, stated the second law — heat never flows cold to hot unaided — and gave kinetic theory its mean free path.",
+   "origin": "wider"
+  },
+  {
+   "name": "Joule",
+   "field": "Physics",
+   "p": [
+    7,
+    6,
+    3,
+    5,
+    5,
+    8
+   ],
+   "work": "On the Mechanical Equivalent of Heat (1845)",
+   "blurb": "James Prescott Joule, a brewer, measured exactly how much work makes how much heat — energy conservation in numbers. The joule is his unit.",
+   "origin": "wider"
+  },
+  {
+   "name": "Carnot",
+   "field": "Physics",
+   "p": [
+    6,
+    4,
+    3,
+    7,
+    6,
+    9
+   ],
+   "work": "Reflections on the Motive Power of Fire (1824)",
+   "blurb": "Sadi Carnot, dead at 36, found the maximum efficiency any heat engine can reach — the Carnot cycle — founding thermodynamics before energy was even understood.",
+   "origin": "wider"
+  },
+  {
+   "name": "Gibbs",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    5,
+    4,
+    8,
+    8,
+    10
+   ],
+   "work": "On the Equilibrium of Heterogeneous Substances (1876)",
+   "blurb": "Josiah Willard Gibbs founded chemical thermodynamics and statistical mechanics, invented vector analysis notation, and gave the phase rule. Einstein called him the greatest mind in American science.",
+   "origin": "wider"
+  },
+  {
+   "name": "Rayleigh",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    9,
+    4,
+    8,
+    7,
+    7
+   ],
+   "work": "The Theory of Sound (1877); Rayleigh scattering",
+   "blurb": "John William Strutt, Lord Rayleigh, explained why the sky is blue, co-discovered argon, and wrote the definitive theory of sound and vibration.",
+   "origin": "wider"
+  },
+  {
+   "name": "Stokes",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    8,
+    4,
+    9,
+    8,
+    7
+   ],
+   "work": "Fluid motion papers (1845); Stokes' theorem",
+   "blurb": "George Gabriel Stokes gave fluid dynamics the Navier–Stokes equations' viscous term, the drag law for spheres, fluorescence its name, and calculus its great theorem.",
+   "origin": "wider"
+  },
+  {
+   "name": "Navier",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    3,
+    3,
+    8,
+    7,
+    6
+   ],
+   "work": "Mémoire sur les lois du mouvement des fluides (1823)",
+   "blurb": "Claude-Louis Navier wrote the equations of viscous fluid flow — still unsolved in general, with a Millennium Prize on their smoothness.",
+   "origin": "wider"
+  },
+  {
+   "name": "Reynolds",
+   "field": "Physics",
+   "p": [
+    9,
+    3,
+    3,
+    7,
+    6,
+    8
+   ],
+   "work": "An Experimental Investigation of the Circumstances which Determine whether Motion shall be Direct or Sinuous (1883)",
+   "blurb": "Osborne Reynolds found the dimensionless number deciding laminar versus turbulent flow, with dye in a glass pipe — the Reynolds number still governs every fluid design.",
+   "origin": "wider"
+  },
+  {
+   "name": "Prandtl",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    3,
+    3,
+    7,
+    6,
+    7
+   ],
+   "work": "Boundary layer theory (1904)",
+   "blurb": "Ludwig Prandtl's boundary layer — thin skin where viscosity matters — made aerodynamics computable and founded modern fluid mechanics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Herschel",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    8,
+    6,
+    5,
+    5
+   ],
+   "work": "Discovery of Uranus (1781); infrared radiation (1800)",
+   "blurb": "William Herschel, a musician turned astronomer, found Uranus, discovered infrared light beyond the red, and mapped the Milky Way's shape with star counts.",
+   "origin": "wider"
+  },
+  {
+   "name": "Caroline Herschel",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    7,
+    8,
+    6,
+    5,
+    5
+   ],
+   "work": "Comet discoveries and star catalogues (1786–1828)",
+   "blurb": "Caroline Herschel discovered eight comets, swept nebulae systematically, and produced the catalogue that became the New General Catalogue's foundation — the first woman paid as an astronomer.",
+   "origin": "wider"
+  },
+  {
+   "name": "Le Verrier",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    5,
+    8,
+    8,
+    6,
+    5
+   ],
+   "work": "Prediction of Neptune (1846)",
+   "blurb": "Urbain Le Verrier computed where an unseen planet must be to perturb Uranus so, and Neptune was found within a degree of his prediction — gravity doing detective work.",
+   "origin": "wider"
+  },
+  {
+   "name": "Adams",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    5,
+    8,
+    8,
+    6,
+    5
+   ],
+   "work": "Neptune calculations (1845)",
+   "blurb": "John Couch Adams independently computed Neptune's position from Uranus's wobbles; British delay in looking cost him sole credit with Le Verrier.",
+   "origin": "wider"
+  },
+  {
+   "name": "Michelson",
+   "field": "Physics",
+   "p": [
+    5,
+    10,
+    7,
+    6,
+    6,
+    4
+   ],
+   "work": "Michelson–Morley experiment (1887)",
+   "blurb": "Albert Michelson measured light's speed with interferometers of genius and, with Morley, found no ether wind — the null result relativity needed.",
+   "origin": "wider"
+  },
+  {
+   "name": "Morley",
+   "field": "Physics",
+   "p": [
+    4,
+    9,
+    6,
+    5,
+    5,
+    4
+   ],
+   "work": "Michelson–Morley experiment (1887)",
+   "blurb": "Edward Morley, a chemist, built with Michelson the interferometer that found Earth's motion through the ether undetectable — physics' most famous nothing.",
+   "origin": "wider"
+  },
+  {
+   "name": "Zeeman",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    4,
+    6,
+    7,
+    5
+   ],
+   "work": "On the Influence of Magnetism on the Nature of Light (1897)",
+   "blurb": "Pieter Zeeman found magnetic fields split spectral lines — direct evidence atoms contain charged particles in motion, exactly as Lorentz's electron theory said.",
+   "origin": "wider"
+  },
+  {
+   "name": "Röntgen",
+   "field": "Physics",
+   "p": [
+    4,
+    8,
+    3,
+    5,
+    5,
+    7
+   ],
+   "work": "On a New Kind of Rays (1895)",
+   "blurb": "Wilhelm Röntgen found X-rays glowing through his darkened lab, photographed his wife's hand bones within weeks, and took the first Nobel Prize in Physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Becquerel",
+   "field": "Physics",
+   "p": [
+    4,
+    8,
+    3,
+    5,
+    5,
+    7
+   ],
+   "work": "Sur les radiations émises par phosphorescence (1896)",
+   "blurb": "Henri Becquerel left uranium salts on a photographic plate in a drawer and found them fogged: radioactivity, atoms emitting energy unprovoked.",
+   "origin": "wider"
+  },
+  {
+   "name": "Pierre Curie",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    3,
+    6,
+    7,
+    6
+   ],
+   "work": "Piezoelectricity (1880); radium isolation with Marie Curie (1898)",
+   "blurb": "Pierre Curie discovered piezoelectricity, the Curie temperature where magnetism dies, and with Marie isolated polonium and radium. Killed by a horse-cart in 1906.",
+   "origin": "wider"
+  },
+  {
+   "name": "J. J. Thomson",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    5,
+    7,
+    7,
+    7
+   ],
+   "work": "Cathode Rays (1897)",
+   "blurb": "Joseph John Thomson measured the electron's charge-to-mass ratio and showed atoms contain smaller charged particles — the atom was divisible after all.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fitzgerald",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    9,
+    9,
+    7,
+    8,
+    4
+   ],
+   "work": "Length contraction proposal (1889)",
+   "blurb": "George FitzGerald suggested moving bodies contract along their motion to explain Michelson–Morley — the FitzGerald–Lorentz contraction, a year before Lorentz.",
+   "origin": "wider"
+  },
+  {
+   "name": "Heaviside",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    10,
+    6,
+    8,
+    8,
+    5
+   ],
+   "work": "Electromagnetic Theory (1893–1912)",
+   "blurb": "Oliver Heaviside recast Maxwell's twenty equations into the modern four, invented operational calculus and the ionosphere's Kennelly–Heaviside layer, largely self-taught.",
+   "origin": "wider"
+  },
+  {
+   "name": "Poynting",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    10,
+    5,
+    7,
+    7,
+    5
+   ],
+   "work": "On the Transfer of Energy in the Electromagnetic Field (1884)",
+   "blurb": "John Henry Poynting found how electromagnetic energy flows — the Poynting vector, E cross H — energy streaming through space in fields.",
+   "origin": "wider"
+  },
+  {
+   "name": "Larmor",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    8,
+    8,
+    8,
+    5
+   ],
+   "work": "Aether and Matter (1900)",
+   "blurb": "Joseph Larmor derived the Lorentz transformations in embryo, the precession of electrons in magnetic fields, and the radiation of accelerating charges.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wien",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    4,
+    7,
+    6,
+    8
+   ],
+   "work": "Displacement law (1893)",
+   "blurb": "Wilhelm Wien found the peak wavelength of thermal radiation shifts inversely with temperature — why hot things glow red, then white, then blue.",
+   "origin": "wider"
+  },
+  {
+   "name": "Stefan",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    4,
+    7,
+    6,
+    8
+   ],
+   "work": "Stefan–Boltzmann law (1879)",
+   "blurb": "Josef Stefan measured that radiated power grows as temperature to the fourth power; Boltzmann later derived it from Maxwell's theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Nernst",
+   "field": "Physics",
+   "p": [
+    6,
+    6,
+    4,
+    7,
+    6,
+    9
+   ],
+   "work": "Heat theorem / third law (1906)",
+   "blurb": "Walther Nernst stated thermodynamics' third law — absolute zero is unreachable — and founded physical chemistry's electrochemistry.",
+   "origin": "wider"
+  },
+  {
+   "name": "Debye",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    5,
+    8,
+    8,
+    9
+   ],
+   "work": "Specific heat theory (1912); dipole moments",
+   "blurb": "Peter Debye explained low-temperature specific heats with lattice vibrations, measured molecular dipoles, and gave plasma screening its length.",
+   "origin": "wider"
+  },
+  {
+   "name": "Jeans",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    8,
+    8,
+    9,
+    7,
+    8
+   ],
+   "work": "The Dynamical Theory of Gases (1904); Rayleigh–Jeans law",
+   "blurb": "James Jeans co-wrote the classical radiation law whose ultraviolet catastrophe forced Planck's quantum, and modelled stellar dynamics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Moseley",
+   "field": "Physics",
+   "p": [
+    4,
+    9,
+    4,
+    6,
+    6,
+    5
+   ],
+   "work": "The High-Frequency Spectra of the Elements (1913)",
+   "blurb": "Henry Moseley showed X-ray frequencies count atomic number exactly, ordering the periodic table by protons. Killed at Gallipoli at 27.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bragg",
+   "field": "Physics",
+   "p": [
+    4,
+    9,
+    4,
+    7,
+    8,
+    5
+   ],
+   "work": "X-ray crystallography (1913)",
+   "blurb": "William Henry Bragg and his son William Lawrence turned X-ray diffraction into crystal structure determination — Bragg's law — sharing a Nobel when the son was 25.",
+   "origin": "wider"
+  },
+  {
+   "name": "Laue",
+   "field": "Physics",
+   "p": [
+    4,
+    9,
+    5,
+    8,
+    8,
+    5
+   ],
+   "work": "X-ray diffraction by crystals (1912)",
+   "blurb": "Max von Laue proposed crystals as diffraction gratings for X-rays, proving both X-rays are waves and crystals are lattices in one experiment.",
+   "origin": "wider"
+  },
+  {
+   "name": "Rutherford",
+   "field": "Physics",
+   "p": [
+    7,
+    7,
+    5,
+    6,
+    6,
+    7
+   ],
+   "work": "The Scattering of α and β Particles by Matter (1911)",
+   "blurb": "Ernest Rutherford bounced alpha particles off gold foil and found the atom is mostly emptiness with a dense nucleus — 'like firing a shell at tissue paper and having it rebound'. He also split the atom first.",
+   "origin": "wider"
+  },
+  {
+   "name": "Millikan",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    6,
+    5,
+    6
+   ],
+   "work": "Oil-drop experiment (1913)",
+   "blurb": "Robert Millikan balanced charged oil drops against gravity and measured the electron's charge drop by drop — quantisation you could watch.",
+   "origin": "wider"
+  },
+  {
+   "name": "Sommerfeld",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    7,
+    9,
+    9,
+    7
+   ],
+   "work": "Atomic Structure and Spectral Lines (1919)",
+   "blurb": "Arnold Sommerfeld refined Bohr's atom with elliptical orbits and relativity, explaining fine structure and introducing the fine-structure constant α.",
+   "origin": "wider"
+  },
+  {
+   "name": "Born",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    7,
+    6,
+    9,
+    8,
+    10
+   ],
+   "work": "On the Quantum Mechanics of Collision Processes (1926)",
+   "blurb": "Max Born read Schrödinger's wave as probability — |ψ|² is where the particle likely is — and built matrix mechanics with Heisenberg and Jordan. Probability at nature's root is Born's rule.",
+   "origin": "wider"
+  },
+  {
+   "name": "de Broglie",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    7,
+    8,
+    8,
+    8
+   ],
+   "work": "Recherches sur la théorie des quanta (1924)",
+   "blurb": "Louis de Broglie, a duke and historian turned physicist, proposed matter itself waves: every particle a wavelength h/p. Electron diffraction proved him right within three years.",
+   "origin": "wider"
+  },
+  {
+   "name": "Compton",
+   "field": "Physics",
+   "p": [
+    6,
+    10,
+    6,
+    6,
+    6,
+    7
+   ],
+   "work": "A Quantum Theory of the Scattering of X-rays (1923)",
+   "blurb": "Arthur Compton bounced X-rays off electrons and they lost energy like billiard balls — light quanta carry momentum. Photons became undeniable.",
+   "origin": "wider"
+  },
+  {
+   "name": "Raman",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    3,
+    6,
+    6,
+    6
+   ],
+   "work": "A New Type of Secondary Radiation (1928)",
+   "blurb": "C. V. Raman found light scattering off molecules shifts colour by their vibration frequencies — Raman spectroscopy now identifies substances from pigments to planets.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kramers",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    6,
+    9,
+    8,
+    9
+   ],
+   "work": "Dispersion theory (1924); WKB approximation",
+   "blurb": "Hendrik Kramers, Bohr's closest collaborator, built dispersion theory that Heisenberg turned into matrix mechanics, and the WKB method for tunnelling.",
+   "origin": "wider"
+  },
+  {
+   "name": "Jordan",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    7,
+    9,
+    9,
+    9
+   ],
+   "work": "On Quantum Mechanics II (1926, with Born and Heisenberg)",
+   "blurb": "Pascual Jordan co-founded matrix mechanics and quantum field theory's canonical quantisation — the 'three-man paper' that completed the new mechanics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fock",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    7,
+    9,
+    9,
+    9
+   ],
+   "work": "Fock space formalism (1932)",
+   "blurb": "Vladimir Fock built the Hilbert space of many-particle quantum states — Fock space — where particles are created and destroyed by operators.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bogoliubov",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    7,
+    9,
+    9,
+    9
+   ],
+   "work": "Theory of superfluidity (1947)",
+   "blurb": "Nikolay Bogoliubov explained superfluid helium's excitations and gave field theory the Bogoliubov transformation — mixing creation and annihilation to find true ground states.",
+   "origin": "wider"
+  },
+  {
+   "name": "Weyl",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    8,
+    9,
+    9,
+    10,
+    6
+   ],
+   "work": "Space, Time, Matter (1918); gauge theory (1929)",
+   "blurb": "Hermann Weyl invented gauge symmetry — the principle behind all fundamental forces — trying to unify gravity and electromagnetism, and built representation theory of Lie groups.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cartan",
+   "field": "Math",
+   "p": [
+    5,
+    4,
+    8,
+    8,
+    10,
+    4
+   ],
+   "work": "Differential forms and moving frames (1920s)",
+   "blurb": "Élie Cartan created differential forms and the moving-frame method — the language general relativity and gauge theory are written in — and classified Lie algebras.",
+   "origin": "wider"
+  },
+  {
+   "name": "Schwarzschild",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    6,
+    10,
+    9,
+    8,
+    6
+   ],
+   "work": "On the Gravitational Field of a Mass Point (1916)",
+   "blurb": "Karl Schwarzschild, at the Russian front, found general relativity's first exact solution — the black hole geometry — weeks after Einstein published. He died within the year.",
+   "origin": "wider"
+  },
+  {
+   "name": "de Sitter",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    5,
+    10,
+    8,
+    8,
+    6
+   ],
+   "work": "On Einstein's Theory of Gravitation (1917)",
+   "blurb": "Willem de Sitter found the expanding empty universe solution — de Sitter space — now the model for our accelerating cosmos and holography's twin.",
+   "origin": "wider"
+  },
+  {
+   "name": "Eddington",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    7,
+    9,
+    8,
+    7,
+    6
+   ],
+   "work": "The Internal Constitution of the Stars (1926); eclipse expedition (1919)",
+   "blurb": "Arthur Eddington led the eclipse expedition that confirmed light bending, built stellar structure theory, and set the mass–luminosity relation for stars.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lemaître",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    5,
+    10,
+    8,
+    7,
+    6
+   ],
+   "work": "A Homogeneous Universe of Constant Mass and Increasing Radius (1927)",
+   "blurb": "Georges Lemaître, priest and physicist, derived cosmic expansion and Hubble's law two years before Hubble, then proposed the primeval atom — the Big Bang's first sketch.",
+   "origin": "wider"
+  },
+  {
+   "name": "Friedmann",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    4,
+    10,
+    9,
+    8,
+    5
+   ],
+   "work": "On the Curvature of Space (1922)",
+   "blurb": "Alexander Friedmann showed Einstein's universe must expand or contract — the Friedmann equations still govern cosmology. Einstein first called it an error, then conceded.",
+   "origin": "wider"
+  },
+  {
+   "name": "Gamow",
+   "field": "Physics",
+   "p": [
+    7,
+    6,
+    9,
+    7,
+    6,
+    8
+   ],
+   "work": "The Origin of Chemical Elements (1948, with Alpher and Bethe)",
+   "blurb": "George Gamow explained alpha decay by tunnelling and built the hot Big Bang model predicting the cosmic microwave background's existence.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hoyle",
+   "field": "Physics",
+   "p": [
+    7,
+    6,
+    9,
+    7,
+    6,
+    7
+   ],
+   "work": "On Nuclear Reactions Occurring in Very Hot Stars (1954); B²FH (1957)",
+   "blurb": "Fred Hoyle showed stars forge carbon and heavier elements — predicting a carbon resonance level that was then found — while championing steady-state cosmology against the Big Bang he named in mockery.",
+   "origin": "wider"
+  },
+  {
+   "name": "Chandrasekhar",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    6,
+    10,
+    8,
+    7,
+    7
+   ],
+   "work": "An Introduction to the Study of Stellar Structure (1939)",
+   "blurb": "Subrahmanyan Chandrasekhar found white dwarfs above 1.44 solar masses must collapse — the Chandrasekhar limit — and was publicly ridiculed by Eddington for it. He was right.",
+   "origin": "wider"
+  },
+  {
+   "name": "Saha",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    8,
+    7,
+    6,
+    8
+   ],
+   "work": "Ionisation in the Solar Chromosphere (1920)",
+   "blurb": "Meghnad Saha's ionisation equation links stellar spectra to temperature and pressure — the key that let astronomers read stars' compositions.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bethe",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    7,
+    8,
+    8,
+    8
+   ],
+   "work": "Energy Production in Stars (1939)",
+   "blurb": "Hans Bethe found the carbon cycle and proton chain that power stars, and calculated the Lamb shift's first QED correction on a train ride.",
+   "origin": "wider"
+  },
+  {
+   "name": "Oppenheimer",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    9,
+    8,
+    8,
+    7
+   ],
+   "work": "On Continued Gravitational Contraction (1939, with Snyder)",
+   "blurb": "J. Robert Oppenheimer predicted black holes from collapsing stars, directed Los Alamos, then opposed the hydrogen bomb and lost his clearance for it.",
+   "origin": "wider"
+  },
+  {
+   "name": "Teller",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    7,
+    8,
+    8,
+    8
+   ],
+   "work": "Hydrogen bomb design (1951, with Ulam)",
+   "blurb": "Edward Teller drove the hydrogen bomb's development and testified against Oppenheimer — brilliance and zeal in the same frame.",
+   "origin": "wider"
+  },
+  {
+   "name": "Szilard",
+   "field": "Physics",
+   "p": [
+    6,
+    7,
+    6,
+    8,
+    8,
+    9
+   ],
+   "work": "Chain reaction patent (1934); Einstein–Szilard letter (1939)",
+   "blurb": "Leo Szilard conceived the nuclear chain reaction at a London traffic light, patented it secretly, and drafted the letter that started the Manhattan Project.",
+   "origin": "wider"
+  },
+  {
+   "name": "Meitner",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    5,
+    7,
+    7,
+    8
+   ],
+   "work": "Disintegration of Uranium by Neutrons (1939, with Frisch)",
+   "blurb": "Lise Meitner explained nuclear fission — the uranium nucleus splitting like a droplet — after fleeing Nazi Germany. Hahn got the Nobel; she got element 109.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hahn",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    6,
+    6,
+    7
+   ],
+   "work": "On the Detection and Characteristics of the Alkaline Earth Metals (1939)",
+   "blurb": "Otto Hahn's radiochemistry found barium where uranium had been — fission's experimental signature — and took the Nobel Meitner should have shared.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fermi",
+   "field": "Physics",
+   "p": [
+    8,
+    8,
+    7,
+    9,
+    8,
+    9
+   ],
+   "work": "Tentative Theory of Beta Rays (1934); Chicago Pile-1 (1942)",
+   "blurb": "Enrico Fermi built beta-decay theory with the neutrino, the first nuclear reactor, and estimated anything with back-of-envelope genius — 'Fermi problems'.",
+   "origin": "wider"
+  },
+  {
+   "name": "Pauli",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    7,
+    9,
+    10,
+    9
+   ],
+   "work": "Exclusion principle (1925); neutrino proposal (1930)",
+   "blurb": "Wolfgang Pauli forbade two electrons sharing a state — why matter takes space — and invented the neutrino to rescue conservation laws. His matrices spin the electron.",
+   "origin": "wider"
+  },
+  {
+   "name": "Yukawa",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    6,
+    8,
+    9,
+    7
+   ],
+   "work": "On the Interaction of Elementary Particles (1935)",
+   "blurb": "Hideki Yukawa predicted a new particle carrying the nuclear force, its mass from the force's short range. The pion turned up on cue; Japan's first Nobel followed.",
+   "origin": "wider"
+  },
+  {
+   "name": "Anderson",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    6,
+    6,
+    6,
+    7
+   ],
+   "work": "The Positive Electron (1933)",
+   "blurb": "Carl Anderson photographed a positron curving the wrong way in a cloud chamber — antimatter, exactly as Dirac's equation demanded — then found the muon.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wigner",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    7,
+    7,
+    9,
+    10,
+    8
+   ],
+   "work": "Group Theory and its Application to Quantum Mechanics (1931)",
+   "blurb": "Eugene Wigner brought group theory into quantum mechanics, classified particles by symmetry, and wondered why mathematics works unreasonably well in physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Landau",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    8,
+    7,
+    9,
+    9,
+    9
+   ],
+   "work": "Course of Theoretical Physics (with Lifshitz); superfluidity theory (1941)",
+   "blurb": "Lev Landau explained superfluid helium, phase transitions, and diamagnetism, and set the 'theoretical minimum' exam that defined Soviet physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kapitza",
+   "field": "Physics",
+   "p": [
+    7,
+    6,
+    4,
+    6,
+    6,
+    8
+   ],
+   "work": "Viscosity of Liquid Helium below the λ-Point (1938)",
+   "blurb": "Pyotr Kapitza found liquid helium flows without friction — superfluidity — and built the low-temperature physics to see it.",
+   "origin": "wider"
+  },
+  {
+   "name": "Schwinger",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    10,
+    7,
+    9,
+    9,
+    8
+   ],
+   "work": "On Quantum-Electrodynamics and the Magnetic Moment of the Electron (1948)",
+   "blurb": "Julian Schwinger built QED's covariant formalism and computed the electron's anomalous magnetic moment — precision physics' founding calculation.",
+   "origin": "wider"
+  },
+  {
+   "name": "Tomonaga",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    10,
+    6,
+    9,
+    8,
+    8
+   ],
+   "work": "On a Relativistically Invariant Formulation of Quantum Field Theory (1946)",
+   "blurb": "Sin-Itiro Tomonaga rebuilt QED covariantly in wartime Japan, independently of Schwinger and Feynman, sharing their Nobel.",
+   "origin": "wider"
+  },
+  {
+   "name": "Dyson",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    9,
+    7,
+    10,
+    9,
+    7
+   ],
+   "work": "The Radiation Theories of Tomonaga, Schwinger, and Feynman (1949)",
+   "blurb": "Freeman Dyson proved the three QEDs were one theory, then ranged across number theory, reactor design, and Dyson spheres — a mathematician loose in physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Gell-Mann",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    6,
+    9,
+    10,
+    7
+   ],
+   "work": "A Schematic Model of Baryons and Mesons (1964)",
+   "blurb": "Murray Gell-Mann ordered the particle zoo with the Eightfold Way and proposed quarks — named from Joyce's Finnegans Wake — as matter's building blocks.",
+   "origin": "wider"
+  },
+  {
+   "name": "Zweig",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    6,
+    8,
+    9,
+    7
+   ],
+   "work": "An SU(3) Model for Strong Interaction Symmetry (1964)",
+   "blurb": "George Zweig proposed 'aces' — quarks by another name — as a CERN postdoc; the establishment shelved it while Gell-Mann's version won.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bjorken",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    7,
+    9,
+    9,
+    8
+   ],
+   "work": "Asymptotic Sum Rules at Infinite Momentum (1969)",
+   "blurb": "James Bjorken predicted scaling in deep inelastic scattering — electrons would see pointlike partons inside protons. SLAC confirmed quarks were real.",
+   "origin": "wider"
+  },
+  {
+   "name": "Weinberg",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    9,
+    9,
+    10,
+    7
+   ],
+   "work": "A Model of Leptons (1967); The First Three Minutes",
+   "blurb": "Steven Weinberg unified electromagnetism and the weak force, predicted the Z boson and neutral currents, and wrote cosmology for everyone.",
+   "origin": "wider"
+  },
+  {
+   "name": "Salam",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    8,
+    9,
+    10,
+    7
+   ],
+   "work": "Weak and Electromagnetic Interactions (1968)",
+   "blurb": "Abdus Salam unified weak and electromagnetic forces, founded Trieste's ICTP for developing-world scientists, and shared the electroweak Nobel.",
+   "origin": "wider"
+  },
+  {
+   "name": "Glashow",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    7,
+    9,
+    10,
+    7
+   ],
+   "work": "Partial-Symmetries of the Weak Interactions (1961)",
+   "blurb": "Sheldon Glashow laid the electroweak theory's group structure and predicted charm to complete the quark pattern.",
+   "origin": "wider"
+  },
+  {
+   "name": "Higgs",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    9,
+    7,
+    8,
+    10,
+    6
+   ],
+   "work": "Broken Symmetries and the Masses of Gauge Bosons (1964)",
+   "blurb": "Peter Higgs proposed the field whose resistance gives particles mass, predicting a boson found 48 years later at CERN. He added the crucial sentence to his paper after rejection.",
+   "origin": "wider"
+  },
+  {
+   "name": "Englert",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    9,
+    7,
+    8,
+    10,
+    6
+   ],
+   "work": "Broken Symmetry and the Mass of Gauge Vector Mesons (1964, with Brout)",
+   "blurb": "François Englert, with Robert Brout, first published the symmetry-breaking mechanism that gives gauge bosons mass — weeks before Higgs.",
+   "origin": "wider"
+  },
+  {
+   "name": "Brout",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    9,
+    7,
+    8,
+    10,
+    6
+   ],
+   "work": "Broken Symmetry and the Mass of Gauge Vector Mesons (1964, with Englert)",
+   "blurb": "Robert Brout co-discovered the Higgs mechanism and later worked on cosmology and the arrow of time; he died before the boson was found and the Nobel shared.",
+   "origin": "wider"
+  },
+  {
+   "name": "Nambu",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    7,
+    9,
+    10,
+    8
+   ],
+   "work": "Dynamical Model of Elementary Particles (1961)",
+   "blurb": "Yoichiro Nambu imported superconductivity's symmetry breaking into particle physics — spontaneous symmetry breaking, the idea under the Higgs mechanism and chiral symmetry.",
+   "origin": "wider"
+  },
+  {
+   "name": "Goldstone",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    7,
+    9,
+    10,
+    7
+   ],
+   "work": "Field Theories with Superconductor Solutions (1961)",
+   "blurb": "Jeffrey Goldstone proved broken continuous symmetries spawn massless bosons — the theorem the Higgs mechanism elegantly evades by eating them.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kibble",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    9,
+    8,
+    10,
+    7
+   ],
+   "work": "Global Conservation Laws and Massless Particles (1967, with Guralnik and Hagen)",
+   "blurb": "Tom Kibble co-discovered the Higgs mechanism and predicted cosmic strings — defects from the early universe's phase transitions.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cabibbo",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    6,
+    8,
+    9,
+    6
+   ],
+   "work": "Unitary Symmetry and Leptonic Decays (1963)",
+   "blurb": "Nicola Cabibbo found quarks mix between generations at a definite angle — the seed of the CKM matrix governing flavour change.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kobayashi",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    6,
+    8,
+    9,
+    6
+   ],
+   "work": "CP Violation in the Renormalizable Theory of Weak Interaction (1973, with Maskawa)",
+   "blurb": "Makoto Kobayashi predicted a third generation of quarks so CP violation could exist in the theory — found years later, Nobel decades later.",
+   "origin": "wider"
+  },
+  {
+   "name": "Maskawa",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    6,
+    8,
+    9,
+    6
+   ],
+   "work": "CP Violation in the Renormalizable Theory of Weak Interaction (1973, with Kobayashi)",
+   "blurb": "Toshihide Maskawa co-predicted the third quark generation and the mixing matrix that carries matter–antimatter asymmetry.",
+   "origin": "wider"
+  },
+  {
+   "name": "Tsung-Dao Lee",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    7,
+    9,
+    9,
+    8
+   ],
+   "work": "Question of Parity Conservation in Weak Interactions (1956, with Yang)",
+   "blurb": "Tsung-Dao Lee, with Yang, questioned whether nature distinguishes left from right in weak decays — and Wu's experiment showed it does.",
+   "origin": "wider"
+  },
+  {
+   "name": "Yang",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    7,
+    9,
+    10,
+    8
+   ],
+   "work": "Conservation of Isotopic Spin and Isotopic Gauge Invariance (1954, with Mills)",
+   "blurb": "Chen-Ning Yang co-created Yang–Mills gauge theory — the mathematical frame of the strong and weak forces — and the parity-violation prediction.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wu",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    5,
+    7,
+    7,
+    8
+   ],
+   "work": "Experimental Test of Parity Conservation in Beta Decay (1957)",
+   "blurb": "Chien-Shiung Wu cooled cobalt-60 to near absolute zero and watched beta decays prefer one direction: parity is violated. Lee and Yang got the Nobel; Wu's experiment was the proof.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bell",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    7,
+    8,
+    8,
+    9
+   ],
+   "work": "On the Einstein Podolsky Rosen Paradox (1964)",
+   "blurb": "John Stewart Bell proved no local hidden-variable theory can match quantum predictions — Bell's inequality turned philosophy into experiment.",
+   "origin": "wider"
+  },
+  {
+   "name": "Aspect",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    6,
+    7,
+    7,
+    9
+   ],
+   "work": "Experimental Realization of Einstein–Podolsky–Rosen–Bohm Gedankenexperiment (1982)",
+   "blurb": "Alain Aspect closed the loopholes in Bell tests with fast-switching polarisers: entangled photons violate Bell's inequality, locality or realism must go.",
+   "origin": "wider"
+  },
+  {
+   "name": "Clauser",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    6,
+    7,
+    7,
+    9
+   ],
+   "work": "Proposed Experiment to Test Local Hidden-Variable Theories (1969, CHSH)",
+   "blurb": "John Clauser turned Bell's theorem into a doable experiment and performed the first Bell test, against his department's advice.",
+   "origin": "wider"
+  },
+  {
+   "name": "Zeilinger",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    6,
+    8,
+    8,
+    10
+   ],
+   "work": "Experimental Quantum Teleportation (1997)",
+   "blurb": "Anton Zeilinger teleported quantum states with entangled photons and pushed entanglement to satellites — quantum information's experimental founder.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bennett",
+   "field": "Physics · Math",
+   "p": [
+    3,
+    7,
+    5,
+    9,
+    8,
+    10
+   ],
+   "work": "Teleporting an Unknown Quantum State (1993)",
+   "blurb": "Charles Bennett co-invented quantum teleportation and quantum cryptography's BB84 protocol — information theory's quantum chapter.",
+   "origin": "wider"
+  },
+  {
+   "name": "Shor",
+   "field": "Math · Physics",
+   "p": [
+    3,
+    6,
+    5,
+    10,
+    8,
+    9
+   ],
+   "work": "Algorithms for Quantum Computation (1994)",
+   "blurb": "Peter Shor showed a quantum computer could factor huge numbers fast — breaking RSA in principle and launching the quantum computing race.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kitaev",
+   "field": "Physics · Math",
+   "p": [
+    4,
+    7,
+    6,
+    9,
+    10,
+    9
+   ],
+   "work": "Fault-Tolerant Quantum Computation by Anyons (2003)",
+   "blurb": "Alexei Kitaev invented topological quantum computing — braiding anyons so errors cannot easily corrupt the calculation.",
+   "origin": "wider"
+  },
+  {
+   "name": "Preskill",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    8,
+    9,
+    9,
+    9
+   ],
+   "work": "Quantum information theory lectures; coined 'quantum supremacy' (2012)",
+   "blurb": "John Preskill built quantum information into a field, named quantum supremacy, and taught a generation how spacetime might emerge from entanglement.",
+   "origin": "wider"
+  },
+  {
+   "name": "Aharonov",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    9,
+    8,
+    8,
+    9,
+    8
+   ],
+   "work": "Significance of Electromagnetic Potentials in Quantum Theory (1959, with Bohm)",
+   "blurb": "Yakir Aharonov showed potentials alone shift electron interference — the Aharonov–Bohm effect — and co-built the two-state vector formalism of time-symmetric quantum mechanics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bohm",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    8,
+    8,
+    8,
+    9
+   ],
+   "work": "A Suggested Interpretation of the Quantum Theory in Terms of 'Hidden' Variables (1952)",
+   "blurb": "David Bohm revived pilot-wave theory — particles with definite positions guided by a wave — proving hidden variables were not impossible, only nonlocal.",
+   "origin": "wider"
+  },
+  {
+   "name": "Everett",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    7,
+    8,
+    8,
+    8,
+    10
+   ],
+   "work": "'Relative State' Formulation of Quantum Mechanics (1957)",
+   "blurb": "Hugh Everett proposed the wavefunction never collapses — every outcome happens in branching worlds. Mocked then, mainstream-adjacent now; he left physics for defence work.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wheeler",
+   "field": "Physics",
+   "p": [
+    8,
+    7,
+    10,
+    8,
+    9,
+    8
+   ],
+   "work": "Gravitation (1973, with Misner and Thorne); 'black hole' coined (1967)",
+   "blurb": "John Archibald Wheeler named black holes and wormholes, coined 'it from bit', and taught Feynman and Thorne. 'Time is what prevents everything from happening at once.'",
+   "origin": "wider"
+  },
+  {
+   "name": "Thorne",
+   "field": "Physics",
+   "p": [
+    9,
+    7,
+    10,
+    8,
+    9,
+    7
+   ],
+   "work": "Black Holes and Time Warps (1994); LIGO proposal",
+   "blurb": "Kip Thorne co-founded LIGO, wrote the gravitation bible with Misner and Wheeler, and showed wormholes could in principle be time machines.",
+   "origin": "wider"
+  },
+  {
+   "name": "Weiss",
+   "field": "Physics",
+   "p": [
+    8,
+    9,
+    9,
+    7,
+    6,
+    7
+   ],
+   "work": "LIGO interferometer design (1972)",
+   "blurb": "Rainer Weiss designed the laser interferometer that heard gravitational waves and co-founded LIGO, waiting forty years for the chirp.",
+   "origin": "wider"
+  },
+  {
+   "name": "Rubin",
+   "field": "Physics",
+   "p": [
+    9,
+    7,
+    9,
+    6,
+    5,
+    6
+   ],
+   "work": "Rotation of the Andromeda Nebula (1970, with Ford)",
+   "blurb": "Vera Rubin measured galaxy rotation curves staying flat far out — stars orbiting too fast for visible mass. Dark matter became unavoidable.",
+   "origin": "wider"
+  },
+  {
+   "name": "Zwicky",
+   "field": "Physics",
+   "p": [
+    9,
+    7,
+    9,
+    7,
+    6,
+    7
+   ],
+   "work": "Die Rotverschiebung von extragalaktischen Nebeln (1933)",
+   "blurb": "Fritz Zwicky coined 'dark matter' and 'supernova', predicted neutron stars and gravitational lensing, and was ignored on all counts for decades.",
+   "origin": "wider"
+  },
+  {
+   "name": "Oort",
+   "field": "Physics",
+   "p": [
+    9,
+    6,
+    9,
+    7,
+    5,
+    6
+   ],
+   "work": "Observational evidence for galactic rotation (1927); Oort cloud (1950)",
+   "blurb": "Jan Oort proved the Milky Way rotates, mapped its spiral structure with radio hydrogen, and placed comets in a vast spherical cloud.",
+   "origin": "wider"
+  },
+  {
+   "name": "Shapley",
+   "field": "Physics",
+   "p": [
+    8,
+    6,
+    9,
+    6,
+    5,
+    5
+   ],
+   "work": "Studies of globular clusters (1918)",
+   "blurb": "Harlow Shapley measured the Milky Way's true size and moved the Sun from its centre using globular clusters — a second Copernican demotion.",
+   "origin": "wider"
+  },
+  {
+   "name": "Leavitt",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    8,
+    6,
+    5,
+    5
+   ],
+   "work": "Periods of 25 Variable Stars in the Small Magellanic Cloud (1912)",
+   "blurb": "Henrietta Swan Leavitt found Cepheid variables' period–luminosity relation — the yardstick that measured the universe's expansion.",
+   "origin": "wider"
+  },
+  {
+   "name": "Payne-Gaposchkin",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    8,
+    6,
+    5,
+    6
+   ],
+   "work": "Stellar Atmospheres (1925)",
+   "blurb": "Cecilia Payne-Gaposchkin proved stars are overwhelmingly hydrogen and helium — her thesis was called the most brilliant in astronomy, then talked out of its conclusion by her examiners.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cannon",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    7,
+    6,
+    6,
+    5
+   ],
+   "work": "Harvard stellar classification (OBAFGKM, 1901–24)",
+   "blurb": "Annie Jump Cannon classified some 350,000 stars by spectrum, creating the OBAFGKM sequence every astronomer still memorises.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bell Burnell",
+   "field": "Physics",
+   "p": [
+    7,
+    9,
+    8,
+    6,
+    5,
+    6
+   ],
+   "work": "Observation of a Rapidly Pulsating Radio Source (1968)",
+   "blurb": "Jocelyn Bell Burnell spotted the first pulsar's regular pulses as a graduate student — 'LGM-1', little green men, until neutron stars explained it. Her supervisor got the Nobel.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hewish",
+   "field": "Physics",
+   "p": [
+    7,
+    9,
+    8,
+    6,
+    5,
+    6
+   ],
+   "work": "Pulsar discovery paper (1968)",
+   "blurb": "Antony Hewish built the radio array that found pulsars and shared the Nobel — the credit dispute with Bell Burnell still instructs.",
+   "origin": "wider"
+  },
+  {
+   "name": "Peebles",
+   "field": "Physics",
+   "p": [
+    8,
+    7,
+    10,
+    8,
+    7,
+    8
+   ],
+   "work": "Physical Cosmology (1971); structure formation theory",
+   "blurb": "Jim Peebles built the theoretical frame of modern cosmology — dark matter, cosmic structure, the microwave background's meaning — largely alone for years.",
+   "origin": "wider"
+  },
+  {
+   "name": "Sunyaev",
+   "field": "Physics",
+   "p": [
+    8,
+    8,
+    10,
+    8,
+    7,
+    8
+   ],
+   "work": "Sunyaev–Zel'dovich effect (1970, with Zeldovich)",
+   "blurb": "Rashid Sunyaev predicted galaxy clusters shadow the microwave background — now a standard cosmological probe — and led X-ray astronomy missions.",
+   "origin": "wider"
+  },
+  {
+   "name": "Zeldovich",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    7,
+    10,
+    9,
+    8,
+    9
+   ],
+   "work": "Gravitational instability theory; black hole evaporation prediction (1971)",
+   "blurb": "Yakov Zeldovich built Soviet cosmology and weapons physics, predicted rotating black holes radiate, and set the pancake theory of structure formation.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kerr",
+   "field": "Math · Physics",
+   "p": [
+    8,
+    5,
+    10,
+    9,
+    9,
+    6
+   ],
+   "work": "Gravitational Field of a Spinning Mass (1963)",
+   "blurb": "Roy Kerr found the exact geometry of a rotating black hole — the Kerr metric every astrophysical black hole is assumed to wear.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bondi",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    6,
+    10,
+    9,
+    8,
+    7
+   ],
+   "work": "Steady-state cosmology (1948); Bondi mass",
+   "blurb": "Hermann Bondi co-proposed steady-state cosmology, defined mass in radiating spacetimes, and explained relativity to the public on radio.",
+   "origin": "wider"
+  },
+  {
+   "name": "Misner",
+   "field": "Physics · Math",
+   "p": [
+    8,
+    6,
+    10,
+    9,
+    9,
+    7
+   ],
+   "work": "Gravitation (1973, with Thorne and Wheeler)",
+   "blurb": "Charles Misner co-wrote MTW, the gravitation textbook that trained a generation, and explored chaotic Mixmaster cosmologies near singularities.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hartle",
+   "field": "Physics",
+   "p": [
+    8,
+    6,
+    10,
+    9,
+    9,
+    8
+   ],
+   "work": "Wave Function of the Universe (1983, with Hawking)",
+   "blurb": "James Hartle co-proposed the no-boundary universe with Hawking and built quantum mechanics of histories with Gell-Mann.",
+   "origin": "wider"
+  },
+  {
+   "name": "Gibbons",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    7,
+    10,
+    9,
+    9,
+    9
+   ],
+   "work": "Euclidean Quantum Gravity (1978, with Hawking)",
+   "blurb": "Gary Gibbons found de Sitter space has a temperature and entropy, and built Euclidean quantum gravity with Hawking.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bekenstein",
+   "field": "Physics",
+   "p": [
+    7,
+    7,
+    10,
+    8,
+    8,
+    10
+   ],
+   "work": "Black Holes and Entropy (1973)",
+   "blurb": "Jacob Bekenstein argued black holes carry entropy proportional to horizon area — the clue that forced Hawking radiation into existence.",
+   "origin": "wider"
+  },
+  {
+   "name": "Unruh",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    10,
+    8,
+    8,
+    9
+   ],
+   "work": "Notes on Black-Hole Evaporation (1976)",
+   "blurb": "William Unruh showed an accelerating observer sees empty space as a warm bath — the Unruh effect, Hawking radiation's flat-space twin.",
+   "origin": "wider"
+  },
+  {
+   "name": "Sakharov",
+   "field": "Physics",
+   "p": [
+    7,
+    7,
+    9,
+    8,
+    8,
+    8
+   ],
+   "work": "Violation of CP Invariance and Baryon Asymmetry (1967)",
+   "blurb": "Andrei Sakharov listed the three conditions for matter to beat antimatter, designed the Soviet H-bomb, then became its most famous dissident.",
+   "origin": "wider"
+  },
+  {
+   "name": "Guth",
+   "field": "Physics",
+   "p": [
+    7,
+    6,
+    10,
+    8,
+    8,
+    8
+   ],
+   "work": "Inflationary Universe (1981)",
+   "blurb": "Alan Guth proposed cosmic inflation — a burst of exponential expansion smoothing the universe — solving horizon and flatness problems in one stroke.",
+   "origin": "wider"
+  },
+  {
+   "name": "Linde",
+   "field": "Physics",
+   "p": [
+    7,
+    6,
+    10,
+    8,
+    8,
+    8
+   ],
+   "work": "Chaotic Inflation (1983)",
+   "blurb": "Andrei Linde made inflation chaotic and eternal — universes budding forever in a multiverse of different physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Starobinsky",
+   "field": "Physics",
+   "p": [
+    8,
+    6,
+    10,
+    9,
+    8,
+    7
+   ],
+   "work": "A New Type of Isotropic Cosmological Models (1980)",
+   "blurb": "Alexei Starobinsky derived inflation from quantum corrections to gravity before Guth — the model Planck data now favours most.",
+   "origin": "wider"
+  },
+  {
+   "name": "Smolin",
+   "field": "Physics",
+   "p": [
+    6,
+    7,
+    10,
+    8,
+    9,
+    8
+   ],
+   "work": "The Life of the Cosmos (1997); loop quantum gravity",
+   "blurb": "Lee Smolin co-founded loop quantum gravity and proposed cosmological natural selection — universes reproducing through black holes.",
+   "origin": "wider"
+  },
+  {
+   "name": "Rovelli",
+   "field": "Physics",
+   "p": [
+    6,
+    7,
+    10,
+    9,
+    9,
+    8
+   ],
+   "work": "Loop Quantum Gravity (2004); Seven Brief Lessons on Physics",
+   "blurb": "Carlo Rovelli co-founded loop quantum gravity, relational quantum mechanics, and thermal time — time as thermodynamics, not a river.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ashtekar",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    6,
+    10,
+    9,
+    9,
+    7
+   ],
+   "work": "New Variables for Classical and Quantum Gravity (1986)",
+   "blurb": "Abhay Ashtekar recast general relativity in connection variables that made quantising gravity tractable — loop quantum gravity's doorway.",
+   "origin": "wider"
+  },
+  {
+   "name": "Susskind",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    10,
+    9,
+    10,
+    8
+   ],
+   "work": "The World as a Hologram (1995); string theory founder",
+   "blurb": "Leonard Susskind co-founded string theory, proposed the holographic principle, and defended black hole complementarity against Hawking's information loss.",
+   "origin": "wider"
+  },
+  {
+   "name": "Witten",
+   "field": "Math · Physics",
+   "p": [
+    5,
+    8,
+    10,
+    10,
+    10,
+    7
+   ],
+   "work": "String Theory Dynamics in Various Dimensions (1995)",
+   "blurb": "Edward Witten unified the five string theories into M-theory and won the Fields Medal for physics-driven mathematics — topology from quantum field theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Polchinski",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    10,
+    9,
+    10,
+    7
+   ],
+   "work": "Dirichlet-Branes and Ramond–Ramond Charges (1995)",
+   "blurb": "Joseph Polchinski discovered D-branes — the surfaces open strings end on — unlocking string theory's second revolution and black hole entropy counting.",
+   "origin": "wider"
+  },
+  {
+   "name": "Maldacena",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    10,
+    9,
+    10,
+    8
+   ],
+   "work": "The Large N Limit of Superconformal Field Theories and Supergravity (1997)",
+   "blurb": "Juan Maldacena's AdS/CFT correspondence equates gravity in a volume with quantum theory on its boundary — holography made exact, the most-cited paper in physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "t Hooft",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    9,
+    9,
+    9,
+    10,
+    7
+   ],
+   "work": "Renormalizable Lagrangians for Massive Yang–Mills Fields (1971); holographic principle",
+   "blurb": "Gerard 't Hooft proved gauge theories renormalisable — making the Standard Model calculable — and co-proposed holography.",
+   "origin": "wider"
+  },
+  {
+   "name": "Veltman",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    7,
+    9,
+    10,
+    7
+   ],
+   "work": "Regularization and Renormalization of Gauge Fields (1972, with 't Hooft)",
+   "blurb": "Martinus Veltman built the computer algebra and renormalisation machinery that made gauge theories predictive.",
+   "origin": "wider"
+  },
+  {
+   "name": "Veneziano",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    9,
+    9,
+    10,
+    7
+   ],
+   "work": "Construction of a Crossing-Symmetric, Regge-Behaved Amplitude (1968)",
+   "blurb": "Gabriele Veneziano wrote a formula for strong-force scattering that turned out to describe vibrating strings — string theory's accidental birth certificate.",
+   "origin": "wider"
+  },
+  {
+   "name": "Schwarz",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    10,
+    9,
+    10,
+    7
+   ],
+   "work": "Anomaly cancellation in superstring theory (1984, with Green)",
+   "blurb": "John Schwarz kept superstring theory alive through its unfashionable decade until anomaly cancellation made it explode.",
+   "origin": "wider"
+  },
+  {
+   "name": "Michael Green",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    10,
+    9,
+    10,
+    7
+   ],
+   "work": "Anomaly cancellations in supersymmetric D=10 gauge theory (1984, with Schwarz)",
+   "blurb": "Michael Green co-proved superstring theory anomaly-free, igniting the string revolution, and later held Newton's chair at Cambridge.",
+   "origin": "wider"
+  },
+  {
+   "name": "Gross",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    8,
+    9,
+    10,
+    8
+   ],
+   "work": "Ultraviolet Behavior of Non-Abelian Gauge Theories (1973, with Wilczek)",
+   "blurb": "David Gross found the strong force weakens at short distance — asymptotic freedom — explaining why quarks rattle free inside protons.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wilczek",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    8,
+    9,
+    10,
+    8
+   ],
+   "work": "Ultraviolet Behavior of Non-Abelian Gauge Theories (1973, with Gross)",
+   "blurb": "Frank Wilczek co-discovered asymptotic freedom as a graduate student, then predicted axions and anyons — particles between boson and fermion.",
+   "origin": "wider"
+  },
+  {
+   "name": "Politzer",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    7,
+    9,
+    10,
+    7
+   ],
+   "work": "Reliable Perturbative Results for Strong Interactions (1973)",
+   "blurb": "David Politzer found asymptotic freedom independently as a graduate student, completing QCD's theoretical foundation.",
+   "origin": "wider"
+  },
+  {
+   "name": "Seiberg",
+   "field": "Physics · Math",
+   "p": [
+    5,
+    8,
+    9,
+    9,
+    10,
+    7
+   ],
+   "work": "Electric–Magnetic Duality in Supersymmetric Yang–Mills (1994, with Witten)",
+   "blurb": "Nathan Seiberg built duality in supersymmetric theories — strong coupling here equals weak coupling there — reshaping field theory and geometry.",
+   "origin": "wider"
+  },
+  {
+   "name": "Philip Anderson",
+   "field": "Physics",
+   "p": [
+    6,
+    7,
+    5,
+    9,
+    10,
+    10
+   ],
+   "work": "More Is Different (1972); Anderson localisation (1958)",
+   "blurb": "Philip W. Anderson founded condensed matter theory: localisation, the Higgs mechanism in superconductors, spin glasses, and 'more is different' — emergence as a principle.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bardeen",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    7,
+    8,
+    8
+   ],
+   "work": "Transistor (1947); BCS superconductivity theory (1957)",
+   "blurb": "John Bardeen is the only person with two physics Nobels: the transistor and BCS theory of superconductivity, both with collaborators he led quietly.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cooper",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    8,
+    9,
+    8
+   ],
+   "work": "Bound Electron Pairs in a Degenerate Fermi Gas (1956)",
+   "blurb": "Leon Cooper showed electrons near a Fermi surface pair up however weak the attraction — Cooper pairs, superconductivity's carriers.",
+   "origin": "wider"
+  },
+  {
+   "name": "Schrieffer",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    8,
+    9,
+    8
+   ],
+   "work": "Theory of Superconductivity (1957, BCS)",
+   "blurb": "Robert Schrieffer wrote the BCS ground-state wavefunction on a New York subway — the condensed pairs' exact quantum state.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ginzburg",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    7,
+    8,
+    9,
+    8
+   ],
+   "work": "On the Theory of Superconductivity (1950, with Landau)",
+   "blurb": "Vitaly Ginzburg co-built the Ginzburg–Landau theory of superconductivity and championed cosmic-ray astrophysics in the USSR.",
+   "origin": "wider"
+  },
+  {
+   "name": "Abrikosov",
+   "field": "Physics",
+   "p": [
+    6,
+    7,
+    5,
+    8,
+    9,
+    8
+   ],
+   "work": "On the Magnetic Properties of Superconductors (1957)",
+   "blurb": "Alexei Abrikosov predicted type-II superconductors threaded by vortex lattices — the materials every MRI magnet uses.",
+   "origin": "wider"
+  },
+  {
+   "name": "Onnes",
+   "field": "Physics",
+   "p": [
+    6,
+    7,
+    3,
+    6,
+    6,
+    9
+   ],
+   "work": "Superconductivity discovery (1911); liquid helium (1908)",
+   "blurb": "Heike Kamerlingh Onnes liquefied helium, reached near absolute zero, and found mercury's resistance vanishes outright — superconductivity.",
+   "origin": "wider"
+  },
+  {
+   "name": "Meissner",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    3,
+    6,
+    7,
+    8
+   ],
+   "work": "Meissner effect (1933, with Ochsenfeld)",
+   "blurb": "Walther Meissner showed superconductors expel magnetic fields entirely — levitating magnets and proof it is a true phase of matter.",
+   "origin": "wider"
+  },
+  {
+   "name": "Josephson",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    5,
+    8,
+    9,
+    8
+   ],
+   "work": "Possible New Effects in Superconductive Tunnelling (1962)",
+   "blurb": "Brian Josephson, a 22-year-old graduate student, predicted supercurrents tunnel through insulators — Josephson junctions now define the volt and build quantum computers.",
+   "origin": "wider"
+  },
+  {
+   "name": "Laughlin",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    5,
+    8,
+    10,
+    9
+   ],
+   "work": "Anomalous Quantum Hall Effect (1983)",
+   "blurb": "Robert Laughlin explained the fractional quantum Hall effect with a wavefunction for a new state of matter carrying fractionally charged quasiparticles.",
+   "origin": "wider"
+  },
+  {
+   "name": "Tsui",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    7,
+    8,
+    8
+   ],
+   "work": "Two-Dimensional Magnetotransport in the Extreme Quantum Limit (1982, with Störmer)",
+   "blurb": "Daniel Tsui co-discovered the fractional quantum Hall effect — electrons conspiring into a liquid with fractional charge.",
+   "origin": "wider"
+  },
+  {
+   "name": "Störmer",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    7,
+    8,
+    8
+   ],
+   "work": "Two-Dimensional Magnetotransport in the Extreme Quantum Limit (1982, with Tsui)",
+   "blurb": "Horst Störmer co-found the fractional quantum Hall effect at Bell Labs and later explained it to the public as electrons dancing in formation.",
+   "origin": "wider"
+  },
+  {
+   "name": "von Klitzing",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    4,
+    7,
+    8,
+    7
+   ],
+   "work": "Quantum Hall effect (1980)",
+   "blurb": "Klaus von Klitzing found Hall resistance quantised in exact steps of h/e² — now the resistance standard defining electrical units.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bednorz",
+   "field": "Physics",
+   "p": [
+    5,
+    7,
+    4,
+    6,
+    8,
+    8
+   ],
+   "work": "Possible High-Tc Superconductivity in the Ba–La–Cu–O System (1986, with Müller)",
+   "blurb": "Georg Bednorz co-discovered superconductivity in ceramics at temperatures nobody believed — high-Tc cuprates, still not fully explained.",
+   "origin": "wider"
+  },
+  {
+   "name": "Müller",
+   "field": "Physics",
+   "p": [
+    5,
+    7,
+    4,
+    6,
+    8,
+    8
+   ],
+   "work": "Possible High-Tc Superconductivity in the Ba–La–Cu–O System (1986, with Bednorz)",
+   "blurb": "Karl Alexander Müller bet on oxides and Jahn–Teller physics and found superconductivity at 35 K in a ceramic — a Nobel within a year.",
+   "origin": "wider"
+  },
+  {
+   "name": "Dresselhaus",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    4,
+    8,
+    9,
+    7
+   ],
+   "work": "Carbon nanotube and graphene electronic structure (1990s–2000s)",
+   "blurb": "Mildred Dresselhaus, 'queen of carbon science', mapped graphite, nanotubes, and graphene's electronic structure decades before graphene's fame.",
+   "origin": "wider"
+  },
+  {
+   "name": "Shockley",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    3,
+    7,
+    7,
+    7
+   ],
+   "work": "The Theory of p-n Junctions (1949)",
+   "blurb": "William Shockley theorised the junction transistor and founded Silicon Valley's first semiconductor company — genius and later disgrace in one life.",
+   "origin": "wider"
+  },
+  {
+   "name": "Townes",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    4,
+    7,
+    7,
+    6
+   ],
+   "work": "The maser (1954); laser proposal with Schawlow (1958)",
+   "blurb": "Charles Townes invented the maser on a park bench and co-proposed the laser — coherent light as a tool for everything.",
+   "origin": "wider"
+  },
+  {
+   "name": "Maiman",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    3,
+    6,
+    6,
+    5
+   ],
+   "work": "Stimulated Optical Radiation in Ruby (1960)",
+   "blurb": "Theodore Maiman built the first working laser from a ruby rod, against his own company's scepticism — 'a solution looking for a problem' that found thousands.",
+   "origin": "wider"
+  },
+  {
+   "name": "Glauber",
+   "field": "Physics · Math",
+   "p": [
+    4,
+    10,
+    5,
+    9,
+    8,
+    9
+   ],
+   "work": "The Quantum Theory of Optical Coherence (1963)",
+   "blurb": "Roy Glauber founded quantum optics — coherent states, photon correlations, what laser light actually is quantum-mechanically.",
+   "origin": "wider"
+  },
+  {
+   "name": "Chu",
+   "field": "Physics",
+   "p": [
+    6,
+    10,
+    5,
+    7,
+    7,
+    8
+   ],
+   "work": "Laser cooling and trapping of atoms (1985)",
+   "blurb": "Steven Chu cooled atoms to microkelvin with laser molasses, enabling atomic clocks and Bose–Einstein condensates — then ran the US Department of Energy.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cohen-Tannoudji",
+   "field": "Physics",
+   "p": [
+    6,
+    10,
+    6,
+    9,
+    8,
+    9
+   ],
+   "work": "Laser cooling below the recoil limit (1988)",
+   "blurb": "Claude Cohen-Tannoudji pushed laser cooling past its supposed limit and wrote the quantum mechanics textbook generations learned from.",
+   "origin": "wider"
+  },
+  {
+   "name": "Phillips",
+   "field": "Physics",
+   "p": [
+    6,
+    10,
+    5,
+    7,
+    7,
+    8
+   ],
+   "work": "Laser cooling and Zeeman slowing (1980s)",
+   "blurb": "William D. Phillips trapped and cooled atoms with lasers and magnetic fields, measuring temperatures below theory's floor.",
+   "origin": "wider"
+  },
+  {
+   "name": "Cornell",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    5,
+    7,
+    7,
+    9
+   ],
+   "work": "Bose–Einstein condensation in rubidium (1995, with Wieman)",
+   "blurb": "Eric Cornell co-created the first Bose–Einstein condensate — atoms collapsing into a single quantum wave at 170 nanokelvin.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wieman",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    5,
+    7,
+    7,
+    9
+   ],
+   "work": "Bose–Einstein condensation (1995, with Cornell)",
+   "blurb": "Carl Wieman co-made the first condensate, measured atomic parity violation, and rebuilt physics education around evidence.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ketterle",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    5,
+    7,
+    7,
+    9
+   ],
+   "work": "Bose–Einstein condensation in sodium (1995)",
+   "blurb": "Wolfgang Ketterle made condensates bright enough to interfere like light waves — atom lasers and macroscopic quantum mechanics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Haroche",
+   "field": "Physics",
+   "p": [
+    5,
+    10,
+    6,
+    8,
+    8,
+    10
+   ],
+   "work": "Cavity quantum electrodynamics experiments (1990s–2000s)",
+   "blurb": "Serge Haroche trapped photons in mirrored cavities and watched quantum measurement happen photon by photon — Schrödinger's cat in a box of light.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wineland",
+   "field": "Physics",
+   "p": [
+    5,
+    10,
+    6,
+    8,
+    8,
+    9
+   ],
+   "work": "Laser cooling of trapped ions (1978); quantum logic gates",
+   "blurb": "David Wineland cooled single ions with lasers and entangled them — the ion-trap road to quantum computers and the best clocks.",
+   "origin": "wider"
+  },
+  {
+   "name": "Strickland",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    3,
+    7,
+    6,
+    6
+   ],
+   "work": "Compression of Amplified Chirped Optical Pulses (1985, with Mourou)",
+   "blurb": "Donna Strickland co-invented chirped pulse amplification as a graduate student — the technique behind the most intense lasers and LASIK surgery.",
+   "origin": "wider"
+  },
+  {
+   "name": "L'Huillier",
+   "field": "Physics",
+   "p": [
+    4,
+    10,
+    4,
+    7,
+    7,
+    7
+   ],
+   "work": "High-order harmonic generation and attosecond pulses (1987–2001)",
+   "blurb": "Anne L'Huillier found atoms in intense laser fields emit harmonic bursts — attosecond pulses that film electrons moving.",
+   "origin": "wider"
+  },
+  {
+   "name": "Franklin",
+   "field": "Physics",
+   "p": [
+    4,
+    9,
+    3,
+    6,
+    7,
+    5
+   ],
+   "work": "Photo 51, X-ray diffraction of DNA (1952)",
+   "blurb": "Rosalind Franklin's X-ray crystallography of DNA — Photo 51 — revealed the double helix's dimensions. She died at 37, before the Nobel her data made possible.",
+   "origin": "wider"
+  },
+  {
+   "name": "Alvarez",
+   "field": "Physics",
+   "p": [
+    7,
+    8,
+    6,
+    7,
+    6,
+    7
+   ],
+   "work": "Bubble chamber resonance discoveries (1960s); iridium layer (1980)",
+   "blurb": "Luis Alvarez found dozens of particle resonances with hydrogen bubble chambers, then with his son found the iridium layer that killed the dinosaurs.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lederman",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    6,
+    7,
+    7,
+    8
+   ],
+   "work": "Observation of High-Energy Neutrino Reactions (1962); bottom quark (1977)",
+   "blurb": "Leon Lederman proved electron and muon neutrinos differ, discovered the bottom quark, and named the Higgs 'the God particle' in a book title.",
+   "origin": "wider"
+  },
+  {
+   "name": "Richter",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    6,
+    7,
+    7,
+    7
+   ],
+   "work": "Discovery of a Narrow Resonance in e+e− Annihilation (1974)",
+   "blurb": "Burton Richter co-discovered the J/ψ particle — charm quark bound state — triggering the November Revolution in particle physics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ting",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    6,
+    7,
+    7,
+    7
+   ],
+   "work": "Experimental Observation of a Heavy Particle J (1974)",
+   "blurb": "Samuel Ting co-discovered the J/ψ at Brookhaven, proving the charm quark Glashow had predicted.",
+   "origin": "wider"
+  },
+  {
+   "name": "Rubbia",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    7,
+    7,
+    8,
+    7
+   ],
+   "work": "Experimental Observation of the W boson (1983)",
+   "blurb": "Carlo Rubbia led the CERN experiment that found the W and Z bosons — electroweak theory's carriers — with proton–antiproton collisions.",
+   "origin": "wider"
+  },
+  {
+   "name": "Perl",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    6,
+    7,
+    7,
+    7
+   ],
+   "work": "Evidence for Anomalous Lepton Production (1975)",
+   "blurb": "Martin Perl discovered the tau lepton — a third generation of matter nobody ordered, completing the pattern Kobayashi and Maskawa required.",
+   "origin": "wider"
+  },
+  {
+   "name": "Reines",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    6,
+    6,
+    6,
+    8
+   ],
+   "work": "Detection of the Free Neutrino (1956, with Cowan)",
+   "blurb": "Frederick Reines caught neutrinos from a reactor in tanks of scintillator — Pauli's ghost particle made real, Nobel forty years later.",
+   "origin": "wider"
+  },
+  {
+   "name": "Raymond Davis",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    8,
+    6,
+    5,
+    8
+   ],
+   "work": "Solar neutrino detection, Homestake experiment (1968)",
+   "blurb": "Raymond Davis counted solar neutrinos in a tank of cleaning fluid deep underground and found a third missing — the deficit that revealed neutrino oscillation.",
+   "origin": "wider"
+  },
+  {
+   "name": "Koshiba",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    9,
+    6,
+    5,
+    8
+   ],
+   "work": "Kamiokande neutrino detection; supernova 1987A neutrinos (1987)",
+   "blurb": "Masatoshi Koshiba built Kamiokande and caught eleven neutrinos from a supernova in another galaxy — neutrino astronomy's first light.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kajita",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    8,
+    7,
+    6,
+    8
+   ],
+   "work": "Evidence for Oscillation of Atmospheric Neutrinos (1998)",
+   "blurb": "Takaaki Kajita showed muon neutrinos vanish en route through Earth — neutrinos oscillate, therefore have mass, beyond the Standard Model.",
+   "origin": "wider"
+  },
+  {
+   "name": "McDonald",
+   "field": "Physics",
+   "p": [
+    5,
+    8,
+    8,
+    7,
+    6,
+    8
+   ],
+   "work": "Direct Evidence for Neutrino Flavor Transformation (2002, SNO)",
+   "blurb": "Arthur McDonald led SNO, which counted all solar neutrino flavours and proved they transform — the Sun was right, neutrinos change.",
+   "origin": "wider"
+  },
+  {
+   "name": "Pontecorvo",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    8,
+    8,
+    8,
+    9
+   ],
+   "work": "Neutrino oscillation proposal (1957)",
+   "blurb": "Bruno Pontecorvo proposed neutrino oscillation, the chlorine detection method Davis used, and defected to the USSR mid-career — physics' great mystery man.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lamb",
+   "field": "Physics",
+   "p": [
+    5,
+    10,
+    6,
+    7,
+    7,
+    8
+   ],
+   "work": "Fine Structure of the Hydrogen Atom (1947, with Retherford)",
+   "blurb": "Willis Lamb measured hydrogen's Lamb shift — a tiny split Dirac's theory missed — forcing QED's renormalisation into existence.",
+   "origin": "wider"
+  },
+  {
+   "name": "Rabi",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    5,
+    7,
+    7,
+    8
+   ],
+   "work": "Molecular beam magnetic resonance (1938)",
+   "blurb": "Isidor Isaac Rabi measured nuclear magnetic moments with molecular beams — NMR and MRI descend from his resonance method.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bloch",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    5,
+    8,
+    8,
+    9
+   ],
+   "work": "Nuclear Induction (1946); Bloch equations",
+   "blurb": "Felix Bloch co-discovered nuclear magnetic resonance and wrote the equations MRI scanners solve; earlier, Bloch waves explained electrons in crystals.",
+   "origin": "wider"
+  },
+  {
+   "name": "Purcell",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    4,
+    7,
+    7,
+    8
+   ],
+   "work": "Resonance Absorption by Nuclear Magnetic Moments (1946)",
+   "blurb": "Edward Purcell found NMR in paraffin, then the 21-centimetre hydrogen line that mapped the galaxy's spiral arms.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ramsey",
+   "field": "Physics",
+   "p": [
+    5,
+    9,
+    5,
+    7,
+    7,
+    8
+   ],
+   "work": "Separated oscillatory fields method (1949); hydrogen maser",
+   "blurb": "Norman Ramsey's separated-field method sharpened atomic clocks a hundredfold — GPS timing and the second itself rest on it.",
+   "origin": "wider"
+  },
+  {
+   "name": "Goeppert Mayer",
+   "field": "Physics · Math",
+   "p": [
+    6,
+    8,
+    5,
+    8,
+    9,
+    8
+   ],
+   "work": "Nuclear shell model (1949)",
+   "blurb": "Maria Goeppert Mayer found nucleons fill shells like electrons, explaining magic numbers — working unpaid for years as a professor's wife.",
+   "origin": "wider"
+  },
+  {
+   "name": "Jensen",
+   "field": "Physics",
+   "p": [
+    6,
+    8,
+    5,
+    8,
+    9,
+    8
+   ],
+   "work": "Nuclear shell model (1949, with Suess)",
+   "blurb": "J. Hans D. Jensen co-built the nuclear shell model with spin-orbit coupling, explaining why certain nuclei are exceptionally stable.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wegener",
+   "field": "Physics",
+   "p": [
+    7,
+    3,
+    6,
+    5,
+    5,
+    6
+   ],
+   "work": "The Origin of Continents and Oceans (1915)",
+   "blurb": "Alfred Wegener argued continents drift, matching coastlines and fossils across oceans. Geologists mocked him; plate tectonics vindicated him after his death on Greenland's ice.",
+   "origin": "wider"
+  },
+  {
+   "name": "G. I. Taylor",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    5,
+    4,
+    9,
+    8,
+    8
+   ],
+   "work": "Turbulence and fluid instability papers (1915–50)",
+   "blurb": "Geoffrey Ingram Taylor founded modern fluid mechanics — Taylor columns, instabilities, turbulent diffusion — and estimated the first atomic bomb's yield from a magazine photograph.",
+   "origin": "wider"
+  },
+  {
+   "name": "von Karman",
+   "field": "Physics · Math",
+   "p": [
+    9,
+    5,
+    5,
+    8,
+    7,
+    8
+   ],
+   "work": "Vortex street theory (1911); aerodynamics",
+   "blurb": "Theodore von Kármán explained the alternating vortex street behind cylinders and built aeronautics at Caltech — the Kármán line marks space's edge.",
+   "origin": "wider"
+  },
+  {
+   "name": "Minkowski",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    6,
+    10,
+    8,
+    9,
+    4
+   ],
+   "work": "Space and Time lecture (1908); geometry of numbers",
+   "blurb": "Hermann Minkowski fused space and time into four-dimensional spacetime — 'henceforth space by itself and time by itself are doomed to fade away' — and founded geometry of numbers.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hilbert",
+   "field": "Math",
+   "p": [
+    5,
+    5,
+    7,
+    10,
+    9,
+    6
+   ],
+   "work": "Mathematical Problems (1900); Foundations of Geometry (1899)",
+   "blurb": "David Hilbert set 23 problems that steered a century of mathematics, axiomatised geometry, and built the Hilbert spaces quantum mechanics lives in. 'We must know — we will know.'",
+   "origin": "wider"
+  },
+  {
+   "name": "Hardy",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    2,
+    10,
+    7,
+    5
+   ],
+   "work": "A Mathematician's Apology (1940); Hardy–Littlewood conjectures",
+   "blurb": "G. H. Hardy championed pure mathematics' uselessness, proved results on primes and zeta zeros, and recognised Ramanujan's genius from a letter.",
+   "origin": "wider"
+  },
+  {
+   "name": "Littlewood",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    9,
+    7,
+    6
+   ],
+   "work": "Hardy–Littlewood circle method (1918)",
+   "blurb": "John Edensor Littlewood, Hardy's collaborator, built the circle method for additive number theory and estimated π's race against the logarithmic integral.",
+   "origin": "wider"
+  },
+  {
+   "name": "Banach",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    5,
+    8,
+    9,
+    6
+   ],
+   "work": "Theory of Linear Operations (1932)",
+   "blurb": "Stefan Banach founded functional analysis — infinite-dimensional vector spaces with norms — in Lwów cafés, and proved the fixed-point and Hahn–Banach theorems.",
+   "origin": "wider"
+  },
+  {
+   "name": "von Neumann",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    7,
+    7,
+    9,
+    9,
+    9
+   ],
+   "work": "Mathematical Foundations of Quantum Mechanics (1932); game theory (1928)",
+   "blurb": "John von Neumann axiomatised quantum mechanics, founded game theory and computer architecture, and designed shaped charges — possibly the broadest mind of the century.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kolmogorov",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    4,
+    9,
+    8,
+    10
+   ],
+   "work": "Foundations of the Theory of Probability (1933)",
+   "blurb": "Andrey Kolmogorov axiomatised probability, founded turbulence's scaling theory and algorithmic complexity — chance made rigorous at last.",
+   "origin": "wider"
+  },
+  {
+   "name": "Erdős",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    2,
+    10,
+    8,
+    8
+   ],
+   "work": "Elementary proof of the Prime Number Theorem (1949, with Selberg)",
+   "blurb": "Paul Erdős, homeless by choice and prolific beyond anyone, proved with combinatorics and probability, and left an Erdős number on the whole field.",
+   "origin": "wider"
+  },
+  {
+   "name": "Selberg",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    5,
+    10,
+    8,
+    6
+   ],
+   "work": "Trace formula (1956); elementary Prime Number Theorem (1949)",
+   "blurb": "Atle Selberg's trace formula links spectra to geometry — hearing the shape of arithmetic — and his sieve methods reshaped number theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Artin",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    4,
+    10,
+    9,
+    4
+   ],
+   "work": "General Theory of Dirichlet's L-series; reciprocity law (1927)",
+   "blurb": "Emil Artin proved the general reciprocity law of class field theory and built abstract algebra's modern curriculum.",
+   "origin": "wider"
+  },
+  {
+   "name": "Weil",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    6,
+    10,
+    9,
+    4
+   ],
+   "work": "Weil conjectures (1949); Foundations of Algebraic Geometry",
+   "blurb": "André Weil conjectured how equations over finite fields count solutions — a programme that built modern algebraic geometry to prove it.",
+   "origin": "wider"
+  },
+  {
+   "name": "Serre",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    6,
+    9,
+    10,
+    4
+   ],
+   "work": "Faisceaux algébriques cohérents (1955)",
+   "blurb": "Jean-Pierre Serre, youngest Fields medallist ever, rebuilt algebraic geometry with sheaves and reshaped topology and number theory across seven decades.",
+   "origin": "wider"
+  },
+  {
+   "name": "Grothendieck",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    5,
+    9,
+    10,
+    3
+   ],
+   "work": "Éléments de géométrie algébrique (1960–67)",
+   "blurb": "Alexander Grothendieck rebuilt algebraic geometry from foundations — schemes, topoi, motives — then renounced mathematics for activism and hermitage. The deepest abstraction of the century.",
+   "origin": "wider"
+  },
+  {
+   "name": "Deligne",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    6,
+    9,
+    10,
+    4
+   ],
+   "work": "La conjecture de Weil (1974)",
+   "blurb": "Pierre Deligne proved the last Weil conjecture using monodromy weights — arithmetic geometry's summit — and co-built the theory of motives.",
+   "origin": "wider"
+  },
+  {
+   "name": "Faltings",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    4,
+    10,
+    8,
+    3
+   ],
+   "work": "Mordell conjecture proof (1983)",
+   "blurb": "Gerd Faltings proved curves of genus above one have finitely many rational points — the Mordell conjecture — with arithmetic geometry's heaviest machinery.",
+   "origin": "wider"
+  },
+  {
+   "name": "Langlands",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    6,
+    10,
+    10,
+    4
+   ],
+   "work": "Letter to Weil proposing the Langlands program (1967)",
+   "blurb": "Robert Langlands proposed a vast web linking number theory, representation theory, and geometry — the Langlands program, mathematics' grand unification still unfolding.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bombieri",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    4,
+    10,
+    8,
+    5
+   ],
+   "work": "Bombieri–Vinogradov theorem (1965)",
+   "blurb": "Enrico Bombieri averaged primes in arithmetic progressions almost as well as the Riemann hypothesis would — analytic number theory's high-water mark.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wiles",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    3,
+    10,
+    8,
+    3
+   ],
+   "work": "Modular Elliptic Curves and Fermat's Last Theorem (1995)",
+   "blurb": "Andrew Wiles, after seven secret years and one public failure repaired with Taylor, proved Fermat's Last Theorem via modularity — 358 years closed.",
+   "origin": "wider"
+  },
+  {
+   "name": "Tao",
+   "field": "Math",
+   "p": [
+    4,
+    4,
+    6,
+    10,
+    8,
+    7
+   ],
+   "work": "Green–Tao theorem on primes in arithmetic progression (2004)",
+   "blurb": "Terence Tao, child prodigy turned Fields medallist, works across primes, PDEs, compressed sensing, and fluids — and blogs the proofs.",
+   "origin": "wider"
+  },
+  {
+   "name": "Mirzakhani",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    6,
+    8,
+    10,
+    5
+   ],
+   "work": "Dynamics on moduli spaces of surfaces (2004–14)",
+   "blurb": "Maryam Mirzakhani counted curves on surfaces and tamed moduli-space dynamics — first woman to win the Fields Medal. Dead at 40.",
+   "origin": "wider"
+  },
+  {
+   "name": "Viazovska",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    6,
+    9,
+    10,
+    5
+   ],
+   "work": "The Sphere Packing Problem in Dimension 8 (2016)",
+   "blurb": "Maryna Viazovska solved sphere packing in 8 and 24 dimensions with modular forms — Kepler's problem's higher-dimensional cousins, cracked in a single paper.",
+   "origin": "wider"
+  },
+  {
+   "name": "Uhlenbeck",
+   "field": "Math",
+   "p": [
+    5,
+    6,
+    7,
+    8,
+    10,
+    5
+   ],
+   "work": "Connections with L^p bounds on curvature (1982)",
+   "blurb": "Karen Uhlenbeck founded geometric analysis of gauge fields — the mathematics under Yang–Mills — and became the first woman to win the Abel Prize.",
+   "origin": "wider"
+  },
+  {
+   "name": "Daubechies",
+   "field": "Math",
+   "p": [
+    4,
+    6,
+    4,
+    9,
+    8,
+    7
+   ],
+   "work": "Orthonormal Bases of Compactly Supported Wavelets (1988)",
+   "blurb": "Ingrid Daubechies built the wavelets that compress images and signals — JPEG 2000 and gravitational-wave denoising run on her mathematics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Atiyah",
+   "field": "Math",
+   "p": [
+    4,
+    5,
+    7,
+    8,
+    10,
+    4
+   ],
+   "work": "Index theorem (1963, with Singer)",
+   "blurb": "Michael Atiyah co-proved the index theorem linking analysis to topology — how many solutions a differential equation has, counted by shape.",
+   "origin": "wider"
+  },
+  {
+   "name": "Singer",
+   "field": "Math",
+   "p": [
+    4,
+    5,
+    7,
+    8,
+    10,
+    4
+   ],
+   "work": "Index theorem (1963, with Atiyah)",
+   "blurb": "Isadore Singer co-proved the index theorem and carried geometry into physics' gauge theories.",
+   "origin": "wider"
+  },
+  {
+   "name": "Bott",
+   "field": "Math",
+   "p": [
+    4,
+    4,
+    7,
+    8,
+    10,
+    4
+   ],
+   "work": "Bott periodicity theorem (1959)",
+   "blurb": "Raoul Bott found periodicity in the topology of symmetry groups — period 8, the rhythm under K-theory and topological insulators.",
+   "origin": "wider"
+  },
+  {
+   "name": "Milnor",
+   "field": "Math",
+   "p": [
+    4,
+    2,
+    6,
+    8,
+    10,
+    4
+   ],
+   "work": "On Manifolds Homeomorphic to the 7-Sphere (1956)",
+   "blurb": "John Milnor found exotic spheres — spaces topologically spheres but smoothly different — and wrote the textbooks that taught topology to generations.",
+   "origin": "wider"
+  },
+  {
+   "name": "Smale",
+   "field": "Math",
+   "p": [
+    7,
+    2,
+    6,
+    7,
+    10,
+    5
+   ],
+   "work": "Generalised Poincaré conjecture in high dimensions (1961)",
+   "blurb": "Stephen Smale proved Poincaré's conjecture in dimensions five and up, found the horseshoe chaos map, and marched against the Vietnam War from Moscow.",
+   "origin": "wider"
+  },
+  {
+   "name": "Thurston",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    8,
+    7,
+    10,
+    4
+   ],
+   "work": "Geometrisation conjecture (1982)",
+   "blurb": "William Thurston classified three-dimensional spaces into eight geometries — the conjecture Perelman proved — and made topology visual and tactile.",
+   "origin": "wider"
+  },
+  {
+   "name": "Perelman",
+   "field": "Math",
+   "p": [
+    6,
+    2,
+    9,
+    8,
+    9,
+    4
+   ],
+   "work": "The Entropy Formula for the Ricci Flow (2002)",
+   "blurb": "Grigori Perelman proved the Poincaré conjecture with Ricci flow, posted it on arXiv, refused the Fields Medal and the million dollars, and withdrew from mathematics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Richard Hamilton",
+   "field": "Math",
+   "p": [
+    6,
+    3,
+    9,
+    8,
+    9,
+    5
+   ],
+   "work": "Three-Manifolds with Positive Ricci Curvature (1982)",
+   "blurb": "Richard Hamilton invented Ricci flow — geometry smoothing itself like heat — the tool Perelman wielded to finish Poincaré.",
+   "origin": "wider"
+  },
+  {
+   "name": "Yau",
+   "field": "Math",
+   "p": [
+    5,
+    4,
+    9,
+    8,
+    10,
+    5
+   ],
+   "work": "Calabi conjecture proof (1978)",
+   "blurb": "Shing-Tung Yau proved Calabi's conjecture, giving string theory its Calabi–Yau spaces, and built geometric analysis as a field.",
+   "origin": "wider"
+  },
+  {
+   "name": "Calabi",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    8,
+    8,
+    10,
+    4
+   ],
+   "work": "Calabi conjecture (1954)",
+   "blurb": "Eugenio Calabi conjectured special curved spaces exist in every Kähler class — the Calabi–Yau manifolds string theory compactifies on.",
+   "origin": "wider"
+  },
+  {
+   "name": "Donaldson",
+   "field": "Math",
+   "p": [
+    4,
+    5,
+    8,
+    8,
+    10,
+    5
+   ],
+   "work": "An Application of Gauge Theory to Four-Dimensional Topology (1983)",
+   "blurb": "Simon Donaldson used Yang–Mills instantons to show four-dimensional space has exotic smooth structures — physics equations deciding pure topology.",
+   "origin": "wider"
+  },
+  {
+   "name": "Chern",
+   "field": "Math",
+   "p": [
+    4,
+    4,
+    8,
+    8,
+    10,
+    4
+   ],
+   "work": "Characteristic classes (1946)",
+   "blurb": "Shiing-Shen Chern founded the theory of characteristic classes — measuring how bundles twist — and built Chinese mathematics' modern institutions.",
+   "origin": "wider"
+  },
+  {
+   "name": "Whitney",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    7,
+    8,
+    10,
+    4
+   ],
+   "work": "Differentiable Manifolds (1936); embedding theorem",
+   "blurb": "Hassler Whitney proved every manifold embeds in Euclidean space and founded differential topology's singularity theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Morse",
+   "field": "Math",
+   "p": [
+    5,
+    2,
+    6,
+    7,
+    10,
+    5
+   ],
+   "work": "Calculus of Variations in the Large (1934)",
+   "blurb": "Marston Morse read a space's topology from a function's critical points — Morse theory, from mountain passes to quantum field theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lefschetz",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    6,
+    8,
+    10,
+    4
+   ],
+   "work": "L'Analysis situs et la géométrie algébrique (1924)",
+   "blurb": "Solomon Lefschetz, who lost both hands in a lab accident, built algebraic topology's fixed-point theorems and edited its flagship journal.",
+   "origin": "wider"
+  },
+  {
+   "name": "Mac Lane",
+   "field": "Math",
+   "p": [
+    2,
+    2,
+    4,
+    8,
+    10,
+    4
+   ],
+   "work": "Categories for the Working Mathematician (1971); category theory (1945, with Eilenberg)",
+   "blurb": "Saunders Mac Lane co-invented category theory — functors, natural transformations, the mathematics of mathematical structures themselves.",
+   "origin": "wider"
+  },
+  {
+   "name": "Eilenberg",
+   "field": "Math",
+   "p": [
+    2,
+    2,
+    4,
+    8,
+    10,
+    4
+   ],
+   "work": "General Theory of Natural Equivalences (1945, with Mac Lane)",
+   "blurb": "Samuel Eilenberg co-founded category theory and homological algebra, and collected Asian art with the same rigour.",
+   "origin": "wider"
+  },
+  {
+   "name": "Conway",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    5,
+    9,
+    10,
+    7
+   ],
+   "work": "Game of Life (1970); On Numbers and Games (1976)",
+   "blurb": "John Horton Conway invented the Game of Life, surreal numbers, the Monster group's moonshine, and half the recreational mathematics you know.",
+   "origin": "wider"
+  },
+  {
+   "name": "Coxeter",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    6,
+    7,
+    10,
+    3
+   ],
+   "work": "Regular Polytopes (1948)",
+   "blurb": "H. S. M. Coxeter classified symmetry groups and regular polytopes, and explained M. C. Escher's geometry to Escher.",
+   "origin": "wider"
+  },
+  {
+   "name": "Kontsevich",
+   "field": "Math",
+   "p": [
+    4,
+    5,
+    8,
+    9,
+    10,
+    6
+   ],
+   "work": "Deformation Quantization of Poisson Manifolds (1997)",
+   "blurb": "Maxim Kontsevich proved mirror symmetry predictions with string theory, built deformation quantisation, and solved curve-counting recursions.",
+   "origin": "wider"
+  },
+  {
+   "name": "Drinfeld",
+   "field": "Math",
+   "p": [
+    4,
+    5,
+    7,
+    9,
+    10,
+    5
+   ],
+   "work": "Quantum groups (1985); Langlands for function fields",
+   "blurb": "Vladimir Drinfeld invented quantum groups — symmetries deformed by Planck's constant — and proved Langlands reciprocity for curves.",
+   "origin": "wider"
+  },
+  {
+   "name": "Vaughan Jones",
+   "field": "Math",
+   "p": [
+    3,
+    4,
+    6,
+    8,
+    10,
+    6
+   ],
+   "work": "A Polynomial Invariant for Knots via von Neumann Algebras (1985)",
+   "blurb": "Vaughan Jones found a knot polynomial hiding in operator algebras — the Jones polynomial — linking knots, statistical mechanics, and quantum theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Arnold",
+   "field": "Math · Physics",
+   "p": [
+    9,
+    4,
+    6,
+    9,
+    9,
+    7
+   ],
+   "work": "Mathematical Methods of Classical Mechanics (1978); KAM theory",
+   "blurb": "Vladimir Arnold rebuilt mechanics geometrically, co-proved KAM stability of planetary orbits, and classified singularities and catastrophes.",
+   "origin": "wider"
+  },
+  {
+   "name": "Mandelbrot",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    5,
+    9,
+    9,
+    8
+   ],
+   "work": "The Fractal Geometry of Nature (1982)",
+   "blurb": "Benoit Mandelbrot named fractals and found self-similar roughness in coastlines, markets, and the Mandelbrot set — geometry for the jagged world.",
+   "origin": "wider"
+  },
+  {
+   "name": "Julia",
+   "field": "Math",
+   "p": [
+    2,
+    2,
+    4,
+    9,
+    8,
+    6
+   ],
+   "work": "Mémoire sur l'itération des fonctions rationnelles (1918)",
+   "blurb": "Gaston Julia, grievously wounded in WWI, mapped iterated functions' fractal boundaries — Julia sets — decades before computers could draw them.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lorenz",
+   "field": "Math · Physics",
+   "p": [
+    7,
+    3,
+    5,
+    8,
+    8,
+    10
+   ],
+   "work": "Deterministic Nonperiodic Flow (1963)",
+   "blurb": "Edward Lorenz found chaos in a weather model — sensitive dependence, the butterfly effect — when rounding a restart changed the forecast entirely.",
+   "origin": "wider"
+  },
+  {
+   "name": "Sobolev",
+   "field": "Math",
+   "p": [
+    5,
+    4,
+    5,
+    8,
+    8,
+    6
+   ],
+   "work": "Sobolev spaces (1936)",
+   "blurb": "Sergei Sobolev defined function spaces where weak derivatives live — the arena partial differential equations are solved in.",
+   "origin": "wider"
+  },
+  {
+   "name": "Schwartz",
+   "field": "Math",
+   "p": [
+    4,
+    5,
+    5,
+    8,
+    8,
+    6
+   ],
+   "work": "Théorie des distributions (1950–51)",
+   "blurb": "Laurent Schwartz made the Dirac delta rigorous as a distribution — generalised functions for physics' singular objects.",
+   "origin": "wider"
+  },
+  {
+   "name": "Hörmander",
+   "field": "Math",
+   "p": [
+    5,
+    5,
+    5,
+    8,
+    8,
+    5
+   ],
+   "work": "The Analysis of Linear Partial Differential Operators (1963–85)",
+   "blurb": "Lars Hörmander classified when linear PDEs can be solved at all — microlocal analysis, the deepest machinery of modern analysis.",
+   "origin": "wider"
+  },
+  {
+   "name": "Nash",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    6,
+    8,
+    9,
+    8
+   ],
+   "work": "Equilibrium Points in N-Person Games (1950); isometric embedding (1956)",
+   "blurb": "John Nash found game theory's equilibrium concept and embedded curved spaces into flat ones with wrinkled surfaces — then survived schizophrenia to collect his Nobel.",
+   "origin": "wider"
+  },
+  {
+   "name": "Shannon",
+   "field": "Math · Physics",
+   "p": [
+    3,
+    7,
+    4,
+    9,
+    8,
+    10
+   ],
+   "work": "A Mathematical Theory of Communication (1948)",
+   "blurb": "Claude Shannon founded information theory — bits, entropy, channel capacity — in one paper, and built a maze-solving mouse and a juggling robot.",
+   "origin": "wider"
+  },
+  {
+   "name": "Wiener",
+   "field": "Math · Physics",
+   "p": [
+    5,
+    5,
+    4,
+    9,
+    8,
+    10
+   ],
+   "work": "Cybernetics (1948); Brownian motion theory",
+   "blurb": "Norbert Wiener modelled Brownian motion rigorously, founded cybernetics, and warned early about automation and machine ethics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Markov",
+   "field": "Math",
+   "p": [
+    3,
+    2,
+    3,
+    8,
+    7,
+    10
+   ],
+   "work": "Extension of the Law of Large Numbers to Dependent Quantities (1906)",
+   "blurb": "Andrey Markov chained probabilities where the future depends only on the present — Markov chains, from poetry letter counts to PageRank.",
+   "origin": "wider"
+  },
+  {
+   "name": "Chebyshev",
+   "field": "Math",
+   "p": [
+    5,
+    3,
+    3,
+    9,
+    7,
+    9
+   ],
+   "work": "Probability inequalities and prime estimates (1850s)",
+   "blurb": "Pafnuty Chebyshev bounded prime counts, proved the law of large numbers generally, and gave statistics its inequality and approximation polynomials.",
+   "origin": "wider"
+  },
+  {
+   "name": "Lyapunov",
+   "field": "Math · Physics",
+   "p": [
+    8,
+    3,
+    4,
+    8,
+    7,
+    8
+   ],
+   "work": "The General Problem of the Stability of Motion (1892)",
+   "blurb": "Aleksandr Lyapunov founded stability theory — Lyapunov exponents measure chaos — and proved the central limit theorem generally.",
+   "origin": "wider"
+  },
+  {
+   "name": "Ulam",
+   "field": "Math · Physics",
+   "p": [
+    6,
+    5,
+    5,
+    9,
+    8,
+    9
+   ],
+   "work": "Monte Carlo method (1946, with von Neumann); Fermi–Pasta–Ulam problem",
+   "blurb": "Stanislaw Ulam invented Monte Carlo simulation, co-designed the H-bomb's configuration, and posed the nonlinear lattice problem that birthed soliton theory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Church",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    3,
+    9,
+    8,
+    5
+   ],
+   "work": "An Unsolvable Problem of Elementary Number Theory (1936)",
+   "blurb": "Alonzo Church defined computability with lambda calculus and proved the Entscheidungsproblem unsolvable — Turing's twin result.",
+   "origin": "wider"
+  },
+  {
+   "name": "Frege",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    3,
+    8,
+    9,
+    3
+   ],
+   "work": "Begriffsschrift (1879); Grundgesetze der Arithmetik",
+   "blurb": "Gottlob Frege invented modern logic — quantifiers, predicates — and tried to derive arithmetic from it, until Russell's paradox broke the foundation.",
+   "origin": "wider"
+  },
+  {
+   "name": "Russell",
+   "field": "Math",
+   "p": [
+    2,
+    2,
+    5,
+    8,
+    8,
+    5
+   ],
+   "work": "Principia Mathematica (1910–13, with Whitehead); Russell's paradox (1901)",
+   "blurb": "Bertrand Russell found the set-of-all-sets paradox, rebuilt mathematics on logic with Whitehead, and won a Nobel in Literature for his essays.",
+   "origin": "wider"
+  },
+  {
+   "name": "Brouwer",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    4,
+    8,
+    9,
+    4
+   ],
+   "work": "Intuitionism papers (1907–); Brouwer fixed-point theorem",
+   "blurb": "L. E. J. Brouwer founded intuitionism — mathematics as mental construction, no excluded middle — and proved the fixed-point theorem topology still uses.",
+   "origin": "wider"
+  },
+  {
+   "name": "Tarski",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    4,
+    9,
+    9,
+    4
+   ],
+   "work": "The Concept of Truth in Formalized Languages (1933)",
+   "blurb": "Alfred Tarski defined mathematical truth rigorously and proved geometry decidable — model theory's founder.",
+   "origin": "wider"
+  },
+  {
+   "name": "Paul Cohen",
+   "field": "Math",
+   "p": [
+    2,
+    1,
+    4,
+    9,
+    9,
+    4
+   ],
+   "work": "The Independence of the Continuum Hypothesis (1963)",
+   "blurb": "Paul Cohen invented forcing to prove Cantor's continuum hypothesis independent of set theory's axioms — neither provable nor refutable.",
+   "origin": "wider"
+  },
+  {
+   "name": "Zermelo",
+   "field": "Math",
+   "p": [
+    1,
+    1,
+    3,
+    8,
+    8,
+    4
+   ],
+   "work": "Axiomatisation of set theory (1908)",
+   "blurb": "Ernst Zermelo axiomatised set theory to escape paradoxes and proved every set can be well-ordered using the axiom of choice.",
+   "origin": "wider"
+  },
+  {
+   "name": "Fisher",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    4,
+    9,
+    7,
+    10
+   ],
+   "work": "Statistical Methods for Research Workers (1925); The Genetical Theory of Natural Selection",
+   "blurb": "Ronald Fisher founded modern statistics — maximum likelihood, ANOVA, experimental design — and merged Mendel with Darwin.",
+   "origin": "wider"
+  },
+  {
+   "name": "Pearson",
+   "field": "Math",
+   "p": [
+    4,
+    3,
+    4,
+    8,
+    7,
+    10
+   ],
+   "work": "Mathematical Contributions to the Theory of Evolution (1890s)",
+   "blurb": "Karl Pearson founded biometrics, the correlation coefficient, and the chi-squared test — statistics as a discipline starts in his laboratory.",
+   "origin": "wider"
+  },
+  {
+   "name": "Galton",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    3,
+    7,
+    6,
+    9
+   ],
+   "work": "Natural Inheritance (1889); regression to the mean",
+   "blurb": "Francis Galton, Darwin's cousin, invented regression and correlation, fingerprint classification, and weather maps — and eugenics, his dark legacy.",
+   "origin": "wider"
+  },
+  {
+   "name": "Knuth",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    4,
+    10,
+    9,
+    6
+   ],
+   "work": "The Art of Computer Programming (1968–); TeX (1978)",
+   "blurb": "Donald Knuth analysed algorithms as mathematics, invented literate programming, and typeset the field with TeX when publishers failed him.",
+   "origin": "wider"
+  },
+  {
+   "name": "Dijkstra",
+   "field": "Math",
+   "p": [
+    3,
+    3,
+    4,
+    9,
+    9,
+    5
+   ],
+   "work": "A Note on Two Problems in Connexion with Graphs (1959); structured programming",
+   "blurb": "Edsger Dijkstra found the shortest-path algorithm in twenty minutes in a café and campaigned against goto statements — programming as mathematics.",
+   "origin": "wider"
+  },
+  {
+   "name": "Penzias",
+   "field": "Physics",
+   "p": [
+    5,
+    10,
+    10,
+    6,
+    5,
+    7
+   ],
+   "work": "A Measurement of Excess Antenna Temperature at 4080 Mc/s (1965, with Wilson)",
+   "blurb": "Arno Penzias, with Robert Wilson, found the cosmic microwave background as stubborn antenna noise they could not scrub out — the Big Bang's afterglow, 2.7 kelvin everywhere.",
+   "origin": "wider"
+  },
+  {
+   "name": "Robert Wilson",
+   "field": "Physics",
+   "p": [
+    6,
+    9,
+    10,
+    6,
+    5,
+    7
+   ],
+   "work": "A Measurement of Excess Antenna Temperature at 4080 Mc/s (1965, with Penzias)",
+   "blurb": "Robert Woodrow Wilson co-found the cosmic microwave background while trying to eliminate noise from a horn antenna — cosmology's founding observation.",
+   "origin": "wider"
+  },
+  {
+   "name": "R.W. Yett",
+   "field": "Physics · Math",
+   "p": [
+    7,
+    6,
+    9,
+    8,
+    9,
+    5
+   ],
+   "work": "Geometrodynamica / G.O.D. Codex; Res-Nova programme (2026)",
+   "blurb": "PROVISIONAL [C] disc — strengths are a placeholder declared by devin_cli for BLK-4020, not a canon measurement. Geometrodynamics work sits deepest in Space-Time and Symmetry; the numbers are ry's call to change.",
+   "origin": "yett-provisional",
+   "provisional": true
+  }
+ ]
+}
