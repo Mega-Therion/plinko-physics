@@ -8,8 +8,8 @@ export default [
   },
   js.configs.recommended,
   {
-    // Node-side modules: the companion bridge, the MCP server, scripts and tests.
-    files: ['*.mjs', 'scripts/**/*.mjs', 'test/**/*.mjs'],
+    // Node-side modules: the companion bridge, the MCP server, scripts, training, and tests.
+    files: ['*.mjs', 'scripts/**/*.mjs', 'training/**/*.mjs', 'test/**/*.mjs'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
