@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Re-mirror the math.js browser build at mathjs 15.3.0 (`vendor/math.js`, `public/vendor/math.js`): the `^15.3.0` pin landed via #36 left the 15.2.0 mirror stale, so the static-host copy and the `node_modules` copy could diverge. `npm run verify` now also checks the mirror against the installed `node_modules/mathjs` browser build when `node_modules` is present.
 - Mirror the math.js 15.2.0 browser build (`vendor/math.js`, `public/vendor/math.js`) and its license notice (`math-js.LICENSE.txt`) into the repository, matching the Matter.js mirror convention. `/vendor/math.js` previously 404'd on static hosting without `node_modules`; `bridge.mjs` now falls through to the mirrored copy exactly as it does for Matter.js.
 - Bump `mathjs` to `^15.2.0` (PR #15) and update the engine label and docs from math.js 14 to math.js 15.
 
