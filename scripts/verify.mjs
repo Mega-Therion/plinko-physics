@@ -52,6 +52,8 @@ function sameBytes(a, b, message) {
 sameBytes('index.html', 'public/index.html', 'mirror: index.html === public/index.html');
 sameBytes('vendor/matter.min.js', 'public/vendor/matter.min.js', 'mirror: Matter.js build');
 sameBytes('vendor/matter-js.LICENSE.txt', 'public/vendor/matter-js.LICENSE.txt', 'mirror: Matter.js license');
+sameBytes('vendor/math.js', 'public/vendor/math.js', 'mirror: math.js build');
+sameBytes('vendor/math-js.LICENSE.txt', 'public/vendor/math-js.LICENSE.txt', 'mirror: math.js license');
 
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 check(typeof manifest.version === 'string' && /^\d+\.\d+\.\d+$/.test(manifest.version), `version: package.json is ${manifest.version}`);

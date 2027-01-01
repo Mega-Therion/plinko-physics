@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Mirror the math.js 15.2.0 browser build (`vendor/math.js`, `public/vendor/math.js`) and its license notice (`math-js.LICENSE.txt`) into the repository, matching the Matter.js mirror convention. `/vendor/math.js` previously 404'd on static hosting without `node_modules`; `bridge.mjs` now falls through to the mirrored copy exactly as it does for Matter.js.
+- Bump `mathjs` to `^15.2.0` (PR #15) and update the engine label and docs from math.js 14 to math.js 15.
+
 ## 1.0.0 — Space port, Vercel production (2026-12-26)
 
 - Muse Space design ported faithfully: panel + chat only, flattened sprung tilted glass panel, full 13-layer matrix underneath, labeled coins with distinct neon pathways, concise layer popouts, natural-language drops.

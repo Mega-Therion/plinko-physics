@@ -9,7 +9,7 @@ and is not modified here.
 | Package / Asset | Version | License | Notes |
 | --- | --- | --- | --- |
 | `matter-js` (`vendor/matter.min.js`, `public/vendor/matter.min.js`) | `0.20.0` | MIT | Self-hosted physics build; upstream license mirrored at `vendor/matter-js.LICENSE.txt` and `public/vendor/matter-js.LICENSE.txt`. |
-| `mathjs` | `^14.9.1` | Apache-2.0 | Served locally from `/vendor/math.js` by `bridge.mjs`. |
+| `mathjs` (`vendor/math.js`, `public/vendor/math.js`) | `^15.2.0` | Apache-2.0 | Browser build mirrored in-repo; upstream license notice mirrored at `vendor/math-js.LICENSE.txt` and `public/vendor/math-js.LICENSE.txt`; also served from `node_modules` by `bridge.mjs` when installed. |
 | `@modelcontextprotocol/server` | `2.5.0` | MIT | Local MCP companion server. |
 | `zod` | `^4.1.12` | MIT | Schema validation for MCP tool inputs. |
 

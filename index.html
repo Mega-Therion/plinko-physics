@@ -1556,7 +1556,7 @@ function initDrawings() {
     if('BroadcastChannel'in window){try{state.channel=new BroadcastChannel('spectral-plinko:v1');state.channel.onmessage=e=>{const m=e.data||{};if(m.type==='command'&&typeof m.text==='string'){handlePrompt(m.text);state.channel.postMessage({type:'ack',requestId:m.requestId??null,state:apiState()});}};}catch(_){}}
     startLocalAgentBridge();
   }
-  if(window.Matter&&window.math)boot();else{addChat('A simulation library did not load. Run npm install and reload; the board needs the local Matter.js 0.20.0 and math.js 14 builds.');$('pauseBtn').disabled=true;}
+  if(window.Matter&&window.math)boot();else{addChat('A simulation library did not load. Run npm install and reload; the board needs the local Matter.js 0.20.0 and math.js 15 builds.');$('pauseBtn').disabled=true;}
 })();
 </script>
 </body>
