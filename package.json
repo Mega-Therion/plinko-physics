@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",
-    "mathjs": "^14.9.1",
+    "mathjs": "^15.2.0",
     "matter-js": "0.20.0",
     "zod": "^4.1.12"
   },
