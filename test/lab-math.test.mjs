@@ -39,5 +39,5 @@ test('energyLabel keeps the readout compact', () => {
 
 test('engine credits name the pinned libraries', () => {
   assert.equal(ENGINE.physics, 'Matter.js 0.20.0');
-  assert.match(ENGINE.math, /^math\.js 14/);
+  assert.match(ENGINE.math, /^math\.js 15/);
 });

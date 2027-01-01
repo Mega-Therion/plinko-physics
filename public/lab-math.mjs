@@ -4,7 +4,7 @@
 // the arithmetic here (rather than inline in the page) means the same formulas
 // are covered by the node test suite.
 
-export const ENGINE = Object.freeze({ physics: 'Matter.js 0.20.0', math: 'math.js 14' });
+export const ENGINE = Object.freeze({ physics: 'Matter.js 0.20.0', math: 'math.js 15' });
 
 function lib() {
   const math = globalThis.math;
