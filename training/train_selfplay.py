@@ -91,7 +91,7 @@ class LinearPreferencePolicy:
             self.weights = np.clip(self.weights, -4.0, 4.0)
 
 
-def make_env(seed: int, stage: CurriculumStage) -> PlinkoTrainingEnv:
+def make_env(seed: int, stage: CurriculumStage, reward_mode: str = "shaped") -> PlinkoTrainingEnv:
     env = PlinkoTrainingEnv(
         seed=seed,
         max_drops=stage.max_drops,
@@ -99,6 +99,7 @@ def make_env(seed: int, stage: CurriculumStage) -> PlinkoTrainingEnv:
         fall_mode="clean_fall",
         difficulty_scale=stage.difficulty_scale,
         noise_scale=stage.noise_scale,
+        reward_mode=reward_mode,
     )
     env.reset(seed=seed)
     return env

@@ -23,6 +23,7 @@ from plinko_training import (
     build_action_catalog,
     build_board,
     candidate_actions,
+    candidate_actions_fast,
     cell_at,
     decode_action,
     encode_crew,
@@ -32,6 +33,7 @@ from plinko_training import (
     score_action_against_targets,
     target_cells,
 )
+from ppo_wrapper import CandidateRestrictedEnv
 from train_selfplay import run_self_play_smoke
 
 import random
@@ -526,3 +528,171 @@ def test_seeded_episode_trajectory_and_reward_reproducibility():
     assert len(trace_a) >= 1
     assert total_a == total_b
     assert trace_a == trace_b
+
+
+# --- v4: sparse reward mode, vectorized candidates, PPO wrapper -----------
+
+
+def test_sparse_reward_mode_pays_only_the_terminal_win():
+    env = PlinkoTrainingEnv(seed=2026, difficulty_scale=0.0, max_drops=3, reward_mode="sparse")
+    env.reset(seed=99)
+    _, reward, terminated, truncated, info = env.step(encode_crew((0,)))
+    assert terminated and not truncated and info["path_connected"]
+    assert reward == pytest.approx(5.0)
+    assert info["reward_parts"] == {"win": 5.0}
+    assert reward == pytest.approx(sum(info["reward_parts"].values()))
+    assert info["reward_mode"] == "sparse"
+    # the shaped-equivalent decomposition is still reported for audit
+    assert info["shaped_reward"] > reward
+
+
+def test_sparse_reward_mode_zeroes_every_non_win_component():
+    env = PlinkoTrainingEnv(seed=2026, difficulty_scale=3.0, max_drops=2, reward_mode="sparse")
+    env.reset(seed=5)
+    _, reward, _, _, info = env.step(encode_crew((3,)))
+    # crack + spent + drop_cost + stall_penalty are all shaped-only credit
+    assert any(ev["type"] == "crack" for ev in info["events"])
+    assert reward == 0.0
+    assert info["reward_parts"] == {"win": 0.0}
+    assert info["shaped_reward"] < 0.0
+    # voluntary pass is also unpunished under sparse reward
+    env2 = PlinkoTrainingEnv(seed=1, reward_mode="sparse")
+    env2.reset(seed=1)
+    _, pass_reward, pass_terminated, _, pass_info = env2.step(0)
+    assert pass_terminated and pass_reward == 0.0
+    assert pass_info["reward_parts"] == {"win": 0.0}
+
+
+def test_sparse_and_shaped_modes_share_identical_dynamics():
+    def run(mode):
+        env = PlinkoTrainingEnv(
+            seed=2026, difficulty_scale=0.85, max_drops=6, max_crew_size=2,
+            noise_scale=0.3, reward_mode=mode,
+        )
+        env.reset(seed=77)
+        trace = []
+        while env.path_cells is None and env.drops_used < env.max_drops:
+            action = candidate_actions(env, 6, include_pass=False)[0]
+            obs, reward, terminated, truncated, info = env.step(action)
+            trace.append((
+                obs.tolist(), action, reward, terminated, truncated,
+                [ev["type"] for ev in info["events"]], dict(info["reward_parts"]),
+            ))
+            if terminated or truncated:
+                break
+        return trace, env.path_cells is not None
+
+    shaped_trace, shaped_win = run("shaped")
+    sparse_trace, sparse_win = run("sparse")
+    assert shaped_win == sparse_win
+    assert len(shaped_trace) == len(sparse_trace)
+    for s_row, p_row in zip(shaped_trace, sparse_trace):
+        # observations, actions, termination, and event streams are identical
+        assert s_row[0] == p_row[0] and s_row[1] == p_row[1]
+        assert s_row[3] == p_row[3] and s_row[4] == p_row[4]
+        assert s_row[5] == p_row[5]
+        # only the reward accounting differs: sparse exposes {"win"} alone
+        assert set(p_row[6]) == {"win"}
+        assert p_row[6]["win"] == s_row[6]["win"]
+        assert p_row[2] == pytest.approx(p_row[6]["win"])
+        assert s_row[2] == pytest.approx(sum(s_row[6].values()))
+
+
+def test_reward_mode_flag_round_trips_through_constructor_and_clone():
+    sparse_env = PlinkoTrainingEnv(seed=1, reward_mode="sparse")
+    assert sparse_env.reward_mode == "sparse"
+    assert sparse_env.clone().reward_mode == "sparse"
+    shaped_env = PlinkoTrainingEnv(seed=1)
+    assert shaped_env.reward_mode == "shaped"
+    assert shaped_env.clone().reward_mode == "shaped"
+    with pytest.raises(ValueError):
+        PlinkoTrainingEnv(seed=1, reward_mode="dense")
+
+
+def test_candidate_actions_fast_matches_reference_ranking_and_legality():
+    cur = Curriculum(seed=2026)
+    for stage in (cur.stages[1], cur.stages[3]):
+        env = PlinkoTrainingEnv(
+            seed=3035, max_drops=stage.max_drops, max_crew_size=stage.max_crew_size,
+            difficulty_scale=stage.difficulty_scale, noise_scale=stage.noise_scale,
+        )
+        env.reset(seed=3035)
+        for _ in range(3):
+            if env.path_cells is not None or env.drops_used >= env.max_drops:
+                break
+            ref = candidate_actions(env, 24, include_pass=True, anchor_count=40)
+            fast = candidate_actions_fast(env, 24, include_pass=True, anchor_count=40)
+            assert len(fast) == len(ref)
+            # the top-ranked candidate always agrees with the reference
+            assert fast[0] == ref[0]
+            # every fast candidate sits on the reference top plateau: its
+            # reference score is no worse than the reference list minimum
+            targets = target_cells(env.board, env.deepest)
+            ref_min = min(
+                score_action_against_targets(THINKERS, env.decode(a), targets, env.difficulty_scale)
+                for a in ref if a != 0
+            )
+            for action in fast:
+                if action == 0:
+                    continue
+                crew = env.decode(action)
+                assert len(crew) <= min(env.max_crew_size, env.max_drops - env.drops_used)
+                score = score_action_against_targets(THINKERS, crew, targets, env.difficulty_scale)
+                assert score >= ref_min - 1e-6
+            env.step(ref[0])
+
+
+def test_candidate_actions_fast_pass_and_budget_edges():
+    env = PlinkoTrainingEnv(seed=2026, max_drops=10, max_crew_size=3)
+    env.reset(seed=4)
+    with_pass = candidate_actions_fast(env, 12, include_pass=True, anchor_count=12)
+    assert with_pass[-1] == 0
+    no_pass = candidate_actions_fast(env, 12, include_pass=False, anchor_count=12)
+    assert 0 not in no_pass and len(no_pass) == 12
+    # one drop left: only pass + singletons are generatable
+    env.drops_used = env.max_drops - 1
+    tight = candidate_actions_fast(env, 50, include_pass=False, anchor_count=50)
+    assert all(len(env.decode(a)) == 1 for a in tight)
+
+
+def test_candidate_restricted_wrapper_maps_actions_to_legal_env_actions():
+    base = PlinkoTrainingEnv(
+        seed=900001, max_drops=10, max_crew_size=3,
+        difficulty_scale=1.0, noise_scale=0.5,
+    )
+    wrapped = CandidateRestrictedEnv(base, n_candidates=32, seed=3)
+    assert wrapped.action_space.n == 33
+    assert wrapped.observation_space.shape == base.observation_space.shape
+    obs, _ = wrapped.reset(seed=3035)
+    assert obs.shape == base.observation_space.shape
+    rng = random.Random(0)
+    terminated = truncated = False
+    while not (terminated or truncated):
+        action = rng.randrange(wrapped.action_space.n)
+        obs, _, terminated, truncated, info = wrapped.step(action)
+        real = info["real_action"]
+        assert 0 <= real < base.action_space.n
+        if real == 0:
+            assert action == wrapped.pass_index
+        else:
+            crew = decode_action(real)
+            assert len(crew) <= min(base.max_crew_size, base.max_drops - base.drops_used + len(crew))
+        assert info["n_candidates"] == (0 if action == wrapped.pass_index else 32)
+
+
+def test_candidate_restricted_wrapper_pass_and_seeded_resets():
+    base = PlinkoTrainingEnv(seed=1, max_drops=4, max_crew_size=2, difficulty_scale=0.5)
+    wrapped = CandidateRestrictedEnv(base, n_candidates=16, seed=11)
+    obs_a, _ = wrapped.reset()   # wrapper draws its own episode seed
+    obs_b, _ = wrapped.reset()
+    # consecutive draws differ -> different boards (no base_seed replay loop)
+    assert not np.array_equal(obs_a, obs_b)
+    obs_c, _ = wrapped.reset(seed=123)
+    obs_d, _ = wrapped.reset(seed=123)
+    assert np.array_equal(obs_c, obs_d)
+    # pass index maps to real action 0 and terminates the episode
+    _, _, terminated, _, info = wrapped.step(wrapped.pass_index)
+    assert terminated and info["real_action"] == 0
+    # out-of-range wrapper actions are rejected
+    with pytest.raises(ValueError):
+        wrapped.step(wrapped.action_space.n)

@@ -18,6 +18,13 @@ v2 changes against the BLK-4015 filing, per the BLK-4020 fix list:
      of the foothold bonus (margin minus foothold < 0 — the disc would have
      cracked the peg on its own strength plus crew synergy) pays
      -FAKE_MERGE_W * n^2 * (r+1)/ROWS instead of the merge reward.
+
+v4 additions (2026-12-27, devin/training-sparse-ppo):
+  4. reward_mode="sparse" pays only the terminal win component; every shaped
+     component is still accounted internally and reported as shaped_reward.
+  5. candidate_actions_fast is a vectorized numpy equivalent of
+     candidate_actions — same anchor-then-compose heuristic and scoring rule,
+     fast enough for per-step use inside learned-policy training.
 """
 
 from __future__ import annotations
@@ -44,6 +51,15 @@ X_ORDER = [0, 1, 2, 5, 4, 3]
 
 MERGE_W = 0.5
 FAKE_MERGE_W = 0.5
+
+REWARD_PART_KEYS = (
+    "pass_cell", "depth", "crack", "merge", "fake_merge",
+    "bottom", "win", "drop_cost", "stall_penalty", "pass_penalty",
+)
+# Sparse mode exposes only the terminal win component. Pass and budget
+# exhaustion both pay exactly 0 — under sparse reward, failure is failure
+# regardless of how the episode ends.
+SPARSE_REWARD_KEYS = ("win",)
 
 DOMAINS = [
     {"name": "Motion & Gravity", "short": "Motion", "color": "#e8930c", "z": 0.85},
@@ -425,6 +441,154 @@ def candidate_actions(env: "PlinkoTrainingEnv", count: int = 24, include_pass: b
     return list(dict.fromkeys(out))
 
 
+# --- vectorized candidate generation -------------------------------------
+# candidate_actions is the reference implementation; at roster 386 with
+# anchor_count 40 it scores ~10.7k crews per call in pure Python (~0.4 s),
+# which is too slow for per-step use inside learned-policy training.
+# candidate_actions_fast applies the identical anchor-then-compose heuristic
+# and scoring rule with numpy: same singleton anchor selection, same crew
+# enumeration inside the anchors, same score_action_against_targets values,
+# same (score desc, size asc, action desc) ordering, and the same lazy
+# combinadic action indices — only the arithmetic is vectorized.
+
+_FAST_CACHE: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+
+
+def _fast_thinker_data(n_thinkers: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(strength matrix n×6, z vector n, comb table (n+1)×4) for the first
+    n_thinkers roster entries, cached per roster size."""
+    if n_thinkers not in _FAST_CACHE:
+        thinkers = THINKERS[:n_thinkers]
+        p = np.asarray([t.p for t in thinkers], dtype=np.float64)
+        z = np.asarray([t.z for t in thinkers], dtype=np.float64)
+        table = np.zeros((n_thinkers + 1, 4), dtype=np.int64)
+        for j in range(n_thinkers + 1):
+            for k in range(4):
+                table[j, k] = comb(j, k) if k <= j else 0
+        _FAST_CACHE[n_thinkers] = (p, z, table)
+    return _FAST_CACHE[n_thinkers]
+
+
+def _crew_position_combos(anchor_count: int, size: int) -> np.ndarray:
+    """All size-combinations of range(anchor_count) as an (M, size) int array,
+    lexicographic order, matching itertools.combinations."""
+    if size == 1:
+        return np.arange(anchor_count, dtype=np.int64)[:, None]
+    if size == 2:
+        i, j = np.triu_indices(anchor_count, k=1)
+        return np.stack([i, j], axis=1).astype(np.int64)
+    if size == 3:
+        # broadcast mask i<j<k over the cube (the training crew cap)
+        g = np.arange(anchor_count, dtype=np.int64)
+        ii, jj, kk = np.meshgrid(g, g, g, indexing="ij")
+        mask = (ii < jj) & (jj < kk)
+        return np.stack([ii[mask], jj[mask], kk[mask]], axis=1)
+    return np.asarray(list(itertools.combinations(range(anchor_count), size)), dtype=np.int64).reshape(-1, size)
+
+
+def _rank_crew_rows(n: int, table: np.ndarray, crews: np.ndarray) -> np.ndarray:
+    """Vectorized _rank_combination for sorted duplicate-free crew rows.
+
+    rank = sum_i [ C(n - s_i, k - i) - C(n - a_i, k - i) ] with s_0 = 0 and
+    s_i = a_{i-1} + 1 — the closed form of the combinatorial number system
+    loop used by _rank_combination."""
+    m, k = crews.shape
+    rank = np.zeros(m, dtype=np.int64)
+    start = np.zeros(m, dtype=np.int64)
+    for i in range(k):
+        r = k - i
+        a = crews[:, i]
+        rank += table[n - start, r] - table[n - a, r]
+        start = a + 1
+    return rank
+
+
+def candidate_actions_fast(
+    env: "PlinkoTrainingEnv",
+    count: int = 24,
+    include_pass: bool = True,
+    anchor_count: int = 40,
+) -> list[int]:
+    """Vectorized equivalent of candidate_actions (same heuristic, same
+    ordering, same lazy action indices). Requires anchor_count >= count to
+    guarantee `count` candidates whenever the drop budget allows crews.
+    Falls back to the reference implementation for crew sizes above 3."""
+    count = max(1, int(count))
+    targets = target_cells(env.board, env.deepest)
+    remaining = env.max_drops - env.drops_used
+    max_size = min(env.max_crew_size, max(1, remaining))
+    if max_size > 3:
+        return candidate_actions(env, count, include_pass=include_pass, anchor_count=anchor_count)
+    n = env.n_thinkers
+    p_mat, z_vec, comb_table = _fast_thinker_data(n)
+    if targets:
+        td = np.fromiter((c.domain for c in targets), dtype=np.int64, count=len(targets))
+        te = np.fromiter((c.effective_difficulty(env.difficulty_scale) for c in targets), dtype=np.float64, count=len(targets))
+        coverage_term = 0.35 * len({c.domain for c in targets})
+        diff_sum = float(te.sum())
+    else:
+        td = np.zeros(0, dtype=np.int64)
+        coverage_term = 0.0
+        diff_sum = 0.0
+    # singleton scores: identical to score_action_against_targets for k=1 —
+    # the coverage term is crew-independent (target domains are added
+    # unconditionally) and a single thinker can never mix z signs.
+    if td.size:
+        single_scores = p_mat[:, td].sum(axis=1) - diff_sum + coverage_term - 0.1
+    else:
+        single_scores = np.full(n, coverage_term - 0.1, dtype=np.float64)
+    # reference order: sorted((score, i), reverse=True) -> score desc, i desc
+    order = np.lexsort((-np.arange(n, dtype=np.int64), -single_scores))
+    n_anchors = min(max(int(anchor_count), max_size), n)
+    anchors = order[:n_anchors].astype(np.int64)
+
+    # contiguous action-index block start per crew size (pass occupies 0)
+    block_start = {0: 0}
+    start = 1
+    for size in range(1, env.max_crew_size + 1):
+        block_start[size] = start
+        start += comb(n, size)
+
+    all_scores: list[np.ndarray] = []
+    all_sizes: list[np.ndarray] = []
+    all_actions: list[np.ndarray] = []
+    for size in range(1, max_size + 1):
+        if n_anchors < size:
+            continue
+        pos = _crew_position_combos(n_anchors, size)
+        if pos.shape[0] == 0:
+            continue
+        crews = np.sort(anchors[pos], axis=1)
+        strengths = p_mat[crews]  # (M, size, 6)
+        if td.size:
+            best = strengths[:, :, td].max(axis=1)  # (M, T)
+            fit = best.sum(axis=1) - diff_sum
+        else:
+            fit = np.zeros(crews.shape[0], dtype=np.float64)
+        zc = z_vec[crews]  # (M, size)
+        zmix = (zc < 0.0).any(axis=1) & (zc >= 0.0).any(axis=1)
+        scores = fit + coverage_term + 0.6 * zmix.astype(np.float64) - 0.1 * size
+        ranks = _rank_crew_rows(n, comb_table, crews)
+        actions = block_start[size] + ranks
+        all_scores.append(scores)
+        all_sizes.append(np.full(scores.shape[0], size, dtype=np.int64))
+        all_actions.append(actions)
+
+    if not all_scores:
+        out: list[int] = []
+    else:
+        scores = np.concatenate(all_scores)
+        sizes = np.concatenate(all_sizes)
+        actions = np.concatenate(all_actions)
+        # reference order: scored tuples (score, -size, action) sorted
+        # reverse=True -> score desc, size asc, action desc.
+        ranked = np.lexsort((-actions, sizes, -scores))[: max(1, count)]
+        out = [int(actions[i]) for i in ranked]
+    if include_pass and 0 not in out:
+        out.append(0)
+    return list(dict.fromkeys(out))
+
+
 @dataclass
 class SimDisc:
     thinker: Thinker
@@ -449,9 +613,12 @@ class PlinkoTrainingEnv(gym.Env):
         merge_weight: float = MERGE_W,
         fake_merge_weight: float = FAKE_MERGE_W,
         n_thinkers: int = N_THINKERS,
+        reward_mode: str = "shaped",
     ) -> None:
         if fall_mode not in {"clean_fall", "legacy_hung_up"}:
             raise ValueError("fall_mode must be clean_fall or legacy_hung_up")
+        if reward_mode not in {"shaped", "sparse"}:
+            raise ValueError("reward_mode must be shaped or sparse")
         if not 1 <= n_thinkers <= N_THINKERS:
             raise ValueError("n_thinkers must be within the loaded roster")
         self.base_seed = int(seed)
@@ -463,6 +630,7 @@ class PlinkoTrainingEnv(gym.Env):
         self.merge_weight = float(merge_weight)
         self.fake_merge_weight = float(fake_merge_weight)
         self.n_thinkers = int(n_thinkers)
+        self.reward_mode = reward_mode
         self.thinkers = THINKERS[: self.n_thinkers]
         self.action_space = spaces.Discrete(action_count(self.n_thinkers, max_crew_size))
         self.observation_space = spaces.Box(low=0.0, high=1.0, shape=(ROWS * COLS * 6 + 6 + self.n_thinkers,), dtype=np.float32)
@@ -512,6 +680,7 @@ class PlinkoTrainingEnv(gym.Env):
         new.merge_weight = self.merge_weight
         new.fake_merge_weight = self.fake_merge_weight
         new.n_thinkers = self.n_thinkers
+        new.reward_mode = self.reward_mode
         new.thinkers = self.thinkers
         new.action_space = self.action_space
         new.observation_space = self.observation_space
@@ -578,23 +747,11 @@ class PlinkoTrainingEnv(gym.Env):
             raise ValueError(f"invalid action {action}")
         crew_ids = self.decode(action)
         events: list[dict] = []
-        reward_parts = {
-            "pass_cell": 0.0,
-            "depth": 0.0,
-            "crack": 0.0,
-            "merge": 0.0,
-            "fake_merge": 0.0,
-            "bottom": 0.0,
-            "win": 0.0,
-            "drop_cost": 0.0,
-            "stall_penalty": 0.0,
-            "pass_penalty": 0.0,
-        }
+        reward_parts = {key: 0.0 for key in REWARD_PART_KEYS}
         self.episode_steps += 1
         if not crew_ids:
             reward_parts["pass_penalty"] = -1.0
-            reward = sum(reward_parts.values())
-            return self._observation(), reward, True, False, self._info(events, reward_parts)
+            return self._emit(events, reward_parts, True, False)
         remaining = self.max_drops - self.drops_used
         if len(crew_ids) > remaining:
             raise ValueError(f"crew size {len(crew_ids)} exceeds remaining drop budget {remaining}")
@@ -622,8 +779,26 @@ class PlinkoTrainingEnv(gym.Env):
         if not terminated and self.drops_used >= self.max_drops:
             truncated = True
             events.append({"type": "budget_exhausted", "drops_used": self.drops_used})
-        reward = float(sum(reward_parts.values()))
-        return self._observation(), reward, terminated, truncated, self._info(events, reward_parts)
+        return self._emit(events, reward_parts, terminated, truncated)
+
+    def _emit(self, events: list[dict], reward_parts: dict[str, float], terminated: bool, truncated: bool):
+        """Assemble the step return. reward_parts always accumulates the full
+        shaped decomposition internally; in sparse mode only SPARSE_REWARD_KEYS
+        are exposed and paid, and the shaped-equivalent total is reported as
+        info["shaped_reward"] so sparse runs remain auditable against shaped
+        ones. Transitions, observations, masks, and termination are identical
+        across reward modes — only the scalar reward and exposed parts differ."""
+        if self.reward_mode == "sparse":
+            exposed = {key: float(reward_parts[key]) for key in SPARSE_REWARD_KEYS}
+            reward = float(sum(exposed.values()))
+            info = self._info(events, exposed)
+            info["reward_mode"] = self.reward_mode
+            info["shaped_reward"] = float(sum(reward_parts.values()))
+        else:
+            reward = float(sum(reward_parts.values()))
+            info = self._info(events, reward_parts)
+            info["reward_mode"] = self.reward_mode
+        return self._observation(), reward, terminated, truncated, info
 
     def _simulate_disc(self, disc: SimDisc, crew: Sequence[Thinker], batch_id: int, reward_parts: dict[str, float]) -> list[dict]:
         events: list[dict] = []
@@ -765,16 +940,27 @@ class MCTSNode:
 
 
 class MCTSPlanner:
-    def __init__(self, simulations: int = 64, candidate_count: int = 24, seed: int = 0, exploration: float = 1.4, rollout_depth: int = 8) -> None:
+    def __init__(
+        self,
+        simulations: int = 64,
+        candidate_count: int = 24,
+        seed: int = 0,
+        exploration: float = 1.4,
+        rollout_depth: int = 8,
+        candidate_fn=None,
+    ) -> None:
         self.simulations = int(simulations)
         self.candidate_count = int(candidate_count)
         self.seed = int(seed)
         self.exploration = float(exploration)
         self.rollout_depth = int(rollout_depth)
+        # candidate generator; defaults to the reference candidate_actions.
+        # candidate_actions_fast is a drop-in for callers that need speed.
+        self.candidate_fn = candidate_fn if candidate_fn is not None else candidate_actions
 
     def search(self, env: PlinkoTrainingEnv) -> tuple[int, dict]:
         root_env = env.clone()
-        root = MCTSNode(root_env, candidate_actions(root_env, self.candidate_count))
+        root = MCTSNode(root_env, self.candidate_fn(root_env, self.candidate_count))
         rng = random.Random(self.seed)
         for _ in range(self.simulations):
             node = root
@@ -787,7 +973,7 @@ class MCTSPlanner:
                     child_env.step(action)
                 except ValueError:
                     continue
-                child = MCTSNode(child_env, candidate_actions(child_env, self.candidate_count), parent=node, action=action)
+                child = MCTSNode(child_env, self.candidate_fn(child_env, self.candidate_count), parent=node, action=action)
                 node.children[action] = child
                 node = child
             value = self._rollout(node.env.clone(), rng)
@@ -796,7 +982,7 @@ class MCTSPlanner:
                 node.value += value
                 node = node.parent
         if not root.children:
-            legal = candidate_actions(root_env, self.candidate_count)
+            legal = self.candidate_fn(root_env, self.candidate_count)
             action = legal[0]
         else:
             action = max(root.children.items(), key=lambda kv: (kv[1].visits, kv[1].value / max(1, kv[1].visits)))[0]
@@ -818,7 +1004,7 @@ class MCTSPlanner:
         total = 0.0
         depth = 0
         while env.path_cells is None and env.drops_used < env.max_drops and depth < self.rollout_depth:
-            choices = candidate_actions(env, min(12, self.candidate_count), include_pass=False)
+            choices = self.candidate_fn(env, min(12, self.candidate_count), include_pass=False)
             if not choices:
                 break
             scores = []
