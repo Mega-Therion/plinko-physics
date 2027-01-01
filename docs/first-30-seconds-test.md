@@ -71,8 +71,12 @@ substituting data.
 - First-run guide: 5 steps, `Skip` and `Got it` actions, dismissible, does
   not silently change settings (preference stored under
   `spectral-plinko:first-run-complete:v1`).
-- Gate explanation (first-run step 3): "The existing gate decides where the
-  disk stops when the math and physics agree with the data."
+- Gate explanation, on the opening card and again on step 3: "The existing
+  gate decides where the disk stops when the math and physics agree with
+  the data." Got it and Skip close the guide, so the sentence has to be
+  readable on step 1. The opening card also carries the school line, "A
+  fresh drop shows one recorded run; it does not count as a complete
+  theory." At 390px that school panel sits below the first screen.
 - Outcome card and inspector: "One drop does not count as a complete
   theory." on every outcome surface.
 - Archived paths: dashed rendering, `ARCHIVED · VIEW ONLY` badge in the
@@ -124,3 +128,20 @@ at 200%:
 
 Pass: at least 4 of 5 sessions meet all 6 criteria, with zero
 release-blocking misunderstandings.
+
+The five rows above stay empty until five people who have not used this
+board sit the moderated session. A model is not that person.
+
+## Proxy rerun — 2027-01-01, local opening card
+
+After the live-site proxy (0 of 5; the gate sentence was only on step 3),
+the opening card was given that sentence and the existing school line
+about one recorded run. Five new models saw only a screenshot of that
+card. Four quoted both sentences, named Next or Got it, and quoted
+"That mark is unclaimed." One desktop model invented a different board
+and is scored 0. No quoted-from-the-screen answer treated an archived
+path as active, a drop as a complete theory, or the mark as claimed.
+The word "prize" is on the frontier panel, which was below the first
+screen at both widths.
+
+Proxy result: 4 of 5. The human table above is unchanged.

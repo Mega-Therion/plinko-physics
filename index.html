@@ -292,7 +292,7 @@
         <h2 id="firstRunTitle">First run</h2>
         <p class="coach-progress" id="firstRunProgress">Step 1 of 5</p>
         <h3 id="firstRunStepTitle">Meet the board</h3>
-        <p id="firstRunText">A disk moves across the board using the selected physics engine.</p>
+        <p id="firstRunText">A disk moves across the board using the selected physics engine. The engine does not validate a theory. The existing gate decides where the disk stops when the math and physics agree with the data. A fresh drop shows one recorded run; it does not count as a complete theory.</p>
         <div class="coach-actions"><button class="mini-btn" id="firstRunBack" type="button">Back</button><button class="mini-btn" id="firstRunNext" type="button">Next</button><button class="mini-btn" id="firstRunSkip" type="button">Skip</button><button class="mini-btn" id="firstRunDone" type="button">Got it</button></div>
       </aside>
       <aside class="lesson-panel" id="einsteinLesson" aria-labelledby="lessonTitle" hidden>
@@ -1168,7 +1168,7 @@ function initDrawings() {
   function initOutcomeCard(){$('dismissOutcome')?.addEventListener('click',()=>{$('outcomeCard').hidden=true;});$('openOutcomeInspector')?.addEventListener('click',()=>{const d=state.discs.get(state.outcomeDiskId);if(d){showInspector(d);selectInspectorTab('outcome');}});}
   const FIRST_RUN_STORAGE_KEY='spectral-plinko:first-run-complete:v1';
   const FIRST_RUN_STEPS=[
-    {title:'Meet the board',text:'A disk moves across the board using the selected physics engine. The engine does not validate a theory.'},
+    {title:'Meet the board',text:'A disk moves across the board using the selected physics engine. The engine does not validate a theory. The existing gate decides where the disk stops when the math and physics agree with the data. A fresh drop shows one recorded run; it does not count as a complete theory.'},
     {title:'Choose what to inspect',text:'Use the existing spectrum, presets, catalog, or lesson context to choose what to inspect. The guide does not choose a theory or silently change a game rule.'},
     {title:'Make a fresh drop',text:'The engine handles motion and bounce. The existing gate decides where the disk stops when the math and physics agree with the data.'},
     {title:'Read the result',text:'A recorded outcome describes this run and the data used. It is not, by itself, a complete theory.'},

@@ -47,6 +47,7 @@ test('the inspector exposes accessible Path, Data, and Outcome tabs', () => {
 
 test('first-run guidance, outcome scope, and the Einstein R02 lesson are present', () => {
   assert.match(html, /A disk moves across the board using the selected physics engine/);
+  assert.match(html, /Meet the board',text:'[^']*The existing gate decides where the disk stops when the math and physics agree with the data\. A fresh drop shows one recorded run; it does not count as a complete theory\.'/);
   assert.match(html, /Skip/);
   assert.match(html, /Got it/);
   assert.match(html, /Drop outcome/);
