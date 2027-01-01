@@ -1,0 +1,52 @@
+[PASS] B1 board has reference shape 13 rows x 6 columns = 78 cells  -- cells=78
+[PASS] B2 board generation is seed deterministic  -- seed 2026 twice
+[PASS] B3 distinct seeds produce distinct boards  -- 2026 vs 2027
+[PASS] B4 roster is production 385 + Yett = 386 discs, production order, six strengths each  -- thinkers=386
+[PASS] B5 Yett disc derives z through the production rule from ledger-verified strengths only  -- z=0.0500 strengths=(0.0, 0.0, 0.0, 5.0, 6.0, 0.0)
+[PASS] B6 roster provenance names the production source commit and extraction script  -- roster386.json provenance
+[PASS] A1 lazy max-crew-3 action count is 1 + 386 + 74,305 + 9,511,040 = 9,585,732  -- n=9585732
+[PASS] A2 lazy indexing agrees with itertools enumeration on a small roster  -- checked=93
+[PASS] A3 boundary and sampled actions round-trip duplicate-free through lazy encoding  -- checked=405
+[PASS] G1 reset observation matches flat Gymnasium space and is finite  -- shape=(860,)
+[PASS] G2 reset is reproducible for the same explicit seed  -- seed 123 twice
+[PASS] G3 initial action mask is exact-shaped and fully legal within drop budget  -- legal=9585732
+[PASS] G4 O(1) legal sampler only emits budget-legal actions  -- sampled=300
+[PASS] G5 Gymnasium and Stable-Baselines3 environment checkers both pass  -- check_env exit 0
+[PASS] R1 zero-difficulty Galileo fall connects top-to-bottom path  -- path=True
+[PASS] R2 scalar reward exactly sums decomposed reward parts  -- reward=14.400000
+[PASS] R3 win and bottom bonuses are both present on the trivial board  -- {'win': 5.0, 'bottom': 1.0}
+[PASS] R4 genuine merge pays merge_weight x ordinal^2 x (row+1)/ROWS  -- merge=0.0769 expected=0.0769
+[PASS] R5 foothold-carried merge is a fake merge and draws penalty not reward  -- fake_merge=-0.0769 expected=-0.0769
+[PASS] R6 board state stays truthful under a fake merge  -- z_sides converged regardless of reward credit
+[PASS] R7 merge reward is quadratic in merge count and linear in depth  -- first=0.0769 second=0.7692 ratio=10.00
+[PASS] D1 clean-fall failure emits exactly one crack then spent  -- cracks=1, spent=1
+[PASS] D2 clean-fall leaves no settled mid-board residue  -- settled=0
+[PASS] D3 legacy mode preserves hung-up settled regression semantics  -- settled=1
+[PASS] P1 pathfinder accepts an eight-neighbour zig-zag top-to-bottom path  -- path_len=13
+[PASS] C1 curriculum has five ordered stages ending at frontier adjudication  -- stage count/order
+[PASS] C2 curriculum difficulty is nondecreasing and reaches at least canonical 1.0  -- [0.45, 0.65, 0.85, 1.0, 1.15]
+[PASS] C3 curriculum evaluation seeds are reproducible  -- eval_seed
+[PASS] M1 MCTS returns the same legal action for the same seed  -- action=4753817
+[PASS] M2 MCTS emits simulation and visit-count receipts  -- root_visits=5
+[PASS] S1 self-play smoke receipt is deterministic  -- same seed twice
+[PASS] S2 self-play league includes current, greedy, and random references  -- ['current_policy', 'greedy_reference', 'random_reference']
+[PASS] S3 self-play league metrics are finite and bounded  -- win_rate=1.000
+[PASS] S4 smoke training updates the linear policy weights  -- max|w|=0.004500
+[PASS] Y1 ledger strengths obey the mechanical rule and every verified entry cites receipts  -- strengths=[0, 0, 0, 5, 6, 0]
+[PASS] Y2 postulate_blocked fires inside the postulated frontier and is never scored  -- events=1 claim=the geometrodynamic action with measured a0 reproduces galax...
+[PASS] Y3 postulates never enter margin arithmetic (god-mode guard)  -- margin with=-3.0000 without=-3.0000
+[PASS] Y4 adjudication converts postulate to verified by rule and refuses conversion without a receipt  -- fixture conversion exit-ok
+baseline floor: greedy reward 49.814 depth 12.67 | random reward 248.746 depth 12.50 (6 boards)
+[PASS] F1 baseline floor measured: greedy and random references separated on the sweep  -- greedy=49.814 random=248.746
+[PASS] F2 greedy reference reaches at least the random reference depth on the sweep  -- greedy_depth=12.67 random_depth=12.50
+[PASS] V1 sparse mode pays only the terminal win component  -- reward=5.0 shaped=14.4
+[PASS] V2 sparse mode zeroes crack/stall/drop credit and leaves pass unpunished  -- reward=0.0 shaped=-0.200
+[PASS] V3 sparse and shaped modes share identical observations, actions, events, and termination  -- steps=1 win=True
+[PASS] V4 vectorized candidate_actions_fast agrees with the reference top candidate and plateau  -- top=4753817 overlap=20/25
+[PASS] V5 candidate-restricted wrapper emits only budget-legal env actions and pass maps to action 0  -- Discrete(33) rollout
+[PASS] X1 method spec exists and names all required method components  -- spec sections
+[PASS] X2 all eight reconstructed enhancements E1-E8 are present  -- E1..E8
+[PASS] X3 spec explicitly preserves Ryan's game-rule guardrail  -- guardrail
+[PASS] X4 spec discloses the v2 interpretation risk for the compressed fix titles  -- v2 disclosure
+
+49/49 PASS
