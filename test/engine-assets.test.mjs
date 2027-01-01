@@ -37,7 +37,7 @@ test('the mirrored engine assets are the pinned MIT-licensed Matter.js 0.20.0 re
 
 test('the mirrored math.js assets are the pinned Apache-2.0 mathjs 15 browser build', () => {
   assert.equal(rootMath, publicMath);
-  assert.match(rootMath, /15\.2\.0/);
+  assert.match(rootMath, /15\.3\.0/);
   assert.equal(rootMathLicense, publicMathLicense);
   assert.match(rootMathLicense, /Licensed under the Apache License, Version 2\.0/);
 });

@@ -2,7 +2,7 @@
 // Static release checks that run without a network or a browser.
 // CI runs this before the test suite; `npm run verify` does the same locally.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,6 +54,11 @@ sameBytes('vendor/matter.min.js', 'public/vendor/matter.min.js', 'mirror: Matter
 sameBytes('vendor/matter-js.LICENSE.txt', 'public/vendor/matter-js.LICENSE.txt', 'mirror: Matter.js license');
 sameBytes('vendor/math.js', 'public/vendor/math.js', 'mirror: math.js build');
 sameBytes('vendor/math-js.LICENSE.txt', 'public/vendor/math-js.LICENSE.txt', 'mirror: math.js license');
+
+const installedMathjs = path.join(ROOT, 'node_modules/mathjs/lib/browser/math.js');
+if (existsSync(installedMathjs)) {
+  sameBytes('vendor/math.js', 'node_modules/mathjs/lib/browser/math.js', 'vendor: math.js mirror === installed mathjs browser build');
+}
 
 const manifest = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 check(typeof manifest.version === 'string' && /^\d+\.\d+\.\d+$/.test(manifest.version), `version: package.json is ${manifest.version}`);
