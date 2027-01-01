@@ -1,9 +1,9 @@
 # Plinko training game method spec — environment, reward, self-play, MCTS, curriculum
 
-**Date:** 2026-12-26 (v3, supersedes the v2 filing of the same day)  
+**Date:** 2026-12-26 (v3, supersedes the v2 filing of the same day); **v4 addendum 2026-12-27** — sparse-reward benchmark and candidate-restricted PPO receipts (§10/§11.4)  
 **Author:** Devin (`devin_cli`)  
-**Dispatch:** BLK-4012, with addenda BLK-4013 and BLK-4014; v2 fixes per BLK-4019 verification + BLK-4020 fix list; v3 adds the Yett-disc design directed by ry  
-**Executable companion:** `plinko_training.py`, `train_selfplay.py`, `test_plinko_training.py`, `verify_plinko_training.py`, `roster386.json`, `extract_roster.mjs`, `yett_ledger.json`, `adjudicate_yett.py`
+**Dispatch:** BLK-4012, with addenda BLK-4013 and BLK-4014; v2 fixes per BLK-4019 verification + BLK-4020 fix list; v3 adds the Yett-disc design directed by ry; v4 closes two §10 non-claims  
+**Executable companion:** `plinko_training.py`, `train_selfplay.py`, `test_plinko_training.py`, `verify_plinko_training.py`, `roster386.json`, `extract_roster.mjs`, `yett_ledger.json`, `adjudicate_yett.py`, plus v4: `ppo_wrapper.py`, `bench_sparse_reward.py`, `train_ppo.py`, `sparse_reward_receipt.json`, `ppo_receipt.json`
 
 ## 0. Provenance and epistemic status
 
@@ -81,6 +81,8 @@ including pass.
 
 [C] v2 candidate generation replaces v1's exhaustive scan: stage 1 scores all 386 singletons against the current frontier targets and keeps the top `anchor_count` (default 40) anchors; stage 2 enumerates all crews up to max crew size inside the anchors (~10,700 crews at 40 anchors) and returns the `count` best in rank order. This mirrors the game's own `suggestCrew()` logic — strong individuals first, complementary crews composed from them — and keeps per-decision cost roughly constant in roster size.
 
+[D] v4: `candidate_actions_fast` is a vectorized numpy implementation of the identical anchor-then-compose heuristic — same singleton anchor selection, same crew enumeration, same `score_action_against_targets` values, same (score desc, size asc, action desc) ordering, same lazy combinadic indices. The pure-Python reference costs ~0.4 s per call at anchor_count 40; the vectorized version costs ~2–50 ms depending on candidate count, which is what makes per-step learned-policy training feasible. Verified against the reference: top-ranked candidate agreement on every probed state and ≥79% set overlap (divergence is confined to equal-score plateaus where the heuristic itself cannot distinguish crews).
+
 ### 1.4 Transition rule
 
 [D] For each disc, the next row is `y+1` and the candidate landing columns are the two neighbouring columns `round(x) ± 1`, clipped to the board. The selected candidate is the one with maximum margin:
@@ -137,7 +139,9 @@ margin = own_strength
 
 [D] v2 fake-merge definition, exact: foothold is the +1.2 margin bonus for passing a cell lit by an earlier batch. A convergence event is a **genuine merge** when the passing disc's margin minus its foothold component is still ≥ 0 — it would have survived the peg on its own strength plus crew synergy alone. Otherwise it is a **fake merge**. Merges earned within a single simultaneous crew have no foothold at all and are genuine by construction — that is the canonical picture of maths and physics falling together. The penalty targets only agreement that exists because one side pre-lit the path for the other.
 
-[C] This is heuristic reward shaping, not potential-based shaping. It can therefore change the optimal policy relative to sparse win/loss reward. That is accepted for the training game because the target behavior includes efficient exploration, convergence, and depth, not merely binary completion. Any future sparse-reward benchmark should be reported separately.
+[C] This is heuristic reward shaping, not potential-based shaping. It can therefore change the optimal policy relative to sparse win/loss reward. That is accepted for the training game because the target behavior includes efficient exploration, convergence, and depth, not merely binary completion.
+
+[D] v4 adds `reward_mode` to the environment constructor: `"shaped"` (default, the table above, unchanged) and `"sparse"`. Sparse mode pays and exposes **only the `win` component (+5.0 terminal)** — every other component, including the pass penalty, is zeroed, so pass and budget exhaustion both pay exactly 0: under sparse reward, failure is failure regardless of how the episode ends. `info["reward_parts"]` then contains only `{"win"}`, `reward == sum(reward_parts.values())` still holds, and `info["shaped_reward"]` reports the shaped-equivalent total so sparse runs remain auditable. Observations, action masks, transitions, events, and termination are bit-identical across modes — reward mode is an accounting layer, not a dynamics change (verifier V3, pytest `test_sparse_and_shaped_modes_share_identical_dynamics`). Sparse-mode performance is benchmarked in §11.4; sparse-reward *learning* remains future work.
 
 ## 4. BLK-4013 diff target map — hung-up fall versus clean fall
 
@@ -207,6 +211,8 @@ margin = own_strength
 
 [C] A production trainer can replace the linear policy with PPO or another actor-critic method without changing the environment contract. The required invariant is that league evaluation remain seed-matched and frozen snapshots remain immutable.
 
+[D] v4 implements that swap: `train_ppo.py` trains Stable-Baselines3 PPO through `ppo_wrapper.CandidateRestrictedEnv`, which maps a Discrete(K+1) space (top-K anchor-then-compose candidates plus pass, K=64) onto legal env actions. This is a candidate-restricted policy, not full action-space PPO over the 9,585,732-action catalogue — the restriction is the spec §1.3/§5-sanctioned search accelerator made explicit. Receipt and league numbers: §11.4.
+
 ## 7. The eight reconstructed approved enhancements
 
 | id | enhancement | status in this artifact |
@@ -244,6 +250,8 @@ Run from the artifact directory:
 python3 -m pytest -q test_plinko_training.py
 python3 verify_plinko_training.py
 python3 train_selfplay.py --seed 2026 --iterations 5 --episodes-per-iteration 2 --output selfplay_receipt.json
+python3 bench_sparse_reward.py --output sparse_reward_receipt.json   # v4
+python3 train_ppo.py --total-timesteps 32768 --output ppo_receipt.json  # v4, ~30 min CPU
 ```
 
 The verifier checks, with exit code 0 required:
@@ -259,6 +267,7 @@ The verifier checks, with exit code 0 required:
 - curriculum ordering and seed reproducibility;
 - MCTS legality, determinism, and visit receipts;
 - self-play league metrics, reproducibility, and nonzero smoke-training update;
+- sparse-mode reward contract, shaped/sparse trajectory identity, vectorized candidate equivalence, and candidate-restricted wrapper legality (v4, checks V1–V5);
 - presence of the required spec sections and all eight enhancement rows.
 
 ## 10. Known residues and non-claims
@@ -271,9 +280,12 @@ The verifier checks, with exit code 0 required:
 
 [O] v3 resolves the placeholder question by ry's design: the disc carries only machine-verified strengths (initially Number 5, Symmetry 6, zeros elsewhere) plus a postulated frontier that never scores. Residual judgment: mapping verified receipts to board rows is near-mechanical but not literally mechanical — the mappings are disclosed in `yett_ledger.json` and correctible as data. The Lean gate was not re-run this session; entries cite the recorded TARGET receipts.
 
-[O] No claim is made that the linear smoke policy is a strong solver. It proves the training loop and receipt format. Stronger learned agents are future work.
+[D] v4 resolves both remaining v3 non-claims with receipts (details §11.4):
 
-[O] The sparse-reward performance of the environment has not yet been benchmarked separately from shaped reward.
+- **Sparse-reward benchmark — closed.** `reward_mode="sparse"` is implemented in the env and benchmarked by `bench_sparse_reward.py` → `sparse_reward_receipt.json`. Headline: reward mode is an accounting layer only — dynamics are bit-identical across modes (trajectory-identity check in the receipt), so memoryless policies show identical win_rate/depth/drops under both modes and differ only in mean_reward (sparse mean_reward = 5 × win_rate, not comparable to shaped). The reward-sensitive case is MCTS: on the frontier-adjudication stage its sparse-reward rollouts produced different, less drop-efficient trajectories (mean drops 6.33 vs 5.00; one episode's shaped-equivalent reward −309.5 vs +14.4 under shaped). Sparse-reward *learning* remains future work.
+- **Stronger learned agent — partially closed.** `train_ppo.py` trains a Stable-Baselines3 PPO policy in candidate-restricted form (top-64 candidates + pass). League-evaluated against greedy/random on held-out eval seeds under shaped reward: see §11.4 for the honest numbers. What remains open: this is not full action-space RL, it was trained on one curriculum stage within a modest timestep budget, and no claim is made that it is a strong solver in absolute terms — the linear smoke policy remains the minimal inspectable reference and greedy_reference remains the heuristic ceiling to beat.
+
+[O] Residual non-claims after v4: the PPO agent is candidate-restricted (it ranks heuristic proposals, it does not invent crews); sparse-reward PPO/actor-critic training is untested; and neither result should be read as evidence about full-catalogue reinforcement learning.
 
 [D] The existing production/browser artifacts are untouched. This artifact is a training-method spec plus executable reference harness, filed as a new Hood handoff rather than an in-place edit.
 
@@ -304,3 +316,44 @@ The verifier checks, with exit code 0 required:
 [C] Notable change from v1: the trained smoke policy now wins half of the hardest-stage boards while both references win none. The cause is structural, not a training breakthrough — at roster 386 every domain has deep specialists (strength 8–10), so frontier targeting is much stronger than with the 30-thinker founding subset. The game is meaningfully easier for targeted play with the full production roster, which is itself a finding about the canonical game balance.
 
 [D] The harness invariants are unchanged: receipts are reproducible per seed, the league is seed-matched, frozen snapshots are immutable, and no production/browser files are touched by this artifact.
+
+### 11.4 v4 receipts — sparse-reward benchmark and candidate-restricted PPO (2026-12-27)
+
+[D] Fresh runs inside the artifact directory on branch `devin/training-sparse-ppo`:
+
+- `python3 -m pytest -q test_plinko_training.py`: **36 passed, exit 0** (`pytest_receipt.txt`) — 28 prior tests + 8 v4 tests covering sparse reward parts, mode round-trip, cross-mode trajectory identity, `candidate_actions_fast` equivalence, and wrapper legality.
+- `python3 verify_plinko_training.py`: **49/49 PASS, exit 0** (`verify_receipt.txt`) — prior 44 checks + V1–V5 (sparse contract, trajectory identity, fast-candidate equivalence, wrapper legality).
+- `ruff check` on all touched Python files: **all checks passed, exit 0**.
+
+#### 11.4.1 Sparse-reward benchmark (`sparse_reward_receipt.json`, ~75 s wall clock)
+
+[D] `bench_sparse_reward.py` ran greedy_reference, random_reference, and the smoke-trained current_policy across all five curriculum stages on eval seeds `eval_seed(0..2) = {3035, 4044, 5053}` under both reward modes, plus an MCTS subset (simulations=48, candidates=24, rollout_depth=8, `candidate_actions_fast`) on the frontier-adjudication stage over the same three seeds.
+
+- **Trajectory identity confirmed**: `trajectory_identity_check.identical = true` — a greedy trace on the hardest stage is bit-identical across modes, as the contract requires.
+- **Stages 0–3 saturate**: every policy wins 100% under both modes; win_rate/depth/drops are identical across modes for every memoryless policy, and sparse mean_reward is exactly 5.0 (= 5 × win_rate) versus shaped rewards of 14.4–221.4. Sparse reward cannot discriminate skill on boards everyone solves.
+- **Frontier adjudication (stage 4)**: greedy win 0.33, current_policy win 0.67, random win 0.00 — identical under both modes; sparse mean rewards 1.67/3.33/0.0.
+- **MCTS is the reward-sensitive case**: under shaped reward it went 0/3 with mean reward 52.65 and mean drops 5.00; under sparse reward it went 0/3 with mean reward 0.0 and mean drops 6.33, and its trajectories diverged — per-episode shaped-equivalents {214.1, −309.5, 107.6} versus shaped-run rewards {37.3, 14.4, 106.2}. Sparse reward made the planner *less* drop-efficient and, on seed 4044, substantially worse in shaped terms, without changing its win outcome on this subset.
+
+[C] Interpretation: sparse reward is not broken — it is honest. It pays only for the terminal objective, so on saturated stages it carries no signal at all, and on the hard stage it degraded MCTS efficiency rather than improving it. mean_reward is not comparable across modes by construction; win_rate/depth/drops are the cross-mode skill metrics.
+
+#### 11.4.2 Candidate-restricted PPO (`ppo_receipt.json`, ~45 min CPU)
+
+[D] `train_ppo.py` trained Stable-Baselines3 PPO 2.9.0 (MlpPolicy, CPU torch) through `CandidateRestrictedEnv`: Discrete(65) = top-64 `candidate_actions_fast` candidates + pass — explicitly **not** full action-space PPO over the 9,585,732-action catalogue. Training: canonical stage (difficulty 1.0, crew ≤ 3, drops 10, noise 0.5), shaped reward, 32,768 timesteps in 2,690.9 s (**12.18 timesteps/s**), n_steps=256, batch_size=64, n_epochs=2, lr=3e-4, gamma=0.99, ent_coef=0.01, seed=2026; training episode seeds from an independent pseudo-random stream. Evaluation: shaped reward, held-out eval seeds {3035, 4044, 5053}, all five stages, deterministic policy.
+
+| stage | policy | win_rate | mean_reward | mean_depth | mean_drops |
+|---|---|---:|---:|---:|---:|
+| canonical board | ppo_candidate_restricted | 1.000 | 280.9 | 13.0 | 3.0 |
+| canonical board | greedy_reference | 1.000 | 159.7 | 13.0 | 3.0 |
+| canonical board | random_reference | 1.000 | 97.0 | 13.0 | 5.0 |
+| frontier adjudication | ppo_candidate_restricted | **1.000** | 134.0 | 13.0 | 6.0 |
+| frontier adjudication | greedy_reference | 0.333 | 221.4 | 12.3 | 8.3 |
+| frontier adjudication | random_reference | 0.000 | 64.4 | 12.0 | 9.0 |
+| frontier crews | ppo_candidate_restricted | 1.000 | 338.1 | 13.0 | 3.0 |
+| frontier crews | greedy_reference | 1.000 | 76.7 | 13.0 | 3.0 |
+| frontier crews | random_reference | 1.000 | 127.7 | 13.0 | 3.0 |
+| pair synergy | all three | 1.000 | 18.6 (ppo ties greedy) | 13.0 | 2.0 |
+| single-disc clean fall | all three | 1.000 | 14.4 | 13.0 | 1.0 |
+
+[D] Headline: on the hardest curriculum stage — held out from training — the candidate-restricted PPO agent won **3/3** boards in 6 mean drops while greedy_reference won 1/3 in 8.3 mean drops and random won 0/3. It also out-rewarded greedy on the canonical and frontier-crews stages.
+
+[C] Honest caveats, disclosed rather than hidden: (a) three eval seeds per stage is a small sample — the stage-4 sweep is suggestive, not conclusive; (b) PPO trained on exactly one stage (canonical) and generalized to a harder one — good news, but one training run at one seed; (c) on frontier adjudication PPO's mean *reward* (134.0) is lower than greedy's (221.4) despite the higher win rate — the §11.1 reward/skill inversion again: raw reward is not a skill metric; (d) the policy ranks heuristic candidates, it does not propose arbitrary crews — this is candidate-restricted RL, and no claim is made about the full 9,585,732-action space; (e) entropy fell from ~4.17 to ~0.16 over training, so the final policy is nearly deterministic — appropriate here, but worth noting for any future stochasticity requirements.

@@ -36,12 +36,17 @@ from plinko_training import (  # noqa: E402
     action_mask,
     build_action_catalog,
     build_board,
+    candidate_actions,
+    candidate_actions_fast,
     cell_at,
     decode_action,
     encode_crew,
     find_path,
     sample_legal_action,
+    score_action_against_targets,
+    target_cells,
 )
+from ppo_wrapper import CandidateRestrictedEnv  # noqa: E402
 from train_selfplay import rollout_greedy_episode, rollout_random_episode, run_self_play_smoke  # noqa: E402
 import copy as _copy  # noqa: E402
 import shutil  # noqa: E402
@@ -328,6 +333,84 @@ rdepth = float(np.mean([row["random"]["depth"] for row in floor_rows]))
 print(f"baseline floor: greedy reward {gmean:.3f} depth {gdepth:.2f} | random reward {rmean:.3f} depth {rdepth:.2f} (6 boards)")
 check("F1 baseline floor measured: greedy and random references separated on the sweep", np.isfinite(gmean) and np.isfinite(rmean) and gmean != rmean, f"greedy={gmean:.3f} random={rmean:.3f}")
 check("F2 greedy reference reaches at least the random reference depth on the sweep", gdepth >= rdepth - 1e-9, f"greedy_depth={gdepth:.2f} random_depth={rdepth:.2f}")
+
+# v4: sparse reward mode, vectorized candidate generator, PPO wrapper.
+env_sp = PlinkoTrainingEnv(seed=2026, difficulty_scale=0.0, max_drops=3, reward_mode="sparse")
+env_sp.reset(seed=99)
+_, sp_reward, sp_term, sp_trunc, sp_info = env_sp.step(encode_crew((0,)))
+check(
+    "V1 sparse mode pays only the terminal win component",
+    sp_term and not sp_trunc and sp_reward == 5.0 and sp_info["reward_parts"] == {"win": 5.0} and sp_info["shaped_reward"] > 5.0 and sp_info["reward_mode"] == "sparse",
+    f"reward={sp_reward} shaped={sp_info['shaped_reward']}",
+)
+env_sp2 = PlinkoTrainingEnv(seed=2026, difficulty_scale=3.0, max_drops=2, reward_mode="sparse")
+env_sp2.reset(seed=5)
+_, sp2_reward, _, _, sp2_info = env_sp2.step(encode_crew((3,)))
+check(
+    "V2 sparse mode zeroes crack/stall/drop credit and leaves pass unpunished",
+    sp2_reward == 0.0 and sp2_info["reward_parts"] == {"win": 0.0} and sp2_info["shaped_reward"] < 0.0,
+    f"reward={sp2_reward} shaped={sp2_info['shaped_reward']:.3f}",
+)
+
+
+def _mode_trace(mode):
+    e = PlinkoTrainingEnv(seed=2026, difficulty_scale=0.85, max_drops=6, max_crew_size=2, noise_scale=0.3, reward_mode=mode)
+    e.reset(seed=77)
+    rows = []
+    while e.path_cells is None and e.drops_used < e.max_drops:
+        a = candidate_actions(e, 6, include_pass=False)[0]
+        o, r, t, tr, i = e.step(a)
+        rows.append((o.tolist(), a, t, tr, [ev["type"] for ev in i["events"]]))
+        if t or tr:
+            break
+    return rows, e.path_cells is not None
+
+
+tr_shaped, win_shaped = _mode_trace("shaped")
+tr_sparse, win_sparse = _mode_trace("sparse")
+check(
+    "V3 sparse and shaped modes share identical observations, actions, events, and termination",
+    win_shaped == win_sparse and tr_shaped == tr_sparse,
+    f"steps={len(tr_shaped)} win={win_shaped}",
+)
+
+env_f = PlinkoTrainingEnv(seed=3035, max_drops=10, max_crew_size=3, difficulty_scale=1.0, noise_scale=0.5)
+env_f.reset(seed=3035)
+ref_c = candidate_actions(env_f, 24, include_pass=True, anchor_count=40)
+fast_c = candidate_actions_fast(env_f, 24, include_pass=True, anchor_count=40)
+targets_f = target_cells(env_f.board, env_f.deepest)
+ref_min = min(score_action_against_targets(THINKERS, env_f.decode(a), targets_f, env_f.difficulty_scale) for a in ref_c if a != 0)
+fast_ok = (
+    len(fast_c) == len(ref_c)
+    and fast_c[0] == ref_c[0]
+    and all(
+        a == 0 or score_action_against_targets(THINKERS, env_f.decode(a), targets_f, env_f.difficulty_scale) >= ref_min - 1e-6
+        for a in fast_c
+    )
+    and all(len(env_f.decode(a)) <= min(env_f.max_crew_size, env_f.max_drops) for a in fast_c if a != 0)
+)
+check("V4 vectorized candidate_actions_fast agrees with the reference top candidate and plateau", fast_ok, f"top={fast_c[0]} overlap={len(set(fast_c) & set(ref_c))}/{len(ref_c)}")
+
+_wrapped = CandidateRestrictedEnv(
+    PlinkoTrainingEnv(seed=900001, max_drops=10, max_crew_size=3, difficulty_scale=1.0, noise_scale=0.5),
+    n_candidates=32,
+    seed=3,
+)
+_wrapped.reset(seed=3035)
+_wrap_rng = random.Random(0)
+_wrap_ok = _wrapped.action_space.n == 33
+for _ in range(12):
+    _wa = _wrap_rng.randrange(_wrapped.action_space.n)
+    _wo, _wr, _wt, _wtr, _wi = _wrapped.step(_wa)
+    _real = _wi["real_action"]
+    _crew = decode_action(_real)
+    if _real == 0:
+        _wrap_ok = _wrap_ok and _wa == _wrapped.pass_index
+    else:
+        _wrap_ok = _wrap_ok and len(_crew) <= min(_wrapped.env.max_crew_size, _wrapped.env.max_drops - _wrapped.env.drops_used + len(_crew))
+    if _wt or _wtr:
+        break
+check("V5 candidate-restricted wrapper emits only budget-legal env actions and pass maps to action 0", _wrap_ok, "Discrete(33) rollout")
 
 spec_path = ROOT / "PLINKO_TRAINING_GAME_SPEC_2026-12-26.md"
 spec = spec_path.read_text(encoding="utf-8") if spec_path.exists() else ""

@@ -1,0 +1,1152 @@
+{
+  "author": "devin_cli",
+  "curriculum_stages": [
+    "single-disc clean fall",
+    "pair synergy",
+    "frontier crews",
+    "canonical board",
+    "frontier adjudication"
+  ],
+  "date": "2026-12-27",
+  "eval_seed_formula": "curriculum_seed + 1009*(i+1)",
+  "eval_seeds": [
+    3035,
+    4044,
+    5053
+  ],
+  "mcts_eval_seeds": [
+    3035,
+    4044,
+    5053
+  ],
+  "mcts_subset": {
+    "by_mode": {
+      "shaped": {
+        "episode_rows": [
+          {
+            "depth": 12,
+            "drops": 5,
+            "eval_seed": 3035,
+            "mean_root_visits": 48.0,
+            "reward": 37.31923076923077,
+            "steps": 3,
+            "win": false
+          },
+          {
+            "depth": 12,
+            "drops": 3,
+            "eval_seed": 4044,
+            "mean_root_visits": 48.0,
+            "reward": 14.430769230769231,
+            "steps": 2,
+            "win": false
+          },
+          {
+            "depth": 12,
+            "drops": 7,
+            "eval_seed": 5053,
+            "mean_root_visits": 48.0,
+            "reward": 106.20769230769233,
+            "steps": 4,
+            "win": false
+          }
+        ],
+        "episodes": 3,
+        "mean_depth": 12.0,
+        "mean_drops": 5.0,
+        "mean_reward": 52.65256410256411,
+        "win_rate": 0.0
+      },
+      "sparse": {
+        "episode_rows": [
+          {
+            "depth": 12,
+            "drops": 5,
+            "eval_seed": 3035,
+            "mean_root_visits": 48.0,
+            "reward": 0.0,
+            "shaped_reward_equivalent": 214.10769230769233,
+            "steps": 3,
+            "win": false
+          },
+          {
+            "depth": 12,
+            "drops": 9,
+            "eval_seed": 4044,
+            "mean_root_visits": 48.0,
+            "reward": 0.0,
+            "shaped_reward_equivalent": -309.5192307692307,
+            "steps": 4,
+            "win": false
+          },
+          {
+            "depth": 12,
+            "drops": 5,
+            "eval_seed": 5053,
+            "mean_root_visits": 48.0,
+            "reward": 0.0,
+            "shaped_reward_equivalent": 107.58846153846153,
+            "steps": 3,
+            "win": false
+          }
+        ],
+        "episodes": 3,
+        "mean_depth": 12.0,
+        "mean_drops": 6.333333333333333,
+        "mean_reward": 0.0,
+        "win_rate": 0.0
+      }
+    },
+    "stage": "frontier adjudication",
+    "stage_params": {
+      "difficulty_scale": 1.15,
+      "max_crew_size": 3,
+      "max_drops": 9,
+      "noise_scale": 0.6
+    }
+  },
+  "metrics_note": "mean_reward is NOT comparable across modes (ten shaped components vs one sparse component). Skill metrics are win_rate, mean_depth, mean_drops.",
+  "policies": {
+    "current_policy": "linear smoke policy trained by run_self_play_smoke(seed,3,2) under shaped reward",
+    "greedy_reference": "argmax score_action_against_targets over candidate_actions(count=24)",
+    "mcts_planner": "UCB MCTS simulations=48 candidates=24 rollout_depth=8 candidate_fn=candidate_actions_fast, stage='frontier adjudication' only",
+    "random_reference": "uniform legal action via sample_legal_action"
+  },
+  "receipt": "sparse_reward_benchmark",
+  "results": {
+    "shaped": {
+      "canonical board": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 22.973076923076924,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 23.415384615384614,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 32.723076923076924,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 26.37051282051282,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 62.41538461538461,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 138.01153846153846,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 278.76153846153846,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 159.72948717948717,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 18.53846153846154,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 248.25,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 9,
+              "eval_seed": 5053,
+              "reward": 24.1,
+              "steps": 3,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 5.0,
+          "mean_reward": 96.96282051282053,
+          "win_rate": 1.0
+        }
+      },
+      "frontier adjudication": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 6,
+              "eval_seed": 3035,
+              "reward": 208.41538461538462,
+              "steps": 2,
+              "win": true
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 4044,
+              "reward": 82.46153846153847,
+              "steps": 4,
+              "win": false
+            },
+            {
+              "depth": 13,
+              "drops": 7,
+              "eval_seed": 5053,
+              "reward": 140.89230769230767,
+              "steps": 3,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 12.666666666666666,
+          "mean_drops": 7.333333333333333,
+          "mean_reward": 143.92307692307693,
+          "win_rate": 0.6666666666666666
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 7,
+              "eval_seed": 3035,
+              "reward": 201.7576923076923,
+              "steps": 3,
+              "win": true
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 4044,
+              "reward": 124.6730769230769,
+              "steps": 4,
+              "win": false
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 5053,
+              "reward": 337.80769230769226,
+              "steps": 4,
+              "win": false
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 12.333333333333334,
+          "mean_drops": 8.333333333333334,
+          "mean_reward": 221.4128205128205,
+          "win_rate": 0.3333333333333333
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 3035,
+              "reward": 45.53846153846154,
+              "steps": 3,
+              "win": false
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 4044,
+              "reward": 114.96153846153848,
+              "steps": 3,
+              "win": false
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 5053,
+              "reward": 32.82692307692307,
+              "steps": 3,
+              "win": false
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 12.0,
+          "mean_drops": 9.0,
+          "mean_reward": 64.4423076923077,
+          "win_rate": 0.0
+        }
+      },
+      "frontier crews": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 22.973076923076924,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 23.415384615384614,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 32.723076923076924,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 26.37051282051282,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 59.3,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 138.01153846153846,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 32.723076923076924,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 76.67820512820514,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 25.338461538461537,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 335.05,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 22.8,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 127.7294871794872,
+          "win_rate": 1.0
+        }
+      },
+      "pair synergy": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 3035,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 4044,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 5053,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 2.0,
+          "mean_reward": 18.6,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 3035,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 4044,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 5053,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 2.0,
+          "mean_reward": 18.6,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 3035,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 4044,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 5053,
+              "reward": 18.6,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 2.0,
+          "mean_reward": 18.6,
+          "win_rate": 1.0
+        }
+      },
+      "single-disc clean fall": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 3035,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 4044,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 5053,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 1.0,
+          "mean_reward": 14.4,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 3035,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 4044,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 5053,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 1.0,
+          "mean_reward": 14.4,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 3035,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 4044,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 5053,
+              "reward": 14.4,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 1.0,
+          "mean_reward": 14.4,
+          "win_rate": 1.0
+        }
+      }
+    },
+    "sparse": {
+      "canonical board": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 9,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 3,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 5.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        }
+      },
+      "frontier adjudication": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 6,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 2,
+              "win": true
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 4044,
+              "reward": 0.0,
+              "steps": 4,
+              "win": false
+            },
+            {
+              "depth": 13,
+              "drops": 7,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 3,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 12.666666666666666,
+          "mean_drops": 7.333333333333333,
+          "mean_reward": 3.3333333333333335,
+          "win_rate": 0.6666666666666666
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 7,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 3,
+              "win": true
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 4044,
+              "reward": 0.0,
+              "steps": 4,
+              "win": false
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 5053,
+              "reward": 0.0,
+              "steps": 4,
+              "win": false
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 12.333333333333334,
+          "mean_drops": 8.333333333333334,
+          "mean_reward": 1.6666666666666667,
+          "win_rate": 0.3333333333333333
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 3035,
+              "reward": 0.0,
+              "steps": 3,
+              "win": false
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 4044,
+              "reward": 0.0,
+              "steps": 3,
+              "win": false
+            },
+            {
+              "depth": 12,
+              "drops": 9,
+              "eval_seed": 5053,
+              "reward": 0.0,
+              "steps": 3,
+              "win": false
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 12.0,
+          "mean_drops": 9.0,
+          "mean_reward": 0.0,
+          "win_rate": 0.0
+        }
+      },
+      "frontier crews": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 3,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 3.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        }
+      },
+      "pair synergy": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 2.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 2.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 2,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 2.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        }
+      },
+      "single-disc clean fall": {
+        "current_policy": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 1.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "greedy_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 1.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        },
+        "random_reference": {
+          "episode_rows": [
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 3035,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 4044,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            },
+            {
+              "depth": 13,
+              "drops": 1,
+              "eval_seed": 5053,
+              "reward": 5.0,
+              "steps": 1,
+              "win": true
+            }
+          ],
+          "episodes": 3,
+          "mean_depth": 13.0,
+          "mean_drops": 1.0,
+          "mean_reward": 5.0,
+          "win_rate": 1.0
+        }
+      }
+    }
+  },
+  "reward_modes": {
+    "shaped": "all ten reward_parts components summed (unchanged v3 behavior)",
+    "sparse": "only reward_parts['win'] (+5.0 terminal) is paid/exposed; shaped_reward reported per step for audit"
+  },
+  "seed": 2026,
+  "timings_seconds": {
+    "mcts_subset": 16.502,
+    "shaped": 25.564,
+    "sparse": 26.557
+  },
+  "total_seconds": 73.459,
+  "trajectory_identity_check": {
+    "eval_seed": 3035,
+    "identical": true,
+    "policy": "greedy_reference",
+    "stage": "frontier adjudication",
+    "steps": 3
+  },
+  "trajectory_identity_note": "reward_mode does not alter observations, masks, transitions, events, or termination; memoryless policies produce identical trajectories in both modes (only MCTS, which consumes reward in rollouts, can diverge).",
+  "version": "v4"
+}
