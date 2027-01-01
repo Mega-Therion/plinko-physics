@@ -10,9 +10,11 @@ candidate restriction made explicit):
   a Discrete(K+1) space. This is a *candidate-restricted* policy: it learns
   which ranked candidate to prefer given the board observation, not arbitrary
   crews. K = 64, anchor_count = 64 (padding-free by construction).
-- Training reward is the SHAPED decomposition (the production signal).
-  Sparse-reward PPO is future work; the sparse benchmark lives in
-  bench_sparse_reward.py / sparse_reward_receipt.json.
+- Training reward defaults to the SHAPED decomposition (the production
+  signal); `--reward-mode sparse` selects terminal-win-only reward for the
+  sparse-PPO experiment. Evaluation league members use the same reward mode
+  so mean_reward stays comparable across policies; win_rate/depth/drops are
+  reward-mode-invariant and reported either way.
 - Curriculum stage: index 3, "canonical board" (difficulty 1.0, crew <= 3,
   drop budget 10, noise 0.5) — the reference production difficulty. Chosen
   over the easier mid stages because it is the difficulty the shipped game
@@ -50,8 +52,8 @@ def build_wrapped_env(stage, seed: int, n_candidates: int, reward_mode: str = "s
     return CandidateRestrictedEnv(base, n_candidates=n_candidates, seed=seed)
 
 
-def rollout_ppo_episode(model, stage, eval_seed: int, n_candidates: int) -> dict:
-    env = build_wrapped_env(stage, eval_seed, n_candidates, reward_mode="shaped")
+def rollout_ppo_episode(model, stage, eval_seed: int, n_candidates: int, reward_mode: str = "shaped") -> dict:
+    env = build_wrapped_env(stage, eval_seed, n_candidates, reward_mode=reward_mode)
     obs, _ = env.reset(seed=eval_seed)
     total = 0.0
     steps = 0
@@ -71,14 +73,14 @@ def rollout_ppo_episode(model, stage, eval_seed: int, n_candidates: int) -> dict
     }
 
 
-def evaluate_league(model, curriculum: Curriculum, eval_seeds: list[int], n_candidates: int) -> dict:
+def evaluate_league(model, curriculum: Curriculum, eval_seeds: list[int], n_candidates: int, reward_mode: str = "shaped") -> dict:
     league: dict[str, dict] = {}
     for stage in curriculum.stages:
         stage_league: dict[str, list[dict]] = {"ppo_candidate_restricted": [], "greedy_reference": [], "random_reference": []}
         for eval_seed in eval_seeds:
-            stage_league["ppo_candidate_restricted"].append(rollout_ppo_episode(model, stage, eval_seed, n_candidates))
-            stage_league["greedy_reference"].append(rollout_greedy_episode(make_env(eval_seed, stage)))
-            stage_league["random_reference"].append(rollout_random_episode(make_env(eval_seed, stage), eval_seed + 91))
+            stage_league["ppo_candidate_restricted"].append(rollout_ppo_episode(model, stage, eval_seed, n_candidates, reward_mode=reward_mode))
+            stage_league["greedy_reference"].append(rollout_greedy_episode(make_env(eval_seed, stage, reward_mode=reward_mode)))
+            stage_league["random_reference"].append(rollout_random_episode(make_env(eval_seed, stage, reward_mode=reward_mode), eval_seed + 91))
         league[stage.name] = {name: summarize(rows) for name, rows in stage_league.items()}
         league[stage.name]["ppo_candidate_restricted"]["episodes"] = stage_league["ppo_candidate_restricted"]
     return league
@@ -97,6 +99,7 @@ def main() -> int:
     parser.add_argument("--gamma", type=float, default=0.99)
     parser.add_argument("--ent-coef", type=float, default=0.01)
     parser.add_argument("--eval-count", type=int, default=3)
+    parser.add_argument("--reward-mode", choices=["shaped", "sparse"], default="shaped")
     parser.add_argument("--output", default=str(Path(__file__).resolve().parent / "ppo_receipt.json"))
     args = parser.parse_args()
 
@@ -107,7 +110,7 @@ def main() -> int:
     stage = curriculum.stages[args.stage_index]
     eval_seeds = [curriculum.eval_seed(i) for i in range(args.eval_count)]
 
-    train_env = build_wrapped_env(stage, seed=910000 + args.seed, n_candidates=args.n_candidates, reward_mode="shaped")
+    train_env = build_wrapped_env(stage, seed=910000 + args.seed, n_candidates=args.n_candidates, reward_mode=args.reward_mode)
 
     started = time.time()
     model = PPO(
@@ -129,14 +132,14 @@ def main() -> int:
     timesteps_per_sec = timesteps / train_seconds if train_seconds > 0 else 0.0
 
     eval_started = time.time()
-    league = evaluate_league(model, curriculum, eval_seeds, args.n_candidates)
+    league = evaluate_league(model, curriculum, eval_seeds, args.n_candidates, reward_mode=args.reward_mode)
     eval_seconds = time.time() - eval_started
 
     trained_stage = league[stage.name]
     receipt = {
         "receipt": "ppo_candidate_restricted_agent",
         "version": "v4",
-        "date": "2026-12-27",
+        "date": __import__("datetime").date.today().isoformat(),
         "author": "devin_cli",
         "algorithm": f"Stable-Baselines3 PPO {stable_baselines3.__version__} (MlpPolicy, CPU torch)",
         "scope": (
@@ -155,7 +158,7 @@ def main() -> int:
                 "noise_scale": stage.noise_scale,
             },
             "stage_choice_reason": "canonical board (difficulty 1.0) is the reference production difficulty; mid stages were rejected as too easy to discriminate policy quality",
-            "reward_mode": "shaped (dense decomposition; sparse-reward PPO is future work)",
+            "reward_mode": args.reward_mode,
             "n_candidates": args.n_candidates,
             "total_timesteps": args.total_timesteps,
             "actual_timesteps": timesteps,
@@ -172,7 +175,7 @@ def main() -> int:
             "timesteps_per_second": round(timesteps_per_sec, 2),
         },
         "evaluation": {
-            "reward_mode": "shaped",
+            "reward_mode": args.reward_mode,
             "eval_seed_formula": "curriculum_seed + 1009*(i+1)",
             "eval_seeds": eval_seeds,
             "stages": league,
