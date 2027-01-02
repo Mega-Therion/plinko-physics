@@ -132,6 +132,38 @@ release-blocking misunderstandings.
 The five rows above stay empty until five people who have not used this
 board sit the moderated session. A model is not that person.
 
+## Proxy run — 2027-01-01
+
+Five fresh subagents saw only the live board at
+`https://plinko-physics.vercel.app/` and the moderator questions. They
+were not given this checklist, the repo, or the gate sentence. Each
+named action was then performed on the page, and that agent was shown
+only the resulting frame.
+
+`Got it` and `Skip` both set `spectral-plinko:first-run-complete:v1`
+and hide the guide. The gate sentence lives on step 3 of 5
+("Make a fresh drop"). One press of `Next` stops on step 2. A following
+click of `Einstein` settles a disk (`SIMULATION — 0 active · 1 settled ·
+0 archived`) and still does not put "existing gate" on the page.
+
+| Session | Model | Viewport | First action | Criteria | Gate after their action |
+|---------|-------|----------|--------------|----------|-------------------------|
+| 1 | grok-4.5 | 1280 | invented a different UI | 0/6 | not scored; the quotes were not on the page |
+| 2 | grok-4.6 | 390 | Got it | 5/6 | no; named Matter.js and "the disks stay where the simulation put them" |
+| 3 | grok-4.7 | 1280 | Got it, then Einstein | 5/6 | no; named the R07 drawing-stop frame |
+| 4 | grok-4.7-build-fast | 390 | Skip | 4/6 | no; Skip closed the guide |
+| 5 | grok-4.7 | 1280 | Next, then Einstein | 5/6 | no; stayed on step 2 and said the drawing-stop label does not decide the stop |
+
+0 of 5 met all 6. Nobody who quoted real copy treated an archived path as
+active, a drop as a complete theory, or the bottom mark as claimed.
+Session 1's release-blocking phrases were invented, so they are not
+evidence the UI taught them.
+
+At 390px the title paints as "SPECTRAL PLINK", the hosted chip clips to
+"LOCAL EXPERIMEN", and the row labels beside the board are dim.
+
+Proxy result: not a pass. The human table above is unchanged.
+
 ## Proxy rerun — 2027-01-01, local opening card
 
 After the live-site proxy (0 of 5; the gate sentence was only on step 3),
